@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400 500; src: url("../docs/fonts/newsreader-normal-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Newsreader"; font-style: italic; font-weight: 400 500; src: url("../docs/fonts/newsreader-italic-latin.woff2") format("woff2"); }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { background: #f7f1e8; color: #2f2925; font-family: "Newsreader", Georgia, serif;
+         display: grid; grid-template-columns: 1fr 420px; align-items: center; gap: 40px; padding: 0 80px; box-sizing: border-box; position: relative; }
+  body::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #b5562f; }
+  .kicker { font-size: 26px; letter-spacing: 0.08em; text-transform: uppercase; color: #b5562f; margin: 0 0 22px; }
+  h1 { font-size: 76px; line-height: 1.05; font-weight: 500; margin: 0 0 26px; letter-spacing: -0.01em; }
+  p { font-size: 32px; line-height: 1.35; color: #6b5f55; font-style: italic; margin: 0 0 34px; }
+  .by { font-size: 28px; font-style: italic; color: #2f2925; }
+  .by span { color: #6b5f55; }
+  svg { width: 420px; height: auto; color: #6b5f55; }
+  .acc { stroke: #b5562f; } .fillacc { fill: #b5562f; } .soft { fill: #ddd0bd; } .bars rect { fill: #b5562f; opacity: 0.45; }
+  .art { display: none; } body[data-card] .art { display: none; }
+</style></head>
+<body>
+  <div>
+    <div class="kicker" id="kicker"></div>
+    <h1 id="title"></h1>
+    <p id="sub"></p>
+    <div class="by">Vinay Raghavan <span>· vinaysraghavan.github.io</span></div>
+  </div>
+  <div id="art"></div>
+
+<template id="speech">
+  <svg viewBox="0 0 160 100"><g fill="none" stroke-linecap="round" stroke-width="1.6">
+    <path class="acc" d="M8 30 H24 C27 30 28 18 31 18 C34 18 35 42 38 42 C41 42 42 22 45 22 C48 22 49 38 52 38 C55 38 56 30 60 30 H76 C79 30 80 24 82 24 C84 24 85 36 87 36 C89 36 90 30 94 30 H108 C111 30 112 14 115 14 C118 14 119 46 122 46 C125 46 126 20 129 20 C132 20 133 36 136 36 C139 36 140 30 152 30"/></g>
+    <g class="bars"><rect x="24" y="58" width="5" height="34"/><rect x="31" y="66" width="5" height="26"/><rect x="38" y="62" width="5" height="30"/><rect x="45" y="72" width="5" height="20"/><rect x="52" y="68" width="5" height="24"/><rect x="78" y="76" width="5" height="16"/><rect x="85" y="70" width="5" height="22"/><rect x="110" y="56" width="5" height="36"/><rect x="117" y="64" width="5" height="28"/><rect x="124" y="60" width="5" height="32"/><rect x="131" y="74" width="5" height="18"/></g></svg>
+</template>
+<template id="eye">
+  <svg viewBox="0 0 160 100">
+    <rect x="16" y="10" width="128" height="80" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <g class="soft"><circle cx="30" cy="22" r="3"/><circle cx="80" cy="22" r="3"/><circle cx="130" cy="22" r="3"/><circle cx="30" cy="50" r="3"/><circle cx="130" cy="50" r="3"/><circle cx="30" cy="78" r="3"/><circle cx="80" cy="78" r="3"/><circle cx="130" cy="78" r="3"/></g>
+    <path class="acc" d="M44 66 C52 40 66 58 74 44 C82 30 96 36 104 52 C110 64 118 40 120 34" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M66 50 C72 42 88 42 94 50 C88 58 72 58 66 50 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <circle class="fillacc" cx="80" cy="50" r="4.5"/></svg>
+</template>
+<template id="dsp">
+  <svg viewBox="0 0 160 100"><g fill="none" stroke-linecap="round" stroke-width="1.6">
+    <path stroke="currentColor" d="M8 50 H152" opacity="0.4"/>
+    <path class="acc" d="M8 30 C18 10 28 10 38 30 C48 50 58 50 68 30 C78 10 88 10 98 30 C108 50 118 50 128 30 C138 10 148 10 152 18"/>
+    <path stroke="currentColor" d="M8 92 H152" opacity="0.4"/></g>
+    <g class="bars"><rect x="20" y="86" width="6" height="6"/><rect x="34" y="60" width="6" height="32"/><rect x="48" y="84" width="6" height="8"/><rect x="62" y="88" width="6" height="4"/><rect x="76" y="74" width="6" height="18"/><rect x="90" y="88" width="6" height="4"/><rect x="104" y="89" width="6" height="3"/><rect x="118" y="86" width="6" height="6"/><rect x="132" y="89" width="6" height="3"/></g></svg>
+</template>
+<template id="rsn">
+  <svg viewBox="0 0 160 100"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
+    <path class="acc" d="M8 34 L12 26 L16 38 L20 22 L24 36 L28 30 L32 40 L36 18 L40 34 L44 28 L48 42 L52 24 L56 32 L60 20 L64 38 L68 30 L72 26 L76 44 L80 22 L84 34 L88 28 L92 40 L96 24 L100 30 L104 36 L108 20 L112 32 L116 38 L120 26 L124 34 L128 22 L132 40 L136 28 L140 32 L144 24 L148 36 L152 30"/>
+    <path stroke="currentColor" d="M8 92 H152" opacity="0.4"/>
+    <path stroke="currentColor" stroke-width="1.6" d="M20 92 C50 92 60 52 80 52 C100 52 110 92 140 92"/></g>
+    <g class="bars"><rect x="38" y="86" width="8" height="6"/><rect x="48" y="78" width="8" height="14"/><rect x="58" y="66" width="8" height="26"/><rect x="68" y="56" width="8" height="36"/><rect x="78" y="54" width="8" height="38"/><rect x="88" y="62" width="8" height="30"/><rect x="98" y="74" width="8" height="18"/><rect x="108" y="84" width="8" height="8"/></g></svg>
+</template>
+<template id="ml">
+  <svg viewBox="0 0 160 100">
+    <rect x="12" y="8" width="136" height="84" rx="6" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.5"/>
+    <g class="soft"><circle cx="30" cy="24" r="3.5"/><circle cx="42" cy="36" r="3.5"/><circle cx="26" cy="46" r="3.5"/><circle cx="52" cy="22" r="3.5"/><circle cx="58" cy="44" r="3.5"/><circle cx="38" cy="58" r="3.5"/><circle cx="70" cy="30" r="3.5"/><circle cx="48" cy="70" r="3.5"/></g>
+    <g class="fillacc"><circle cx="112" cy="76" r="3.5"/><circle cx="126" cy="60" r="3.5"/><circle cx="98" cy="64" r="3.5"/><circle cx="132" cy="80" r="3.5"/><circle cx="108" cy="50" r="3.5"/><circle cx="86" cy="80" r="3.5"/><circle cx="120" cy="40" r="3.5"/><circle cx="96" cy="44" r="3.5" opacity="0.6"/></g>
+    <path d="M60 88 C78 64 82 46 110 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/></svg>
+</template>
+<template id="tools">
+  <svg viewBox="0 0 160 100">
+    <g transform="translate(0 -4) scale(0.5)"><use href="#x"/></g>
+  </svg>
+</template>
+
+<script>
+  const CARDS = {
+    speech: ["Tool · runs in your browser", "Speech analyzer", "See how your voice breaks down into frequencies, pitch, formants, words, and phonemes.", "speech"],
+    eyetracking: ["Tool · runs in your browser", "Webcam eye tracker", "Calibrate an eye tracker with only your webcam, and download your own gaze data.", "eye"],
+    tools: ["Research tools", "Tools that run in your browser", "A speech analyzer and a webcam eye tracker. Nothing you record leaves your device.", "speech"],
+    dsp: ["Interactive course · 24 demos", "Digital signal processing", "From phasors and aliasing through the FFT and filter design to cleaning EEG.", "dsp"],
+    rsn: ["Interactive course · 24 demos", "Random signals and noise", "From Bayes’ rule through power spectra to matched, Wiener, and Kalman filters.", "rsn"],
+    ml: ["Interactive course · 24 demos", "Machine learning for signals and data", "From least squares to neural networks that learn filters, and the mistakes that inflate results.", "ml"],
+  };
+  const c = CARDS[location.hash.slice(1)];
+  document.getElementById('kicker').textContent = c[0];
+  document.getElementById('title').textContent = c[1];
+  document.getElementById('sub').textContent = c[2];
+  document.getElementById('art').append(document.getElementById(c[3]).content.cloneNode(true));
+</script>
+</body></html>

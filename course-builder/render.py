@@ -32,11 +32,13 @@ def make_head(docs, title, desc, url, script, progress_key):
         head = re.sub(rf'(<meta {prop} content=")[^"]*', r"\g<1>" + desc, head)
     head = re.sub(r'(<meta property="og:title" content=")[^"]*', r"\g<1>" + f"{title} · Vinay Raghavan", head)
     head = head.replace("https://vinaysraghavan.github.io/teaching.html", url)
+    course = script.removesuffix(".js")
+    head = head.replace("/img/share.jpg", f"/img/share-{course}.jpg")
     head = head.replace('<link rel="stylesheet" href="style.css">',
                         '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="dsp.css">\n'
                         f'  <script src="course.js" defer></script>\n  <script src="{script}" defer></script>')
     head = head.replace("<body>", f'<body class="wide" data-progress="{progress_key}">')
-    assert script in head and url in head and "data-progress" in head
+    assert script in head and url in head and "data-progress" in head and f"share-{course}.jpg" in head
     return head, foot
 
 

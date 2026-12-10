@@ -239,7 +239,10 @@ async function transcribe() {
 async function loadDict() {
   if (S.dict) return S.dict;
   status('#sp-text-status', 'Loading the pronouncing dictionary…');
-  S.dict = core.parseDict(await (await fetch('data/cmudict.txt')).text());
+  let res;
+  try { res = await fetch('data/cmudict.txt'); } catch { res = null; }
+  if (!res || !res.ok) throw new Error('the pronouncing dictionary couldn’t be loaded. Check your connection and press Analyze again, or clear the transcript to analyze the sound alone.');
+  S.dict = core.parseDict(await res.text());
   return S.dict;
 }
 const frameOf = t => clamp(Math.round((t * FS - WIN / 2) / HOP), 0, S.feat.T - 1);

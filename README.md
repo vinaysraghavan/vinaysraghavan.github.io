@@ -15,6 +15,7 @@ Personal academic website of Vinay Raghavan, served by GitHub Pages from the `do
 | `docs/speech.html`, `docs/speech.js`, `docs/speech-core.js`, `docs/speech.css` | In-browser speech analyzer |
 | `docs/audio/`, `docs/data/` | Example recordings and the CMU Pronouncing Dictionary used by the speech analyzer |
 | `docs/img/`, `docs/papers/`, `docs/Vinay_Raghavan_CV.pdf` | Images, paper PDFs, CV |
+| `docs/fonts/` | Self-hosted Newsreader (variable WOFF2, latin + latin-ext, SIL Open Font License), declared at the top of `style.css` |
 | `docs/sitemap.xml`, `docs/robots.txt` | Search-engine files; add new pages to the sitemap |
 
 ## Editing
@@ -32,6 +33,22 @@ python3 course-builder/build_dsp.py
 python3 course-builder/build_rsn.py
 python3 course-builder/build_ml.py
 ```
+
+## Share images
+
+Pages shared on social media use `docs/img/share.jpg` (the portrait) by default. The tools and courses have their own
+1200×630 cards, `docs/img/share-<page>.jpg`, made from `course-builder/share-card.html`. To change one, edit its entry in
+`CARDS` in that file and render it with headless Chrome, then convert to JPEG:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=4000 --screenshot="$PWD/share-ml.png" "file://$PWD/course-builder/share-card.html#ml"
+```
+
+```bash
+sips -s format jpeg -s formatOptions 85 share-ml.png --out docs/img/share-ml.jpg
+```
+
+The course builder points each course page at `share-<course>.jpg` automatically.
 
 ## Previewing locally
 
