@@ -178,6 +178,16 @@ h3 {
   display: block;
 }
 
+.portrait-wrap { margin: 0; }
+.portrait-wrap figcaption {
+  margin-top: 0.85rem;
+  font-size: 0.75rem;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
 /* ——— Inner page header ——— */
 .page-head { padding-top: 4rem; }
 .page-head h1 {
@@ -339,7 +349,8 @@ footer {
 
 @media (max-width: 540px) {
   .intro { grid-template-columns: 1fr; }
-  .intro .portrait { max-width: 10rem; grid-row: 1; }
+  .intro .portrait-wrap { max-width: 10rem; grid-row: 1; }
+  .portrait-wrap figcaption { text-align: left; }
   .news li { grid-template-columns: 1fr; gap: 0; }
   body { font-size: 1.05rem; }
   .entry { grid-template-columns: 1fr; }
