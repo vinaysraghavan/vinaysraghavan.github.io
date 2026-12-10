@@ -430,7 +430,7 @@
       const id = fromHash();
       if (!id) return;
       show(id);
-      document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById(id).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     });
     document.querySelectorAll('.schedule tr[data-week]').forEach(tr => {
       tr.addEventListener('click', e => { if (e.target.tagName !== 'A') location.hash = tr.dataset.week; });

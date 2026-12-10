@@ -1,0 +1,32 @@
+# Rebuilds every page from course-builder/ and fails if anything in docs/ would change.
+# That catches a page whose shared shell (head, nav, footer) has drifted from course-builder/shell.py,
+# and course pages that weren't rebuilt after editing their content.
+# To fix a failure, run `python3 course-builder/build_site.py` locally and commit the result.
+name: Check pages
+
+on:
+  push:
+    paths: ["docs/**", "course-builder/**", ".github/workflows/check-pages.yml"]
+  pull_request:
+    paths: ["docs/**", "course-builder/**", ".github/workflows/check-pages.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild all pages
+        run: python3 course-builder/build_site.py
+      - name: Fail if any page changed
+        run: |
+          if ! git diff --exit-code --stat -- docs; then
+            echo "::error::Some pages don't match course-builder/. Run 'python3 course-builder/build_site.py' and commit the result."
+            git diff -- docs | head -100
+            exit 1
+          fi

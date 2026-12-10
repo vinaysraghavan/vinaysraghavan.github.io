@@ -1,0 +1,50 @@
+{
+ "index.html": {
+  "sha": "5d1eb6fde060fb65",
+  "date": "2026-12-10"
+ },
+ "research.html": {
+  "sha": "3bd3839e3e1739e2",
+  "date": "2026-12-10"
+ },
+ "publications.html": {
+  "sha": "af72c19565a07334",
+  "date": "2026-12-10"
+ },
+ "talks.html": {
+  "sha": "8a190ac9170b0473",
+  "date": "2026-12-10"
+ },
+ "teaching.html": {
+  "sha": "1ffe2f69c483b6f8",
+  "date": "2026-12-10"
+ },
+ "cv.html": {
+  "sha": "2d45d916ec6cb892",
+  "date": "2026-12-10"
+ },
+ "dsp.html": {
+  "sha": "e9c7e0e7ac92e634",
+  "date": "2026-12-10"
+ },
+ "rsn.html": {
+  "sha": "8ff7cf27dce7807d",
+  "date": "2026-12-10"
+ },
+ "ml.html": {
+  "sha": "17b63aeef10574f6",
+  "date": "2026-12-10"
+ },
+ "tools.html": {
+  "sha": "cb5e6cbb6bb4d521",
+  "date": "2026-12-10"
+ },
+ "eyetracking.html": {
+  "sha": "3dd19ab4d6699ff1",
+  "date": "2026-12-10"
+ },
+ "speech.html": {
+  "sha": "5c929c2ed4433638",
+  "date": "2026-12-10"
+ }
+}
