@@ -238,13 +238,15 @@ export function spectrumAt(x, t, len = 640, nfft = 1024) {
 /* ——— Auditory filterbank ——— */
 export const erbRate = f => 21.4 * Math.log10(1 + 0.00437 * f);
 export const erbInv = r => (Math.pow(10, r / 21.4) - 1) / 0.00437;
+/* Band-pass biquad whose response, after two forward–backward passes, is −6 dB at the band edges (so neighboring bands sum to about flat). */
+const bandFilter = (lo, hi) => { const fc = Math.sqrt(lo * hi); return biquad('bp', fc, (0.644 * fc) / (hi - lo)); };
 /* Split x into n bands equally spaced on the ERB (cochlear) scale between 80 Hz and 7 kHz. Each band has its signal and a smooth envelope. */
 export function filterbank(x, n) {
   const r0 = erbRate(80), r1 = erbRate(7000), edges = Array.from({ length: n + 1 }, (_, i) => erbInv(r0 + ((r1 - r0) * i) / n));
   const env = biquad('lp', 30, 0.707);
   return Array.from({ length: n }, (_, i) => {
-    const lo = edges[i], hi = edges[i + 1], fc = Math.sqrt(lo * hi), bp = biquad('bp', fc, fc / (hi - lo));
-    const sig = filtfilt(filter(x, bp), bp);
+    const lo = edges[i], hi = edges[i + 1], fc = Math.sqrt(lo * hi), bp = bandFilter(lo, hi);
+    const sig = filtfilt(filtfilt(x, bp), bp);
     const rect = sig.map(Math.abs), e = filtfilt(rect, env).map(v => Math.max(0, v * (Math.PI / 2)));
     let p = 0; for (const v of sig) p += v * v;
     return { lo, hi, fc, sig, env: e, rms: Math.sqrt(p / sig.length) };
@@ -252,19 +254,19 @@ export function filterbank(x, n) {
 }
 /* Magnitude response (dB) of one band filter at frequency f, for drawing the filterbank. */
 export function bandResponse(band, f) {
-  const bp = biquad('bp', band.fc, band.fc / (band.hi - band.lo)), w = (2 * Math.PI * f) / FS;
+  const bp = bandFilter(band.lo, band.hi), w = (2 * Math.PI * f) / FS;
   const re = (b0, b1, b2) => [b0 + b1 * Math.cos(w) + b2 * Math.cos(2 * w), -(b1 * Math.sin(w) + b2 * Math.sin(2 * w))];
   const [nr, ni] = re(bp.b0, bp.b1, bp.b2), [dr, di] = re(1, bp.a1, bp.a2);
   const m2 = (nr * nr + ni * ni) / (dr * dr + di * di);
-  return 20 * Math.log10(m2 + 1e-12);   // squared twice: forward–backward filtering of a cascade of two
+  return 40 * Math.log10(m2 + 1e-12);   // |H|^4: two forward–backward passes
 }
 /* Noise vocoder: replace the fine structure in each chosen band with noise, keeping only its envelope (Shannon et al., 1995). */
 export function vocode(bands, chosen, len, seed = 1) {
   let s = seed; const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 - 0.5; };
   const out = new Float32Array(len);
   for (const i of chosen) {
-    const b = bands[i], bp = biquad('bp', b.fc, b.fc / (b.hi - b.lo)), noise = new Float32Array(len).map(rnd);
-    const carrier = filtfilt(filter(noise, bp), bp); let p = 0; for (const v of carrier) p += v * v;
+    const b = bands[i], bp = bandFilter(b.lo, b.hi), noise = new Float32Array(len).map(rnd);
+    const carrier = filtfilt(filtfilt(noise, bp), bp); let p = 0; for (const v of carrier) p += v * v;
     const g = 1 / Math.sqrt(p / len + 1e-12);
     for (let k = 0; k < len; k++) out[k] += b.env[k] * carrier[k] * g * 0.7071;
   }
