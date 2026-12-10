@@ -1,0 +1,113 @@
+/* Webcam eye tracker page (builds on style.css) */
+:root { --c2: #2f7a87; }
+@media (prefers-color-scheme: dark) { :root { --c2: #6cb8c4; } }
+
+.privacy { font-size: 0.98rem; }
+
+.et-app { margin-top: 1.25rem; }
+.et-step {
+  border: 1px solid var(--rule);
+  border-radius: 0.9rem;
+  padding: 0.25rem 1.25rem 1rem;
+  margin: 0 0 1.25rem;
+  background: color-mix(in srgb, var(--bg-soft) 45%, var(--bg));
+}
+.et-step h2 {
+  font-size: 1.3rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-variant: normal;
+  display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0.5rem;
+}
+.et-step h2::after { display: none; }
+.et-step h2 .n {
+  display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: var(--accent); color: var(--bg); font-size: 0.95rem; font-weight: 500;
+}
+.et-step > p { margin: 0.25rem 0 0.75rem; }
+
+/* Steps that aren't available yet are dimmed, but stay readable */
+.et-app[data-camera="off"] #step-calibrate,
+.et-app[data-calibrated="no"] #step-record { opacity: 0.6; }
+
+.et-camera { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+@media (max-width: 640px) { .et-camera { grid-template-columns: 1fr; } }
+.et-preview-wrap { position: relative; }
+#et-preview { width: 100%; display: block; border-radius: 0.6rem; background: var(--bg-soft); min-height: 8rem; }
+#et-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.et-fps { position: absolute; right: 0.5rem; bottom: 0.4rem; font-size: 0.75rem; color: #fff; text-shadow: 0 0 3px #000; }
+.et-app[data-camera="off"] .et-fps { display: none; }
+
+.et-checks { list-style: none; padding: 0; margin: 0; font-size: 0.95rem; }
+.et-checks li { padding: 0.3rem 0 0.3rem 1.6rem; position: relative; color: var(--ink-soft); }
+.et-checks li::before { content: "○"; position: absolute; left: 0.2rem; color: var(--rule); }
+.et-checks li[data-ok="yes"] { color: var(--ink); }
+.et-checks li[data-ok="yes"]::before { content: "✓"; color: var(--c2); }
+.et-checks li[data-ok="no"]::before { content: "!"; color: var(--accent); font-weight: 600; left: 0.45rem; }
+
+.et-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.9rem 0 0.25rem; }
+.et-app button, .et-stage button {
+  font: inherit; font-size: 0.95rem; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 999px;
+  padding: 0.4rem 1rem; cursor: pointer;
+}
+.et-app button:hover:not(:disabled), .et-stage button:hover { border-color: var(--accent); }
+.et-app button.primary, .et-stage button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.et-app button:disabled { opacity: 0.5; cursor: not-allowed; }
+.et-app button.quiet { border-color: transparent; color: var(--ink-soft); }
+.et-app :is(a, button, select, input):focus-visible, .et-stage button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.et-app[data-camera="off"] .when-camera { display: none; }
+.et-app[data-camera="on"] #et-start { display: none; }
+
+.et-status { font-size: 0.95rem; color: var(--ink-soft); margin: 0.5rem 0 0; }
+.et-status[data-kind="bad"] { color: var(--accent); }
+.et-note { font-size: 0.92rem; color: var(--ink-soft); }
+
+.et-modes { border: 0; padding: 0; margin: 0.25rem 0 0.75rem; }
+.et-modes legend { font-weight: 500; margin-bottom: 0.4rem; padding: 0; }
+.et-modes label { display: block; padding: 0.3rem 0 0.3rem 1.6rem; text-indent: -1.6rem; }
+.et-modes input { margin: 0 0.5rem 0 0.2rem; accent-color: var(--accent); }
+.et-options { display: grid; gap: 0.75rem; font-size: 0.95rem; }
+.et-options label { display: block; margin-bottom: 0.25rem; }
+.et-options .et-check { display: flex; gap: 0.5rem; align-items: baseline; }
+.et-options input[type="checkbox"] { accent-color: var(--accent); }
+.et-options select, .et-options input[type="file"] { font: inherit; font-size: 0.92rem; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 0.4rem; padding: 0.2rem 0.4rem; }
+.et-app[data-mode="dot"] .when-free { display: none; }
+
+.et-app[data-recordings="yes"] .et-empty { display: none; }
+.et-recordings { list-style: none; padding: 0; margin: 0; }
+.et-recordings .rec { border-top: 1px solid var(--rule); padding: 0.75rem 0; }
+.rec-head { line-height: 1.45; }
+.rec-meta { display: block; font-size: 0.9rem; color: var(--ink-soft); }
+.rec-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.rec-actions button { font-size: 0.88rem !important; padding: 0.25rem 0.8rem !important; }
+.rec-view { margin-top: 0.75rem; }
+.rec-view canvas { width: 100%; display: block; border-radius: 0.3rem; }
+.rec-view .cap { font-size: 0.85rem; color: var(--ink-soft); margin: 0.35rem 0 0; }
+.seg { display: inline-flex; gap: 0.25rem; margin-bottom: 0.5rem; }
+.seg button { font-size: 0.85rem !important; padding: 0.2rem 0.75rem !important; }
+.seg button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+.et-columns { width: 100%; border-collapse: collapse; font-size: 0.93rem; margin: 0.5rem 0 1rem; }
+.et-columns th, .et-columns td { text-align: left; vertical-align: top; padding: 0.45rem 0.75rem 0.45rem 0; border-bottom: 1px solid var(--rule); }
+.et-columns thead th { font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 400; }
+.et-columns tbody th { font-weight: 400; white-space: nowrap; }
+.et-columns code { font-size: 0.85rem; }
+@media (max-width: 640px) { .et-columns tbody th { white-space: normal; } }
+
+/* Full-screen stage */
+.et-stage { position: fixed; inset: 0; z-index: 1000; background: var(--bg); cursor: none; }
+.et-stage[hidden] { display: none; }
+.et-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.et-stage .stage-msg {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, calc(-50% - 5rem));
+  width: min(34rem, 88vw); background: var(--bg-soft); border-radius: 0.9rem; padding: 0.5rem 1.5rem 1rem;
+  text-align: center; cursor: default; box-shadow: 0 4px 24px rgb(0 0 0 / 0.08);
+}
+.et-stage .stage-msg h2 { font-size: 1.4rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-variant: normal; display: block; margin: 0.75rem 0 0.25rem; }
+.et-stage .stage-msg h2::after { display: none; }
+.et-stage .stage-msg p { margin: 0.5rem 0; }
+.et-stage .stage-buttons { display: flex; justify-content: center; gap: 0.75rem; }
+.et-stage .stage-buttons:not(:empty) { margin: 0.75rem 0 0.25rem; }
+/* Calibration results: dock in the bottom-right corner, where no validation target appears */
+.et-stage[data-layout="corner"] .stage-msg { left: auto; top: auto; right: 2.5vw; bottom: 3vh; transform: none; width: min(25rem, 60vw); text-align: left; font-size: 0.95rem; }
+.et-stage[data-layout="corner"] .stage-buttons { justify-content: flex-start; }
+.et-stage:has(.stage-msg:not([hidden])) { cursor: default; }
+body.et-staging { overflow: hidden; }

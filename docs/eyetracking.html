@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Webcam eye tracker · Vinay Raghavan</title>
+  <meta name="description" content="Calibrate a webcam eye tracker in your browser, record your own gaze, and download the data in screen pixel coordinates. Nothing leaves your device.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/eyetracking.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Webcam eye tracker · Vinay Raghavan">
+  <meta property="og:description" content="Calibrate a webcam eye tracker in your browser, record your own gaze, and download the data in screen pixel coordinates. Nothing leaves your device.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/eyetracking.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="eyetracker.css">
+  <script type="module" src="eyetracker.js"></script>
+  
+</head>
+<body class="et-page">
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html">teaching</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <header class="page-head">
+    <h1>Webcam eye tracker</h1>
+    <p>Calibrate an eye tracker using only your webcam, record where you look on the screen, and download your own data.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 12 H70 L74 12 L78 6 L84 6 L88 12 H130 L134 18 L140 18 L144 12 H186 L190 7 L196 7 L200 12 H256"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <div class="callout privacy">
+    <p><b>Private by design.</b> Everything runs in your browser. Your video is analyzed frame by frame and immediately discarded:
+    it is never recorded, stored, or sent anywhere, and this site has no server to send it to. Only the gaze data you choose to download leaves this page.
+    The face-tracking software is downloaded once from <a href="https://www.jsdelivr.com/package/npm/@mediapipe/tasks-vision">jsDelivr</a> and Google.</p>
+  </div>
+
+  <section id="et-app" class="et-app" data-camera="off" data-calibrated="no" data-recordings="no" aria-label="Eye tracker">
+    <noscript><p>The eye tracker needs JavaScript.</p></noscript>
+
+    <div class="et-step" id="step-camera">
+      <h2><span class="n">1</span> Camera</h2>
+      <p>Sit at arm’s length, facing the screen, with light on your face rather than behind you. Glasses are fine; strong reflections hurt accuracy.</p>
+      <div class="et-camera">
+        <div class="et-preview-wrap">
+          <canvas id="et-preview" role="img" aria-label="Mirrored camera preview, with circles on the detected irises"></canvas>
+          <video id="et-video" playsinline muted></video>
+          <span id="et-fps" class="et-fps"></span>
+        </div>
+        <ul class="et-checks" aria-live="polite">
+          <li id="chk-face"><span>—</span></li>
+          <li id="chk-dist"><span>—</span></li>
+          <li id="chk-center"><span>—</span></li>
+          <li id="chk-light"><span>—</span></li>
+        </ul>
+      </div>
+      <div class="et-actions">
+        <button type="button" id="et-start" class="primary">Start camera</button>
+        <button type="button" id="et-stop" class="when-camera">Stop camera</button>
+      </div>
+      <p id="et-slow" class="et-status" data-kind="bad" hidden></p>
+      <p id="et-status" class="et-status" role="status" aria-live="polite">Your browser will ask for permission to use the camera.</p>
+    </div>
+
+    <div class="et-step" id="step-calibrate">
+      <h2><span class="n">2</span> Calibrate</h2>
+      <p>The screen goes full-screen and shows 13 dots, one at a time. Follow each with your eyes while keeping your head still.
+      Five more dots then measure how accurate the tracker is for you. It takes about 40 seconds. Press Esc to cancel.</p>
+      <div class="et-actions"><button type="button" id="et-calibrate" class="primary" disabled>Start calibration</button></div>
+      <p id="et-calib-info" class="et-note">Not calibrated yet.</p>
+    </div>
+
+    <div class="et-step" id="step-record">
+      <h2><span class="n">3</span> Record</h2>
+      <fieldset class="et-modes">
+        <legend>What to record</legend>
+        <label><input type="radio" name="et-mode" value="free" checked> <b>Free viewing.</b> Look wherever you like, at a blank screen or an image of your choice.</label>
+        <label><input type="radio" name="et-mode" value="dot"> <b>Follow the dot.</b> A 27-second task with jumping and gliding dots. The file includes where the dot was, so you can measure your own accuracy.</label>
+      </fieldset>
+      <div class="et-options">
+        <div class="when-free">
+          <label for="et-image">Image to look at (optional, stays on your device)</label>
+          <input type="file" id="et-image" accept="image/*">
+          <span id="et-image-name" class="et-note">No image: a blank screen.</span>
+          <button type="button" id="et-image-clear" class="quiet" hidden>Remove image</button>
+        </div>
+        <div class="when-free">
+          <label for="et-duration">Length</label>
+          <select id="et-duration"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">1 minute</option><option value="0">Until I press Esc</option></select>
+        </div>
+        <label class="et-check"><input type="checkbox" id="et-showgaze"> Show where the tracker thinks I’m looking (can be distracting)</label>
+      </div>
+      <div class="et-actions"><button type="button" id="et-record" class="primary" disabled>Start recording</button></div>
+    </div>
+
+    <div class="et-step" id="step-download">
+      <h2><span class="n">4</span> Review and download</h2>
+      <p class="et-empty">Your recordings will appear here. They are kept only until you leave or reload this page, so download what you want to keep.</p>
+      <ul id="et-recordings" class="et-recordings"></ul>
+      <div class="et-actions"><button type="button" id="et-download-all" disabled>Download all recordings (JSON)</button></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p>A research eye tracker shines infrared light at the eye and films it with a dedicated camera. A webcam has to do with ordinary video, so it works in four steps:</p>
+    <ol>
+      <li><b>Find the eyes.</b> Google’s <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe Face Landmarker</a> locates 478 points on your face in each video frame, including the center of each iris and the corners of each eye. It also estimates how your head is turned, and when you blink.</li>
+      <li><b>Measure where each iris sits.</b> The position of the iris between the corners of the eye, as a fraction of the eye’s width, changes as you look around. This measure stays the same when you move closer to the camera or tilt your head.</li>
+      <li><b>Learn your personal mapping.</b> Everyone’s eyes and setup are different, so the tracker learns how your measurements relate to screen positions from the calibration dots, using a regularized (ridge) regression that also accounts for small head movements. The validation dots then test it on positions it has never seen.</li>
+      <li><b>Smooth the result.</b> Estimates from single frames are jittery, so a <a href="https://gery.casiez.net/1euro/">One Euro filter</a> smooths them while staying responsive to fast eye movements. The unsmoothed values are saved too.</li>
+    </ol>
+
+    <h3>How accurate is it?</h3>
+    <p>Much less accurate than a research eye tracker, which is typically precise to within about half a degree of visual angle.
+    Expect a webcam tracker to tell which region of the screen you’re looking at, but not which word you’re reading.
+    The calibration step measures your own accuracy in pixels, and the follow-the-dot task lets you check it again in your data.
+    Accuracy is best with even lighting on your face, your head still and centered, and a fresh calibration. If you move, recalibrate.</p>
+
+    <h3>What’s in the download</h3>
+    <p>Each recording downloads as a CSV file, with one row per camera frame (typically 30 a second), or as a JSON file that also contains the screen size,
+    the calibration results, and a description of every column. Coordinates are in CSS pixels, with the origin at the top-left corner of the screen.</p>
+    <table class="et-columns">
+      <thead><tr><th scope="col">Column</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>t_ms</code></th><td>Time since the recording started, in milliseconds</td></tr>
+        <tr><th scope="row"><code>x_px, y_px</code></th><td>Where you looked, in CSS pixels from the top-left corner of the screen, smoothed. Empty during blinks or when your face was out of view.</td></tr>
+        <tr><th scope="row"><code>x_raw_px, y_raw_px</code></th><td>The same, before smoothing</td></tr>
+        <tr><th scope="row"><code>valid, face, blink</code></th><td>Whether the sample is usable (1 = yes), whether a face was found, and whether your eyes were closed</td></tr>
+        <tr><th scope="row"><code>target_x_px, target_y_px, target_phase</code></th><td>Follow-the-dot task: where the dot was, and whether it was jumping (fixation) or gliding (pursuit)</td></tr>
+        <tr><th scope="row"><code>image_x_px, image_y_px</code></th><td>Free viewing with your own image: where you looked, in the image’s own pixels</td></tr>
+        <tr><th scope="row"><code>eye_a_*, eye_b_*</code></th><td>The measurements the gaze estimate is built from: iris position within each eye and eyelid opening</td></tr>
+        <tr><th scope="row"><code>head_*</code></th><td>Head position and rotation, estimated from the face</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Limitations</h3>
+    <ul>
+      <li>Tracking works only while this page is open, in full screen. It cannot follow your eyes in other tabs or applications.</li>
+      <li>The calibration is tied to your screen size and seating position. Changing either means recalibrating.</li>
+      <li>This is a tool for learning and exploration, not for medical or diagnostic use.</li>
+    </ul>
+    <p>Eye movements and pupil size are part of my <a href="research.html#ocular">research</a> on what ocular dynamics reveal about cognitive state.
+    If you use this tool for teaching or a project, I’d be glad to hear about it.</p>
+  </section>
+
+  <div id="et-stage" class="et-stage" hidden>
+    <canvas aria-hidden="true"></canvas>
+    <div class="stage-msg" hidden>
+      <div class="stage-text" role="status" aria-live="polite"></div>
+      <div class="stage-buttons"></div>
+    </div>
+  </div>
+</main>
+
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York ·
+  <a href="mailto:vinaysraghavan@gmail.com">vinaysraghavan@gmail.com</a>
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>
