@@ -218,6 +218,62 @@ h3 {
 .project p { margin: 0 0 0.75rem; }
 .project .small a { white-space: nowrap; }
 
+/* ——— Research project tiles (expandable) ——— */
+.tiles-hint { font-size: 0.95rem; color: var(--ink-soft); margin: -0.25rem 0 0; }
+.link-button {
+  font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--accent-soft); text-underline-offset: 0.15em;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+details.tile {
+  margin: 0; padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 0.9rem;
+  background: var(--bg-soft);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  scroll-margin-top: 4.5rem;
+}
+details.tile:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgb(0 0 0 / 0.06); }
+details.tile[open] { border-color: var(--accent); }
+/* Open tiles span the full width. With JavaScript, the tile before a right-column tile spans too, so no gap is left. */
+.tiles:not(.js-layout) details.tile[open], details.tile.wide { grid-column: 1 / -1; }
+details.tile > summary {
+  display: flex; flex-direction: column; gap: 0.4rem;
+  padding: 1.1rem 3.25rem 1.2rem 1.3rem;
+  margin: 0;
+  position: relative;
+  font-style: normal; color: var(--ink);
+  border-radius: 0.9rem;
+}
+details.tile > summary::before, details.tile[open] > summary::before { content: none; }
+details.tile[open] > summary { margin-bottom: 0; }
+details.tile > summary::after {
+  content: "+";
+  position: absolute; top: 1rem; right: 1rem;
+  width: 1.65rem; height: 1.65rem; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid var(--rule); background: var(--bg);
+  color: var(--accent); font-size: 1.15rem; line-height: 1;
+}
+details.tile[open] > summary::after { content: "−"; }
+details.tile > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tile .kicker { font-size: 0.75rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); line-height: 1.4; }
+.tile h3 { margin: 0; font-size: 1.4rem; font-style: normal; line-height: 1.22; color: var(--ink); }
+.tile .teaser { color: var(--ink-soft); font-size: 1rem; line-height: 1.45; }
+details.tile[open] .teaser { font-style: italic; }
+.tile-body { padding: 0 1.3rem 1.25rem; }
+.tile-body > p { margin: 0 0 0.75rem; }
+.tile-body .small a { white-space: nowrap; }
+@media (max-width: 640px) {
+  .tiles { grid-template-columns: 1fr; }
+  .tile h3 { font-size: 1.25rem; }
+}
+
 /* ——— Figures in project cards ——— */
 .fig { margin: 0.25rem 0 1rem; }
 .fig img {
