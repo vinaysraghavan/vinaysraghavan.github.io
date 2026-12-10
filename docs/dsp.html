@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Interactive DSP syllabus · Vinay Raghavan</title>
-  <meta name="description" content="A 12-week digital signal processing course in the browser: each week has a clear goal, a lesson plan, and an interactive tool for sampling, convolution, the DFT, filter design, spectrograms, and EEG.">
+  <meta name="description" content="A 12-week digital signal processing course with two classes per week, each built around an interactive browser demo: sampling, convolution, the DFT and FFT, filter design, spectrograms, wavelets, and EEG.">
   <link rel="canonical" href="https://vinaysraghavan.github.io/dsp.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Interactive DSP syllabus · Vinay Raghavan">
-  <meta property="og:description" content="A 12-week digital signal processing course in the browser: each week has a clear goal, a lesson plan, and an interactive tool for sampling, convolution, the DFT, filter design, spectrograms, and EEG.">
+  <meta property="og:description" content="A 12-week digital signal processing course with two classes per week, each built around an interactive browser demo: sampling, convolution, the DFT and FFT, filter design, spectrograms, wavelets, and EEG.">
   <meta property="og:url" content="https://vinaysraghavan.github.io/dsp.html">
   <meta property="og:image" content="https://vinaysraghavan.github.io/img/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -39,7 +39,7 @@
 <main>
   <header class="page-head">
     <h1>Digital signal processing, interactively</h1>
-    <p>A 12-week syllabus and lesson plan where every week has one clear goal and a tool to play with in your browser.</p>
+    <p>A 12-week syllabus with two classes a week. Each class has one clear goal and its own demo to explore in the browser.</p>
     <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
       <path d="M0 12 H40 L46 6 L52 18 L58 3 L64 21 L70 8 L76 15 L82 12 H120 L124 9 L128 15 L132 10 L136 13 L140 12 H180 L186 4 L192 20 L198 7 L204 17 L210 12 H256"
             stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -51,22 +51,27 @@
     <p>Signals are everywhere: in speech, music, images, and the electrical activity of the brain.
     This course builds the core ideas of digital signal processing from the ground up: how signals are sampled,
     how systems transform them, how to see their frequency content, and how to design filters.
-    Each concept comes with a hands-on tool, so you can build intuition before working through the math.
-    The final week applies everything to EEG, drawing on my <a href="research.html">research</a>.</p>
+    Every class is built around a hands-on demo, so you can build intuition before working through the math.
+    The last week applies everything to EEG, drawing on my <a href="research.html">research</a>.</p>
 
     <div class="course-meta">
       <div><b>Audience</b>Undergraduates in electrical, biomedical, or computer engineering</div>
       <div><b>Prerequisites</b>Calculus, complex numbers, and some programming (Python preferred)</div>
-      <div><b>Format</b>One 75-minute interactive lecture and one lab per week, then a two-week final project</div>
-      <div><b>Tools</b>The browser tools on this page, plus Python with NumPy, SciPy, and Matplotlib</div>
+      <div><b>Format</b>Two 75-minute classes per week, each built around an interactive demo, then a two-week final project</div>
+      <div><b>Tools</b>The browser demos on this page, plus Python with NumPy, SciPy, and Matplotlib</div>
     </div>
+
+    <h3>How each class runs</h3>
+    <p>Every class follows the same rhythm: a <b>warm-up</b> question (10 min), a short <b>mini-lecture</b> (25 min),
+    a <b>demo lab</b> where students work in pairs on the class's interactive demo and its "Try this" prompts (30 min),
+    and an <b>exit ticket</b> that checks the class goal (10 min).</p>
 
     <h3>Learning outcomes</h3>
     <p>By the end of the course, students will be able to:</p>
     <ul>
-      <li>Sample and quantize signals without losing the information they need, and spot aliasing when it happens.</li>
-      <li>Analyze linear time-invariant systems using convolution, the z-transform, and pole-zero plots.</li>
-      <li>Compute and interpret DFTs and spectrograms, choosing windows and resolutions appropriately.</li>
+      <li>Sample, reconstruct, and quantize signals without losing the information they need, and spot aliasing when it happens.</li>
+      <li>Analyze linear time-invariant systems using convolution, difference equations, the z-transform, and pole-zero plots.</li>
+      <li>Compute and interpret DFTs, power spectra, spectrograms, and scalograms, choosing windows and resolutions appropriately.</li>
       <li>Design FIR and IIR filters to specification and explain their trade-offs.</li>
       <li>Build and justify a complete processing pipeline for a real biomedical or audio signal.</li>
     </ul>
@@ -90,21 +95,21 @@
   <section id="schedule">
     <h2>Schedule</h2>
     <table class="schedule">
-      <thead><tr><th>Week</th><th>Topic and goal</th></tr></thead>
+      <thead><tr><th>Week</th><th>Topic and classes</th></tr></thead>
       <tbody>
-        <tr data-week="week-1"><td>Week 1</td><td><a href="#week-1">Signals and sinusoids</a><div class="goal-cell">Describe any sinusoid by its amplitude, frequency, and phase, and see it as the real part of a rotating phasor.</div></td></tr>
-        <tr data-week="week-2"><td>Week 2</td><td><a href="#week-2">Sampling and aliasing</a><div class="goal-cell">Choose a sample rate that captures a signal faithfully, and predict which frequency you'll see when you don't.</div></td></tr>
-        <tr data-week="week-3"><td>Week 3</td><td><a href="#week-3">Quantization</a><div class="goal-cell">Relate bit depth to signal-to-noise ratio (about 6 dB per bit) and hear what quantization noise sounds like.</div></td></tr>
-        <tr data-week="week-4"><td>Week 4</td><td><a href="#week-4">Discrete-time systems and convolution</a><div class="goal-cell">Compute the output of any linear time-invariant (LTI) system by convolving the input with the system's impulse response.</div></td></tr>
-        <tr data-week="week-5"><td>Week 5</td><td><a href="#week-5">The z-transform, poles, and zeros</a><div class="goal-cell">Predict a filter's frequency response and stability from where its poles and zeros sit relative to the unit circle.</div></td></tr>
-        <tr data-week="week-6"><td>Week 6</td><td><a href="#week-6">Fourier series</a><div class="goal-cell">Build periodic signals from harmonics and explain why sharp edges need many of them (the Gibbs phenomenon).</div></td></tr>
-        <tr data-week="week-7"><td>Week 7</td><td><a href="#week-7">The DFT and the FFT</a><div class="goal-cell">Compute and interpret a discrete Fourier transform (DFT): what each bin means, and why frequencies between bins leak.</div></td></tr>
-        <tr data-week="week-8"><td>Week 8</td><td><a href="#week-8">Windowing and spectral leakage</a><div class="goal-cell">Choose a window by trading mainlobe width against sidelobe level, and use it to reveal weak components next to strong ones.</div></td></tr>
-        <tr data-week="week-9"><td>Week 9</td><td><a href="#week-9">FIR filter design</a><div class="goal-cell">Design a linear-phase lowpass finite impulse response (FIR) filter with the window method, and trade filter length against sharpness.</div></td></tr>
-        <tr data-week="week-10"><td>Week 10</td><td><a href="#week-10">IIR filters</a><div class="goal-cell">Design second-order (biquad) infinite impulse response (IIR) filters, and compare their efficiency and phase with FIR filters.</div></td></tr>
-        <tr data-week="week-11"><td>Week 11</td><td><a href="#week-11">Time–frequency analysis</a><div class="goal-cell">Read a spectrogram, and choose a window length that balances time resolution against frequency resolution.</div></td></tr>
-        <tr data-week="week-12"><td>Week 12</td><td><a href="#week-12">DSP for neural signals</a><div class="goal-cell">Build a filtering pipeline that cleans a realistic EEG recording without distorting the signal you care about.</div></td></tr>
-        <tr><td>Weeks 13–14</td><td><a href="#project">Final project</a><div class="goal-cell">Apply the course to a real signal of your choice.</div></td></tr>
+        <tr data-week="week-1"><td>Week 1</td><td><a href="#week-1">Signals and sinusoids</a><ul class="sched-classes"><li data-class="w1c1"><a href="#week-1-class-1">1.1 Sinusoids and phasors</a></li><li data-class="w1c2"><a href="#week-1-class-2">1.2 Adding sinusoids: phasors and beats</a></li></ul></td></tr>
+        <tr data-week="week-2"><td>Week 2</td><td><a href="#week-2">Sampling and reconstruction</a><ul class="sched-classes"><li data-class="w2c1"><a href="#week-2-class-1">2.1 Sampling and aliasing</a></li><li data-class="w2c2"><a href="#week-2-class-2">2.2 Reconstruction: from samples back to signals</a></li></ul></td></tr>
+        <tr data-week="week-3"><td>Week 3</td><td><a href="#week-3">Quantization</a><ul class="sched-classes"><li data-class="w3c1"><a href="#week-3-class-1">3.1 Bit depth and SNR</a></li><li data-class="w3c2"><a href="#week-3-class-2">3.2 Dither and noise shaping</a></li></ul></td></tr>
+        <tr data-week="week-4"><td>Week 4</td><td><a href="#week-4">Linear time-invariant systems</a><ul class="sched-classes"><li data-class="w4c1"><a href="#week-4-class-1">4.1 Linearity and time invariance</a></li><li data-class="w4c2"><a href="#week-4-class-2">4.2 Convolution</a></li></ul></td></tr>
+        <tr data-week="week-5"><td>Week 5</td><td><a href="#week-5">The z-transform</a><ul class="sched-classes"><li data-class="w5c1"><a href="#week-5-class-1">5.1 Difference equations and feedback</a></li><li data-class="w5c2"><a href="#week-5-class-2">5.2 Poles, zeros, and frequency response</a></li></ul></td></tr>
+        <tr data-week="week-6"><td>Week 6</td><td><a href="#week-6">Fourier analysis</a><ul class="sched-classes"><li data-class="w6c1"><a href="#week-6-class-1">6.1 Fourier series</a></li><li data-class="w6c2"><a href="#week-6-class-2">6.2 The Fourier transform and its properties</a></li></ul></td></tr>
+        <tr data-week="week-7"><td>Week 7</td><td><a href="#week-7">The DFT and FFT</a><ul class="sched-classes"><li data-class="w7c1"><a href="#week-7-class-1">7.1 The DFT: bins and leakage</a></li><li data-class="w7c2"><a href="#week-7-class-2">7.2 Inside the FFT</a></li></ul></td></tr>
+        <tr data-week="week-8"><td>Week 8</td><td><a href="#week-8">Spectral analysis</a><ul class="sched-classes"><li data-class="w8c1"><a href="#week-8-class-1">8.1 Windows and leakage</a></li><li data-class="w8c2"><a href="#week-8-class-2">8.2 Noisy spectra: periodogram vs. Welch</a></li></ul></td></tr>
+        <tr data-week="week-9"><td>Week 9</td><td><a href="#week-9">FIR filters</a><ul class="sched-classes"><li data-class="w9c1"><a href="#week-9-class-1">9.1 Window-method lowpass design</a></li><li data-class="w9c2"><a href="#week-9-class-2">9.2 From lowpass to any shape</a></li></ul></td></tr>
+        <tr data-week="week-10"><td>Week 10</td><td><a href="#week-10">IIR filters</a><ul class="sched-classes"><li data-class="w10c1"><a href="#week-10-class-1">10.1 Biquads</a></li><li data-class="w10c2"><a href="#week-10-class-2">10.2 Butterworth filters and cascades</a></li></ul></td></tr>
+        <tr data-week="week-11"><td>Week 11</td><td><a href="#week-11">Time–frequency analysis</a><ul class="sched-classes"><li data-class="w11c1"><a href="#week-11-class-1">11.1 The short-time Fourier transform</a></li><li data-class="w11c2"><a href="#week-11-class-2">11.2 Wavelets</a></li></ul></td></tr>
+        <tr data-week="week-12"><td>Week 12</td><td><a href="#week-12">DSP for neural signals</a><ul class="sched-classes"><li data-class="w12c1"><a href="#week-12-class-1">12.1 Cleaning EEG</a></li><li data-class="w12c2"><a href="#week-12-class-2">12.2 Event-related potentials: averaging</a></li></ul></td></tr>
+        <tr><td>Weeks 13–14</td><td><a href="#project">Final project</a><ul class="sched-classes"><li>Work sessions, then presentations</li></ul></td></tr>
       </tbody>
     </table>
     <div class="progress" aria-live="polite"><div class="track"><div id="progress-bar"></div></div><span id="progress-text"></span></div>
@@ -115,481 +120,997 @@
     <article class="week" id="week-1">
       <div class="week-head"><span class="num">Week 1</span></div>
       <h2 class="week-title">Signals and sinusoids</h2>
-      <p class="goal"><b>Goal</b>Describe any sinusoid by its amplitude, frequency, and phase, and see it as the real part of a rotating phasor.</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="sinusoid">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>Set φ = 90°. Which familiar function do you get? Why?</li>
-          <li>Turn on animation. How is the phasor's rotation speed related to f?</li>
-          <li>Find two different phase values that produce exactly the same signal.</li>
-          <li>Play the tone, then double f. What do you hear? (One octave up.)</li>
+      <p class="week-goal">Treat sinusoids as the building blocks of signals, and use complex numbers to work with them easily.</p>
+      <ol class="week-toc">
+        <li><a href="#week-1-class-1">Class 1.1: Sinusoids and phasors</a></li>
+        <li><a href="#week-1-class-2">Class 1.2: Adding sinusoids: phasors and beats</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>Continuous- vs. discrete-time signals</li>
-          <li>Sinusoids: A cos(2πft + φ)</li>
-          <li>Complex numbers and Euler's formula</li>
-          <li>Phasors as rotating vectors</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> name three periodic signals from everyday life (a heartbeat, the hum of a fridge, a tuning fork). What makes them periodic?</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> amplitude, frequency, period, and phase; Euler's formula e<sup>jθ</sup> = cos θ + j sin θ; a sinusoid as the shadow of a spinning phasor.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> students work through the tool prompts in pairs and sketch predictions before moving each slider.</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> read A, f, and φ off an unlabeled plot of a sinusoid.</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 1: complex arithmetic and phasor addition. Lab: generate and plot sinusoids in Python with NumPy and Matplotlib.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 1</label>
+      <section class="class" id="week-1-class-1">
+        <div class="class-head"><span class="num">Class 1.1</span></div>
+        <h3 class="class-title">Sinusoids and phasors</h3>
+        <p class="goal"><b>Goal</b>Describe any sinusoid by its amplitude, frequency, and phase, and see it as the real part of a rotating phasor.</p>
+        <div class="tool" data-tool="sinusoid">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Set φ = 90°. Which familiar function do you get, and why?</li>
+          <li>Turn on animation. How is the phasor's speed related to f?</li>
+          <li>Play the tone, then double f. What do you hear?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>A cos(2πft + φ): amplitude, frequency, period, phase</li>
+              <li>Euler's formula e<sup>jθ</sup> = cos θ + j sin θ</li>
+              <li>Phasors as rotating vectors</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Name three periodic signals from everyday life. What makes them periodic?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Sinusoid parameters; Euler's formula; a sinusoid as the shadow of a spinning phasor.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs work through the prompts, sketching a prediction before each slider move.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Read A, f, and φ off an unlabeled plot.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w1c1"> I've completed class 1.1</label>
+      </section>
+      <section class="class" id="week-1-class-2">
+        <div class="class-head"><span class="num">Class 1.2</span></div>
+        <h3 class="class-title">Adding sinusoids: phasors and beats</h3>
+        <p class="goal"><b>Goal</b>Add sinusoids using phasor arithmetic, and explain why sinusoids at nearby frequencies beat.</p>
+        <div class="tool" data-tool="phasorsum">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>With f₂ = 1 Hz, choose A₂ and φ₂ so the sum vanishes completely.</li>
+          <li>Set f₂ = 1.1 Hz and turn on animation. What does the bold phasor do?</li>
+          <li>Play f₂ = 1.02 (beats). How does the throbbing rate change as you move f₂?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Same-frequency sums are sinusoids: add the phasors</li>
+              <li>Different frequencies: the sum is not a sinusoid</li>
+              <li>Beats and the envelope |f₁ − f₂|</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Two speakers play the same tone. Can they ever cancel out?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Phasor addition tip to tail; constructive and destructive interference; beat frequency.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Use the demo to find cancellation, then slowly detune f₂ to hear and see beats.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Two tones at 440 and 443 Hz: what beat rate do you hear?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w1c2"> I've completed class 1.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 1: complex arithmetic, phasor addition, and beats. Lab: generate, plot, and play sinusoids in Python.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><span></span><a href="#week-2">Week 2 →</a></nav>
     </article>
     <article class="week" id="week-2">
       <div class="week-head"><span class="num">Week 2</span></div>
-      <h2 class="week-title">Sampling and aliasing</h2>
-      <p class="goal"><b>Goal</b>Choose a sample rate that captures a signal faithfully, and predict which frequency you'll see when you don't.</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="aliasing">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>Start at f₀ = 3 Hz, fₛ = 10 Hz, then raise f₀ past 5 Hz. When does the dashed reconstruction stop matching?</li>
-          <li>Set f₀ = fₛ. What do the samples look like, and why?</li>
-          <li>Find a pair of frequencies above and below Nyquist that give identical samples.</li>
-          <li>Watch the spectrum plot: which image lands in the shaded band?</li>
+      <h2 class="week-title">Sampling and reconstruction</h2>
+      <p class="week-goal">Move between continuous and discrete time without losing information, and know when you will.</p>
+      <ol class="week-toc">
+        <li><a href="#week-2-class-1">Class 2.1: Sampling and aliasing</a></li>
+        <li><a href="#week-2-class-2">Class 2.2: Reconstruction: from samples back to signals</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>Sampling a continuous signal: x[n] = x(nT)</li>
-          <li>The Nyquist–Shannon sampling theorem</li>
-          <li>Aliasing and spectral images</li>
-          <li>Anti-aliasing filters</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> watch a video of a spinning wheel that appears to turn backwards. What's going on?</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> sampling as multiplication by an impulse train; spectra repeat every fₛ; the Nyquist rate.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> use the tool to find the alias of several tones, then check by hand with f<sub>alias</sub> = |f₀ − k·fₛ|.</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> a 7 kHz tone is sampled at 10 kHz. What frequency appears?</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 2: compute aliases and minimum sample rates. Lab: record audio at several sample rates and listen for aliasing.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 2</label>
+      <section class="class" id="week-2-class-1">
+        <div class="class-head"><span class="num">Class 2.1</span></div>
+        <h3 class="class-title">Sampling and aliasing</h3>
+        <p class="goal"><b>Goal</b>Choose a sample rate that captures a signal faithfully, and predict which frequency you'll see when you don't.</p>
+        <div class="tool" data-tool="aliasing">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Raise f₀ past fₛ/2. When does the dashed reconstruction stop matching?</li>
+          <li>Set f₀ = fₛ. What do the samples look like?</li>
+          <li>Find two frequencies, one above and one below Nyquist, that give identical samples.</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Sampling: x[n] = x(nT)</li>
+              <li>The Nyquist rate</li>
+              <li>Aliasing and spectral images</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Watch a video of a wagon wheel turning backwards. What's going on?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Sampling as multiplication by an impulse train; spectra repeat every fₛ.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the alias of several tones in the demo, then check with f<sub>alias</sub> = |f₀ − k·fₛ|.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A 7 kHz tone is sampled at 10 kHz. What frequency appears?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w2c1"> I've completed class 2.1</label>
+      </section>
+      <section class="class" id="week-2-class-2">
+        <div class="class-head"><span class="num">Class 2.2</span></div>
+        <h3 class="class-title">Reconstruction: from samples back to signals</h3>
+        <p class="goal"><b>Goal</b>Reconstruct a continuous signal from its samples, and compare ideal sinc interpolation with practical methods.</p>
+        <div class="tool" data-tool="reconstruct">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Turn on the sinc pulses. Where is each pulse zero, and why does that matter?</li>
+          <li>Drop fₛ below 5.8 Hz. Can any method recover the signal?</li>
+          <li>How high must fₛ be for the zero-order hold to match sinc's error at 8 Hz?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The sampling theorem: sinc interpolation</li>
+              <li>Zero-order hold and linear interpolation</li>
+              <li>Reconstruction filters in real DACs</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Your phone stores samples, but your headphones need a continuous voltage. How does it get there?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Each sample launches a sinc pulse; their sum is exactly the original (if band-limited). The ZOH as a practical approximation.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare the three methods in the demo at several sample rates, tracking the error.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why can't a real system use perfect sinc interpolation?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w2c2"> I've completed class 2.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 2: aliasing and reconstruction. Lab: resample audio and compare interpolation methods by ear.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-1">← Week 1</a><a href="#week-3">Week 3 →</a></nav>
     </article>
     <article class="week" id="week-3">
       <div class="week-head"><span class="num">Week 3</span></div>
       <h2 class="week-title">Quantization</h2>
-      <p class="goal"><b>Goal</b>Relate bit depth to signal-to-noise ratio (about 6 dB per bit) and hear what quantization noise sounds like.</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="quantization">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>Play the tone at 3 bits, then at 8 bits. What does the noise sound like?</li>
-          <li>Lower the amplitude to 0.1. How much SNR do you lose, and why?</li>
-          <li>At 3 bits, turn on dither. How does the error plot change? How does it sound?</li>
-          <li>Does the measured SNR track the rule of thumb at every bit depth?</li>
+      <p class="week-goal">Understand what is lost when amplitudes are rounded to a finite number of levels, and how engineers hide it.</p>
+      <ol class="week-toc">
+        <li><a href="#week-3-class-1">Class 3.1: Bit depth and SNR</a></li>
+        <li><a href="#week-3-class-2">Class 3.2: Dither and noise shaping</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>Uniform quantization and step size Δ</li>
-          <li>Quantization error as noise</li>
-          <li>SNR ≈ 6.02N + 1.76 dB</li>
-          <li>Dither</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> why is CD audio 16-bit? Why do studios record at 24-bit?</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> quantization as rounding; modeling the error as uniform noise; deriving the 6 dB-per-bit rule.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> measure SNR in the tool at several bit depths and compare with the formula; listen at 2, 4, and 8 bits.</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> how many bits do you need for 80 dB of SNR?</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 3: quantization noise power and SNR. Lab: quantize a speech recording and compare bit depths by ear and by SNR.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 3</label>
+      <section class="class" id="week-3-class-1">
+        <div class="class-head"><span class="num">Class 3.1</span></div>
+        <h3 class="class-title">Bit depth and SNR</h3>
+        <p class="goal"><b>Goal</b>Relate bit depth to signal-to-noise ratio (about 6 dB per bit) and hear quantization noise.</p>
+        <div class="tool" data-tool="quantization">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Play the tone at 3 bits, then 8. What does the noise sound like?</li>
+          <li>Lower the amplitude to 0.1. How much SNR do you lose?</li>
+          <li>Does the measured SNR track the formula at every bit depth?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Uniform quantization and step size Δ</li>
+              <li>Quantization error modeled as noise</li>
+              <li>SNR ≈ 6.02N + 1.76 dB</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Why is CD audio 16-bit? Why record at 24-bit?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Quantization as rounding; uniform-noise model; deriving 6 dB per bit.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Measure SNR at several bit depths and compare with the formula; listen at 2, 4, and 8 bits.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> How many bits do you need for 80 dB SNR?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w3c1"> I've completed class 3.1</label>
+      </section>
+      <section class="class" id="week-3-class-2">
+        <div class="class-head"><span class="num">Class 3.2</span></div>
+        <h3 class="class-title">Dither and noise shaping</h3>
+        <p class="goal"><b>Goal</b>Use dither to turn distortion into benign noise, and noise shaping to move that noise where it matters least.</p>
+        <div class="tool" data-tool="noiseshape">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>With plain rounding at 3 bits, find the harmonics of 220 Hz in the spectrum.</li>
+          <li>Switch to dither. What happened to the harmonics, and to the noise floor?</li>
+          <li>Turn on noise shaping. Why is the overall SNR worse, yet the low band cleaner?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Why plain rounding creates harmonics</li>
+              <li>Dither: adding noise to remove distortion</li>
+              <li>Noise shaping with error feedback</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Can adding noise ever make a signal sound better?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Error correlated with the signal → harmonics; dither decorrelates it; error feedback reshapes its spectrum.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare the three methods in the demo, by spectrum and by ear, at 3 bits.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Which method gives the best SNR below 1 kHz, and why?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w3c2"> I've completed class 3.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 3: quantization noise and SNR. Lab: requantize music at low bit depths with and without dither.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-2">← Week 2</a><a href="#week-4">Week 4 →</a></nav>
     </article>
     <article class="week" id="week-4">
       <div class="week-head"><span class="num">Week 4</span></div>
-      <h2 class="week-title">Discrete-time systems and convolution</h2>
-      <p class="goal"><b>Goal</b>Compute the output of any linear time-invariant (LTI) system by convolving the input with the system's impulse response.</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="convolution">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>Choose the single impulse δ[n] as input. What comes out, for every h[n]?</li>
-          <li>Convolve the pulse with the moving average. What happens to the sharp edges?</li>
-          <li>Use the difference filter [1, −1]. Where is the output non-zero, and why?</li>
-          <li>Check the readout: how is the output length related to the input and h lengths?</li>
+      <h2 class="week-title">Linear time-invariant systems</h2>
+      <p class="week-goal">Recognize LTI systems and predict their output for any input from a single measurement, the impulse response.</p>
+      <ol class="week-toc">
+        <li><a href="#week-4-class-1">Class 4.1: Linearity and time invariance</a></li>
+        <li><a href="#week-4-class-2">Class 4.2: Convolution</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>Linearity, time invariance, causality, stability</li>
-          <li>The impulse response h[n]</li>
-          <li>The convolution sum y[n] = Σ x[k] h[n − k]</li>
-          <li>Moving averages, echoes, and differences</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> clap once in a stairwell. The echo you hear is the room's impulse response.</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> any signal is a sum of shifted impulses, so an LTI system's response is a sum of shifted impulse responses.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> step through convolution in the tool (flip, shift, multiply, sum) and compute two outputs by hand first.</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> convolve [1, 2] with [1, 1, 1] by hand.</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 4: convolution by hand and LTI properties. Lab: implement convolution with loops, then compare with numpy.convolve.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 4</label>
+      <section class="class" id="week-4-class-1">
+        <div class="class-head"><span class="num">Class 4.1</span></div>
+        <h3 class="class-title">Linearity and time invariance</h3>
+        <p class="goal"><b>Goal</b>Test whether a system is linear and time-invariant, and explain why those two properties are so powerful.</p>
+        <div class="tool" data-tool="lti">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Which systems pass both tests? What do they have in common?</li>
+          <li>Why does the offset system fail linearity even though it is "almost" a gain?</li>
+          <li>Is clipping linear for small inputs? Find the scale a where it breaks.</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Linearity: superposition and scaling</li>
+              <li>Time invariance: shift in, shift out</li>
+              <li>Memory, causality, and stability</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> If doubling the input doubles the output, is the system necessarily linear?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Definitions with examples and counterexamples; why LTI systems are fully described by their impulse response.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Run each system in the demo through both tests and fill in a property table.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Classify y[n] = x[n] + x[n − 1] − 0.3.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w4c1"> I've completed class 4.1</label>
+      </section>
+      <section class="class" id="week-4-class-2">
+        <div class="class-head"><span class="num">Class 4.2</span></div>
+        <h3 class="class-title">Convolution</h3>
+        <p class="goal"><b>Goal</b>Compute the output of any LTI system by convolving the input with its impulse response.</p>
+        <div class="tool" data-tool="convolution">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Choose δ[n] as input. What comes out, for every h[n]?</li>
+          <li>Convolve the pulse with the moving average. What happens to the edges?</li>
+          <li>How is the output length related to the input and h lengths?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The impulse response h[n]</li>
+              <li>The convolution sum y[n] = Σ x[k] h[n − k]</li>
+              <li>Moving averages, echoes, and differences</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Clap once in a stairwell. The echo you hear is the room's impulse response.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Any signal is a sum of shifted impulses, so the output is a sum of shifted impulse responses.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Step through convolution in the demo (flip, shift, multiply, sum), doing two outputs by hand first.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Convolve [1, 2] with [1, 1, 1] by hand.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w4c2"> I've completed class 4.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 4: system properties and convolution by hand. Lab: implement convolution, then use numpy.convolve.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-3">← Week 3</a><a href="#week-5">Week 5 →</a></nav>
     </article>
     <article class="week" id="week-5">
       <div class="week-head"><span class="num">Week 5</span></div>
-      <h2 class="week-title">The z-transform, poles, and zeros</h2>
-      <p class="goal"><b>Goal</b>Predict a filter's frequency response and stability from where its poles and zeros sit relative to the unit circle.</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="polezero">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>Drag the pole toward the unit circle. How do the peak and the impulse response change?</li>
-          <li>Put a zero exactly on the unit circle. What happens at that frequency?</li>
-          <li>Press <i>Unstable</i>. What does the impulse response do?</li>
-          <li>Build a notch: where must the pole sit relative to the zero to make the notch narrow?</li>
+      <h2 class="week-title">The z-transform</h2>
+      <p class="week-goal">Describe recursive systems algebraically, and read their behavior from the locations of poles and zeros.</p>
+      <ol class="week-toc">
+        <li><a href="#week-5-class-1">Class 5.1: Difference equations and feedback</a></li>
+        <li><a href="#week-5-class-2">Class 5.2: Poles, zeros, and frequency response</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>The z-transform and transfer function H(z)</li>
-          <li>Poles, zeros, and the unit circle</li>
-          <li>Frequency response H(e<sup>jω</sup>) as H(z) on the unit circle</li>
-          <li>Stability: all poles inside the unit circle</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> recall the geometric series. When does Σ aⁿ converge?</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> from difference equations to H(z); a geometric picture of |H| as distance to zeros divided by distance to poles.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> drag poles and zeros in the tool, predicting the response before each move.</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> sketch the pole-zero plot of a filter that removes 60 Hz hum.</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 5: z-transforms, regions of convergence, and pole-zero plots. Lab: use scipy.signal.freqz and zplane-style plots to analyze filters.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 5</label>
+      <section class="class" id="week-5-class-1">
+        <div class="class-head"><span class="num">Class 5.1</span></div>
+        <h3 class="class-title">Difference equations and feedback</h3>
+        <p class="goal"><b>Goal</b>Simulate a recursive system from its difference equation, and predict whether it is stable from its coefficients.</p>
+        <div class="tool" data-tool="diffeq">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Move the dot outside the triangle. What happens to the output?</li>
+          <li>Cross the dashed curve. How does the response change character?</li>
+          <li>Use the step input: which coefficients give the fastest settling without oscillation?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Difference equations with feedback</li>
+              <li>Impulse and step responses</li>
+              <li>The stability triangle for second-order systems</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A microphone near its speaker squeals. Where does the energy come from?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Recursion and infinite impulse responses; characteristic roots; the stability triangle.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Move (a₁, a₂) around the triangle in the demo and classify the responses you see.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Is y[n] = x[n] + 1.1·y[n − 1] stable? Why?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w5c1"> I've completed class 5.1</label>
+      </section>
+      <section class="class" id="week-5-class-2">
+        <div class="class-head"><span class="num">Class 5.2</span></div>
+        <h3 class="class-title">Poles, zeros, and frequency response</h3>
+        <p class="goal"><b>Goal</b>Predict a filter's frequency response and stability from where its poles and zeros sit relative to the unit circle.</p>
+        <div class="tool" data-tool="polezero">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Drag the pole toward the unit circle. How do the peak and impulse response change?</li>
+          <li>Put a zero on the unit circle. What happens at that frequency?</li>
+          <li>Build a notch: where must the pole sit to make it narrow?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Transfer function H(z)</li>
+              <li>Frequency response = H(z) on the unit circle</li>
+              <li>Geometric view: distance to zeros ÷ distance to poles</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Recall the geometric series. When does Σ aⁿ converge?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> From difference equations to H(z); the geometric picture of |H|.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Drag poles and zeros in the demo, predicting the response before each move.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Sketch the pole-zero plot of a filter that removes 60 Hz hum.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w5c2"> I've completed class 5.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 5: difference equations, z-transforms, and pole-zero plots. Lab: analyze filters with scipy.signal.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-4">← Week 4</a><a href="#week-6">Week 6 →</a></nav>
     </article>
     <article class="week" id="week-6">
       <div class="week-head"><span class="num">Week 6</span></div>
-      <h2 class="week-title">Fourier series</h2>
-      <p class="goal"><b>Goal</b>Build periodic signals from harmonics and explain why sharp edges need many of them (the Gibbs phenomenon).</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="fourier">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>Build a square wave with N = 1, 3, 9, 59. Does the overshoot near the jump go away?</li>
-          <li>Compare how fast the coefficients decay for square vs. triangle waves.</li>
-          <li>Listen to N = 1 and N = 30. Which sounds brighter?</li>
-          <li>Why does the square wave contain only odd harmonics?</li>
+      <h2 class="week-title">Fourier analysis</h2>
+      <p class="week-goal">Represent signals as sums of frequencies, and use the transform's properties to reason without computing.</p>
+      <ol class="week-toc">
+        <li><a href="#week-6-class-1">Class 6.1: Fourier series</a></li>
+        <li><a href="#week-6-class-2">Class 6.2: The Fourier transform and its properties</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>Periodic signals as sums of harmonics</li>
-          <li>Fourier series coefficients</li>
-          <li>Convergence and the Gibbs phenomenon</li>
-          <li>Timbre: why instruments sound different</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> a violin and a flute play the same note. Why do they sound different?</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> orthogonality of sinusoids; computing coefficients; decay rate of coefficients vs. smoothness.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> add harmonics one at a time in the tool and listen as the timbre builds up.</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> which converges faster, a square or a triangle wave, and why?</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 6: compute Fourier series coefficients. Lab: synthesize instrument-like tones from harmonics.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 6</label>
+      <section class="class" id="week-6-class-1">
+        <div class="class-head"><span class="num">Class 6.1</span></div>
+        <h3 class="class-title">Fourier series</h3>
+        <p class="goal"><b>Goal</b>Build periodic signals from harmonics, and explain why sharp edges need many of them (the Gibbs phenomenon).</p>
+        <div class="tool" data-tool="fourier">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Build a square wave with N = 1, 3, 9, 59. Does the overshoot go away?</li>
+          <li>Compare coefficient decay for square and triangle waves.</li>
+          <li>Why does the square wave contain only odd harmonics?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Periodic signals as sums of harmonics</li>
+              <li>Computing coefficients by orthogonality</li>
+              <li>Convergence and the Gibbs phenomenon</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A violin and a flute play the same note. Why do they sound different?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Orthogonality; coefficient decay vs. smoothness.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Add harmonics in the demo and listen as the timbre builds.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Which converges faster, square or triangle, and why?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w6c1"> I've completed class 6.1</label>
+      </section>
+      <section class="class" id="week-6-class-2">
+        <div class="class-head"><span class="num">Class 6.2</span></div>
+        <h3 class="class-title">The Fourier transform and its properties</h3>
+        <p class="goal"><b>Goal</b>Use the shift, modulation, and scaling properties to predict a signal's spectrum without computing it.</p>
+        <div class="tool" data-tool="dtft">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Shift the pulse. What changes in magnitude, and what in phase?</li>
+          <li>Make the rectangular pulse narrower. What happens to the main lobe?</li>
+          <li>Modulate a Gaussian. Where does the spectrum go?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The discrete-time Fourier transform (DTFT)</li>
+              <li>Shift ↔ linear phase; modulation ↔ frequency shift</li>
+              <li>Time width × bandwidth ≈ constant</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Why does a short click sound like it contains every frequency?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> From series to transform; the three key properties with one-line proofs.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Predict each spectrum in the demo before changing a control, then check.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> What happens to the spectrum of a pulse that's twice as wide?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w6c2"> I've completed class 6.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 6: Fourier series coefficients and DTFT properties. Lab: synthesize instrument-like tones.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-5">← Week 5</a><a href="#week-7">Week 7 →</a></nav>
     </article>
     <article class="week" id="week-7">
       <div class="week-head"><span class="num">Week 7</span></div>
-      <h2 class="week-title">The DFT and the FFT</h2>
-      <p class="goal"><b>Goal</b>Compute and interpret a discrete Fourier transform (DFT): what each bin means, and why frequencies between bins leak.</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="dft">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>Set tone 1 to 4.0 cycles, then 4.5. Why does the spectrum spread out?</li>
-          <li>Turn on tone 2 and move it close to tone 1. When can you still tell them apart?</li>
-          <li>Does zero-padding (the DTFT line) let you resolve two close tones? Why not?</li>
-          <li>Push tone 1 above N/2 cycles. Where does it show up?</li>
+      <h2 class="week-title">The DFT and FFT</h2>
+      <p class="week-goal">Compute spectra of finite, sampled signals, and understand the algorithm that makes it fast.</p>
+      <ol class="week-toc">
+        <li><a href="#week-7-class-1">Class 7.1: The DFT: bins and leakage</a></li>
+        <li><a href="#week-7-class-2">Class 7.2: Inside the FFT</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>From the Fourier transform to the DFT</li>
-          <li>Frequency bins and resolution fₛ/N</li>
-          <li>Spectral leakage</li>
-          <li>Zero-padding, and the FFT's O(N log N) speed-up</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> a guitar tuner shows the frequency of a note. How might it compute that?</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> the DFT as correlation with N sinusoids; bins; the FFT's divide-and-conquer idea.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> move a tone on and off bin centers in the tool and describe what you see.</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> with fₛ = 1000 Hz and N = 256, what frequency does bin 32 represent?</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 7: DFT by hand for N = 4 and bin frequencies. Lab: write a recursive radix-2 FFT and time it against numpy.fft.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 7</label>
+      <section class="class" id="week-7-class-1">
+        <div class="class-head"><span class="num">Class 7.1</span></div>
+        <h3 class="class-title">The DFT: bins and leakage</h3>
+        <p class="goal"><b>Goal</b>Compute and interpret a DFT: what each bin means, and why frequencies between bins leak.</p>
+        <div class="tool" data-tool="dft">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Set tone 1 to 4.0, then 4.5 cycles. Why does the spectrum spread?</li>
+          <li>Does zero-padding help resolve two close tones?</li>
+          <li>Push a tone above N/2. Where does it show up?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The DFT as correlation with N sinusoids</li>
+              <li>Bins and resolution fₛ/N</li>
+              <li>Spectral leakage and zero-padding</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A guitar tuner shows a note's frequency. How might it compute it?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Definition; bins; leakage as a consequence of finite length.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Move tones on and off bin centers in the demo, describing what you see.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> fₛ = 1000 Hz and N = 256: what frequency is bin 32?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w7c1"> I've completed class 7.1</label>
+      </section>
+      <section class="class" id="week-7-class-2">
+        <div class="class-head"><span class="num">Class 7.2</span></div>
+        <h3 class="class-title">Inside the FFT</h3>
+        <p class="goal"><b>Goal</b>Trace how the radix-2 FFT splits a DFT into smaller ones, and quantify the speed-up.</p>
+        <div class="tool" data-tool="fftviz">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Feed in an impulse. Why is every output equal?</li>
+          <li>With the one-cycle cosine, which outputs are nonzero, and at which stage do they appear?</li>
+          <li>Race the algorithms. Does the measured speed-up match the operation count?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Divide and conquer: even and odd samples</li>
+              <li>Butterflies, twiddle factors, and bit reversal</li>
+              <li>O(N²) vs. O(N log N)</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How long would a direct DFT of one minute of audio take?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Derive the radix-2 split; draw the 8-point butterfly diagram.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Trace each input through the demo's butterflies, stage by stage, then race the two algorithms.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> How many multiplications does a 4096-point FFT need?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w7c2"> I've completed class 7.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 7: DFT by hand (N = 4) and FFT operation counts. Lab: write a recursive FFT and time it.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-6">← Week 6</a><a href="#week-8">Week 8 →</a></nav>
     </article>
     <article class="week" id="week-8">
       <div class="week-head"><span class="num">Week 8</span></div>
-      <h2 class="week-title">Windowing and spectral leakage</h2>
-      <p class="goal"><b>Goal</b>Choose a window by trading mainlobe width against sidelobe level, and use it to reveal weak components next to strong ones.</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="windows">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>With the rectangular window, can you see the weak tone at 16 bins? Now try Blackman.</li>
-          <li>Compare mainlobe widths across windows. What do you give up for lower sidelobes?</li>
-          <li>Double N. What changes in bins, and what changes in Hz?</li>
-          <li>Why is Hann a common default?</li>
+      <h2 class="week-title">Spectral analysis</h2>
+      <p class="week-goal">Estimate the spectra of real, noisy signals reliably, choosing windows and averaging deliberately.</p>
+      <ol class="week-toc">
+        <li><a href="#week-8-class-1">Class 8.1: Windows and leakage</a></li>
+        <li><a href="#week-8-class-2">Class 8.2: Noisy spectra: periodogram vs. Welch</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>Why truncation causes leakage</li>
-          <li>Rectangular, Hann, Hamming, and Blackman windows</li>
-          <li>Mainlobe width vs. sidelobe level</li>
-          <li>Dynamic range in spectral analysis</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> recall last week's leakage. Where does the spreading come from?</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> windowing as multiplication in time = convolution in frequency; the window's own spectrum.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> compare windows in the tool and find which ones reveal the weak tone.</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> pick a window for separating two tones of equal strength that are close together, and justify it.</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 8: window spectra and resolution. Lab: analyze a recorded chord with different windows.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 8</label>
+      <section class="class" id="week-8-class-1">
+        <div class="class-head"><span class="num">Class 8.1</span></div>
+        <h3 class="class-title">Windows and leakage</h3>
+        <p class="goal"><b>Goal</b>Choose a window by trading mainlobe width against sidelobe level, and use it to reveal weak components.</p>
+        <div class="tool" data-tool="windows">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>With the rectangular window, can you see the weak tone? Now try Blackman.</li>
+          <li>What do you give up for lower sidelobes?</li>
+          <li>Double N. What changes in bins, and in Hz?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Why truncation causes leakage</li>
+              <li>Rectangular, Hann, Hamming, Blackman</li>
+              <li>Dynamic range</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Recall last week's leakage. Where does the spreading come from?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Windowing = convolution in frequency; each window's own spectrum.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare windows in the demo and find which reveal the weak tone.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Pick a window for two equal tones that are close together.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w8c1"> I've completed class 8.1</label>
+      </section>
+      <section class="class" id="week-8-class-2">
+        <div class="class-head"><span class="num">Class 8.2</span></div>
+        <h3 class="class-title">Noisy spectra: periodogram vs. Welch</h3>
+        <p class="goal"><b>Goal</b>Explain why a single FFT of noise is unreliable, and reduce the variance by averaging segments (Welch's method).</p>
+        <div class="tool" data-tool="welch">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Compare the periodogram's scatter with Welch's at 256 samples.</li>
+          <li>Lower the tone amplitude. Which estimate detects it longest?</li>
+          <li>Press New noise a few times. Which estimate changes the most?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The periodogram and its variance</li>
+              <li>Welch's method: overlapping, windowed, averaged</li>
+              <li>The bias–variance trade-off in resolution</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Take the FFT of pure noise. Should it be flat?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Periodogram variance doesn't shrink with more data; averaging K segments cuts the scatter by √K.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find a segment length in the demo that makes the weak tone easy to detect.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> What do you lose by using shorter segments?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w8c2"> I've completed class 8.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 8: window trade-offs and estimator variance. Lab: estimate spectra of recorded sounds.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-7">← Week 7</a><a href="#week-9">Week 9 →</a></nav>
     </article>
     <article class="week" id="week-9">
       <div class="week-head"><span class="num">Week 9</span></div>
-      <h2 class="week-title">FIR filter design</h2>
-      <p class="goal"><b>Goal</b>Design a linear-phase lowpass finite impulse response (FIR) filter with the window method, and trade filter length against sharpness.</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="fir">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>Double the number of taps. What happens to the transition width?</li>
-          <li>Switch from rectangular to Blackman. What happens to stopband attenuation and to the transition?</li>
-          <li>What is the cost of a long filter for real-time use? Check the delay in the readout.</li>
-          <li>Why is the impulse response symmetric?</li>
+      <h2 class="week-title">FIR filters</h2>
+      <p class="week-goal">Design finite impulse response filters to specification, with exactly linear phase.</p>
+      <ol class="week-toc">
+        <li><a href="#week-9-class-1">Class 9.1: Window-method lowpass design</a></li>
+        <li><a href="#week-9-class-2">Class 9.2: From lowpass to any shape</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>The ideal lowpass filter and the sinc function</li>
-          <li>Truncation and windowing</li>
-          <li>Linear phase and group delay</li>
-          <li>Specifications: passband, transition band, stopband</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> what would a perfect lowpass filter's impulse response look like? Can we build it?</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> the window method step by step; symmetric FIR filters have linear phase.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> meet a design spec in the tool: a 100 Hz cutoff that reaches −60 dB by 150 Hz, using as few taps as possible. (Hint: the window matters as much as the length.)</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> what does doubling the number of taps do to the transition width and the delay?</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 9: design FIR filters to specification. Lab: filter noisy audio with scipy.signal.firwin and compare designs.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 9</label>
+      <section class="class" id="week-9-class-1">
+        <div class="class-head"><span class="num">Class 9.1</span></div>
+        <h3 class="class-title">Window-method lowpass design</h3>
+        <p class="goal"><b>Goal</b>Design a linear-phase lowpass FIR filter with the window method, and trade filter length against sharpness.</p>
+        <div class="tool" data-tool="fir">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Double the taps. What happens to the transition width?</li>
+          <li>Switch rectangular → Blackman. What happens to attenuation and transition?</li>
+          <li>Why is the impulse response symmetric?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The ideal lowpass and the sinc function</li>
+              <li>Truncation and windowing</li>
+              <li>Specs: passband, transition band, stopband</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> What would a perfect lowpass filter's impulse response look like? Can we build it?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The window method step by step; symmetry gives linear phase.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Meet the spec in the demo: 100 Hz cutoff, −60 dB by 150 Hz, as few taps as possible. (The window matters as much as the length.)</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> What does doubling the taps do to the transition and the delay?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w9c1"> I've completed class 9.1</label>
+      </section>
+      <section class="class" id="week-9-class-2">
+        <div class="class-head"><span class="num">Class 9.2</span></div>
+        <h3 class="class-title">From lowpass to any shape</h3>
+        <p class="goal"><b>Goal</b>Build highpass, bandpass, and bandstop filters from lowpass prototypes, and see linear-phase delay in action.</p>
+        <div class="tool" data-tool="firshapes">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Pick bandpass and center it on 200 Hz. How narrow can it be before it struggles?</li>
+          <li>Turn on delay compensation. Why can't a real-time system do this?</li>
+          <li>Use bandstop to remove only the 200 Hz tone.</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Spectral inversion: δ − lowpass</li>
+              <li>Bandpass as a difference of lowpasses</li>
+              <li>Group delay and compensating it offline</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> You have only a lowpass filter. How could you build a highpass?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Spectral inversion and differencing; constant group delay of (N − 1)/2 samples.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Use the demo to isolate each of the three test tones in turn.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Design a filter that keeps only the 200 Hz tone, and give its delay.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w9c2"> I've completed class 9.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 9: design FIR filters to specification. Lab: filter noisy audio with scipy.signal.firwin.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-8">← Week 8</a><a href="#week-10">Week 10 →</a></nav>
     </article>
     <article class="week" id="week-10">
       <div class="week-head"><span class="num">Week 10</span></div>
       <h2 class="week-title">IIR filters</h2>
-      <p class="goal"><b>Goal</b>Design second-order (biquad) infinite impulse response (IIR) filters, and compare their efficiency and phase with FIR filters.</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="iir">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>Raise Q on the lowpass filter. Where do the poles move, and what happens at f₀?</li>
-          <li>Build a notch at 60 Hz. Where are the zeros?</li>
-          <li>Compare the phase plot with last week's linear-phase FIR. Why does that matter for EEG or audio?</li>
-          <li>Make a peaking EQ that boosts 200 Hz by 9 dB.</li>
+      <p class="week-goal">Design recursive filters that are cheap to run, and weigh their efficiency against phase distortion.</p>
+      <ol class="week-toc">
+        <li><a href="#week-10-class-1">Class 10.1: Biquads</a></li>
+        <li><a href="#week-10-class-2">Class 10.2: Butterworth filters and cascades</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>Recursive filters and feedback</li>
-          <li>Biquads: lowpass, highpass, bandpass, notch, peaking</li>
-          <li>Resonance and the quality factor Q</li>
-          <li>Nonlinear phase; FIR vs. IIR trade-offs</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> a 101-tap FIR filter costs 101 multiplies per sample. Could feedback do better?</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> difference equations with feedback; the Audio EQ Cookbook biquad formulas; stability.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> build each filter type in the tool and connect its pole-zero plot to its response.</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> one advantage and one disadvantage of IIR vs. FIR.</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 10: biquad analysis and stability. Lab: build a graphic equalizer from cascaded biquads.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 10</label>
+      <section class="class" id="week-10-class-1">
+        <div class="class-head"><span class="num">Class 10.1</span></div>
+        <h3 class="class-title">Biquads</h3>
+        <p class="goal"><b>Goal</b>Design second-order (biquad) filters, and connect their pole-zero plots to their responses.</p>
+        <div class="tool" data-tool="iir">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Raise Q on the lowpass. Where do the poles move?</li>
+          <li>Build a 60 Hz notch. Where are the zeros?</li>
+          <li>Make a peaking EQ that boosts 200 Hz by 9 dB.</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Recursive filters and feedback</li>
+              <li>Lowpass, highpass, bandpass, notch, peaking</li>
+              <li>Resonance and Q; nonlinear phase</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A 101-tap FIR filter costs 101 multiplies per sample. Could feedback do better?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Audio EQ Cookbook formulas; Q and pole radius; stability.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Build each filter type in the demo and explain its pole-zero plot.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> One advantage and one disadvantage of IIR vs. FIR.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w10c1"> I've completed class 10.1</label>
+      </section>
+      <section class="class" id="week-10-class-2">
+        <div class="class-head"><span class="num">Class 10.2</span></div>
+        <h3 class="class-title">Butterworth filters and cascades</h3>
+        <p class="goal"><b>Goal</b>Design higher-order Butterworth filters as cascades of biquads, and compare their cost and behavior with FIR filters.</p>
+        <div class="tool" data-tool="butter">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>At equal cost, which filter attenuates more at twice the cutoff?</li>
+          <li>Raise the order. What happens to the step response?</li>
+          <li>Is the Butterworth passband ever above 0 dB? Why "maximally flat"?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Maximally flat magnitude</li>
+              <li>Cascading second-order sections</li>
+              <li>Order vs. sharpness, ringing, and delay</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Why do EEG toolboxes so often use 4th-order Butterworth filters?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Butterworth pole placement; splitting into biquads for numerical robustness.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare Butterworth with an equal-cost FIR in the demo at several orders.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> What do you gain and lose by going from order 4 to order 8?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w10c2"> I've completed class 10.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 10: biquad analysis and Butterworth design. Lab: build a graphic equalizer from cascaded biquads.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-9">← Week 9</a><a href="#week-11">Week 11 →</a></nav>
     </article>
     <article class="week" id="week-11">
       <div class="week-head"><span class="num">Week 11</span></div>
       <h2 class="week-title">Time–frequency analysis</h2>
-      <p class="goal"><b>Goal</b>Read a spectrogram, and choose a window length that balances time resolution against frequency resolution.</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="stft">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>With the two close tones, try L = 16 and L = 512. When can you see both tones? When is the click sharp?</li>
-          <li>Look at the chirp. Which window length shows it as the thinnest line?</li>
-          <li>Switch to the rectangular window. What extra artifacts appear?</li>
-          <li>Why can't a single window length be best for every signal?</li>
+      <p class="week-goal">Analyze signals whose frequency content changes over time, choosing the right representation.</p>
+      <ol class="week-toc">
+        <li><a href="#week-11-class-1">Class 11.1: The short-time Fourier transform</a></li>
+        <li><a href="#week-11-class-2">Class 11.2: Wavelets</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>The short-time Fourier transform (STFT)</li>
-          <li>Window length, hop size, and overlap</li>
-          <li>The time–frequency uncertainty trade-off</li>
-          <li>Spectrograms of speech, music, and brain signals</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> a song's spectrum tells you which notes appear, but not when. How could we get both?</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> sliding windowed DFTs; resolution Δt·Δf ≥ constant; reading spectrograms.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> find the best window length in the tool for each signal, and justify your choice.</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> what window length would you use to see a 5 Hz brain rhythm, and why?</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 11: STFT resolution trade-offs. Lab: compute and interpret spectrograms of your own voice.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 11</label>
+      <section class="class" id="week-11-class-1">
+        <div class="class-head"><span class="num">Class 11.1</span></div>
+        <h3 class="class-title">The short-time Fourier transform</h3>
+        <p class="goal"><b>Goal</b>Read a spectrogram, and choose a window length that balances time and frequency resolution.</p>
+        <div class="tool" data-tool="stft">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>With the close tones, try L = 16 and L = 512. When are both tones visible? When is the click sharp?</li>
+          <li>Which window length shows the chirp as the thinnest line?</li>
+          <li>Why can't one window length be best for every signal?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The STFT: sliding windowed DFTs</li>
+              <li>Window length, hop, and overlap</li>
+              <li>The uncertainty trade-off</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A song's spectrum tells you which notes, but not when. How could we get both?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Sliding DFTs; Δt·Δf ≥ constant; reading spectrograms.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the best window length in the demo for each signal and justify it.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> What window would you use for a 5 Hz brain rhythm?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w11c1"> I've completed class 11.1</label>
+      </section>
+      <section class="class" id="week-11-class-2">
+        <div class="class-head"><span class="num">Class 11.2</span></div>
+        <h3 class="class-title">Wavelets</h3>
+        <p class="goal"><b>Goal</b>Use Morlet wavelets for a time–frequency view whose resolution adapts to frequency, as is standard for brain rhythms.</p>
+        <div class="tool" data-tool="wavelet">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>With the low tone + burst, compare 3 and 15 cycles. Which shows the burst sharply?</li>
+          <li>Look at the chirp on the log axis. Why does it curve?</li>
+          <li>For the two close tones (120 and 135 Hz), how many cycles separate them?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The Morlet wavelet</li>
+              <li>Constant-Q analysis: resolution scales with frequency</li>
+              <li>Scalograms vs. spectrograms</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A slow brain rhythm and a brief fast burst occur together. Can one STFT window show both well?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Wavelets as windows that stretch with frequency; choosing the number of cycles.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare the scalogram with last class's spectrogram on the same signals.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> How does the number of cycles trade time for frequency precision?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w11c2"> I've completed class 11.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 11: STFT and wavelet resolution. Lab: spectrograms and scalograms of your own voice.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-10">← Week 10</a><a href="#week-12">Week 12 →</a></nav>
     </article>
     <article class="week" id="week-12">
       <div class="week-head"><span class="num">Week 12</span></div>
       <h2 class="week-title">DSP for neural signals</h2>
-      <p class="goal"><b>Goal</b>Build a filtering pipeline that cleans a realistic EEG recording without distorting the signal you care about.</p>
-
-      <h3>Interactive tool</h3>
-      <div class="tool" data-tool="eeg">
-        <p class="nojs">This interactive tool needs JavaScript.</p>
-      </div>
-
-      <h3>Try this</h3>
-      <ol class="try">
-          <li>Turn on the notch. How much does the line-noise peak drop?</li>
-          <li>Add the 1 Hz highpass. What happens to the drift, and to the shape of the blinks?</li>
-          <li>Toggle zero-phase on and off with the bandpass enabled. What changes in time?</li>
-          <li>Switch line noise to 50 Hz without changing anything else. What goes wrong?</li>
+      <p class="week-goal">Put the course together to clean brain recordings and extract responses buried in noise.</p>
+      <ol class="week-toc">
+        <li><a href="#week-12-class-1">Class 12.1: Cleaning EEG</a></li>
+        <li><a href="#week-12-class-2">Class 12.2: Event-related potentials: averaging</a></li>
       </ol>
 
-      <h3>Topics</h3>
-      <ul>
-          <li>What EEG looks like: rhythms, drift, blinks, and line noise</li>
-          <li>Highpass, notch, and bandpass filtering in practice</li>
-          <li>Causal vs. zero-phase (forward–backward) filtering</li>
-          <li>Welch power spectra</li>
-      </ul>
-
-      <h3>Lesson plan (75 minutes)</h3>
-      <ul class="plan">
-          <li><span class="mins">10 min</span><span><b>Warm-up:</b> look at a raw EEG trace. List everything you see that isn't brain activity.</span></li>
-          <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> artifacts and their spectra; choosing filters; phase distortion and why filtfilt is popular in offline analysis.</span></li>
-          <li><span class="mins">30 min</span><span><b>Explore:</b> build a cleaning pipeline in the tool, one filter at a time, checking both time and frequency views.</span></li>
-          <li><span class="mins">10 min</span><span><b>Exit ticket:</b> a reviewer asks why your ERP peaks shifted after filtering. What happened?</span></li>
-      </ul>
-
-      <h3>Assignment</h3>
-      <p>Problem set 12: design an EEG preprocessing pipeline. Lab: clean a public EEG dataset with MNE-Python. Final project proposals due.</p>
-
-      <label class="done-box"><input type="checkbox"> I've completed week 12</label>
+      <section class="class" id="week-12-class-1">
+        <div class="class-head"><span class="num">Class 12.1</span></div>
+        <h3 class="class-title">Cleaning EEG</h3>
+        <p class="goal"><b>Goal</b>Build a filtering pipeline that cleans a realistic EEG recording without distorting the signal you care about.</p>
+        <div class="tool" data-tool="eeg">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Turn on the notch. How much does the line-noise peak drop?</li>
+          <li>Add the highpass. What happens to the blinks?</li>
+          <li>Toggle zero-phase with the bandpass on. What changes in time?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Drift, blinks, line noise, and rhythms</li>
+              <li>Highpass, notch, and bandpass in practice</li>
+              <li>Causal vs. zero-phase filtering</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Look at a raw EEG trace. List everything that isn't brain activity.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Artifacts and their spectra; filter choices; why filtfilt is popular offline.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Build a cleaning pipeline in the demo, checking time and frequency views.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A reviewer asks why your ERP peaks shifted after filtering. What happened?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w12c1"> I've completed class 12.1</label>
+      </section>
+      <section class="class" id="week-12-class-2">
+        <div class="class-head"><span class="num">Class 12.2</span></div>
+        <h3 class="class-title">Event-related potentials: averaging</h3>
+        <p class="goal"><b>Goal</b>Extract a brain response buried in noise by averaging trials, and predict how many trials you need.</p>
+        <div class="tool" data-tool="erp">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>How many trials until the average clearly matches the true response at 15 µV noise?</li>
+          <li>Check the log–log plot. Does this run follow the σ/√N line?</li>
+          <li>Turn on jitter. Why does the averaged P3 look lower and wider?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Time-locked responses and epochs</li>
+              <li>Noise falls as σ/√N</li>
+              <li>Latency jitter and its cost</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A brain response is 5 µV; background EEG is 20 µV. How can we ever see it?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Averaging independent noise; the √N law; what jitter does to an average.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the number of trials in the demo needed to see the P3 reliably at several noise levels.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Your noise doubles. How many more trials do you need?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w12c2"> I've completed class 12.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 12: design an EEG pipeline. Lab: preprocess and average a public EEG dataset with MNE-Python. Final project proposals due.</p>
+      </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-11">← Week 11</a><a href="#project">Final project →</a></nav>
     </article>
   </div>
@@ -597,14 +1118,14 @@
   <section id="project">
     <h2>Final project (weeks 13–14)</h2>
     <p class="goal"><b>Goal</b>Apply at least three techniques from the course to a real signal, and explain every design choice.</p>
-    <p>Students pick a signal they care about, write a one-page proposal in week 12, and present their pipeline and results in week 14.
-    The report should state what each processing step does in both the time and frequency domains, and why it was chosen.</p>
+    <p>Students pick a signal they care about, write a one-page proposal in week 12, use the week 13 classes as supervised work sessions,
+    and present their pipeline and results in week 14. The report should explain what each processing step does in both the time and frequency domains, and why it was chosen.</p>
     <h3>Project ideas</h3>
     <ul>
       <li>Remove line noise and eye-blink artifacts from an open EEG dataset, then measure the alpha rhythm with eyes open vs. closed.</li>
+      <li>Extract an event-related potential from a public dataset and show how its quality grows with the number of trials.</li>
       <li>Detect heartbeats in an ECG recording and estimate heart-rate variability.</li>
       <li>Build a guitar tuner or pitch tracker that runs on live microphone input.</li>
-      <li>Design an equalizer or a noise-reduction filter for speech recordings.</li>
       <li>Classify activities (walking, running, sitting) from phone accelerometer data using spectral features.</li>
     </ul>
   </section>

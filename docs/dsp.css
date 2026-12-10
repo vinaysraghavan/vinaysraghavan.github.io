@@ -125,6 +125,7 @@ body.wide { --measure: 52rem; }
   .plots { grid-template-columns: 1fr; }
   .plot.half { grid-column: 1 / -1; }
   .schedule .goal-cell { display: none; }
+  .sched-classes { font-size: 0.8rem; }
   .plan li { grid-template-columns: 1fr; gap: 0; }
 }
 
@@ -132,3 +133,23 @@ body.wide { --measure: 52rem; }
   .nav, .tool, .toolbar, .week-nav, .done-box, .progress { display: none !important; }
   .week[hidden] { display: block !important; }
 }
+
+/* ——— Two classes per week ——— */
+.week-goal { font-size: 1.15rem; font-style: italic; color: var(--ink-soft); margin: -0.25rem 0 1rem; }
+.week-toc { list-style: none; padding: 0 !important; margin: 0 0 0.5rem; font-size: 0.95rem; }
+.week-toc li { margin-bottom: 0.2rem; }
+.week-toc a { text-decoration: none; }
+.week-toc a::before { content: "→ "; color: var(--accent); }
+.class { padding-top: 2.25rem; margin-top: 2rem; border-top: 1px dashed var(--rule); }
+.class-head .num { font-size: 0.8rem; color: var(--c2); font-variant: small-caps; letter-spacing: 0.08em; }
+.week h3.class-title { font-size: 1.45rem; margin: 0.15rem 0 0.9rem; font-weight: 500; color: var(--ink); font-style: normal; }
+.week h4 { font-weight: 500; font-size: 1.02rem; margin: 1.4rem 0 0.5rem; }
+.class-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 2rem; }
+.assignment { margin-top: 2.25rem; background: var(--bg-soft); border-radius: 0.75rem; padding: 0.25rem 1.25rem 0.75rem; }
+.assignment h3 { margin-top: 1rem !important; }
+.sched-classes { list-style: none; padding: 0; margin: 0.2rem 0 0; font-size: 0.85rem; }
+.sched-classes li { color: var(--ink-soft); }
+.schedule .sched-classes a { font-weight: 400; color: var(--ink-soft); }
+.schedule .sched-classes a:hover { color: var(--accent); }
+.sched-classes li.done::after { content: " ✓"; color: var(--c2); }
+@media (max-width: 640px) { .class-cols { grid-template-columns: 1fr; } }

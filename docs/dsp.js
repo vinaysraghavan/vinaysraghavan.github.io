@@ -80,7 +80,7 @@
     for (const t of o.yticks || ticks(y0, y1, o.ny || 4)) {
       const py = Y(t);
       ctx.strokeStyle = C.rule; seg(ctx, m.l, py, w - m.r, py);
-      ctx.fillText(fmt(t), m.l - 6, py);
+      ctx.fillText(o.yfmt ? o.yfmt(t) : fmt(t), m.l - 6, py);
     }
     if (y0 < 0 && y1 > 0) { ctx.strokeStyle = C.muted; ctx.globalAlpha = 0.6; seg(ctx, m.l, Y(0), w - m.r, Y(0)); ctx.globalAlpha = 1; }
     if (o.xlabel) { ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(o.xlabel, w - m.r, h - 1); }
@@ -100,7 +100,9 @@
     ctx.strokeStyle = col; ctx.fillStyle = col;
     ctx.lineWidth = s.width || 1.75; ctx.globalAlpha = s.alpha ?? 1;
     ctx.setLineDash(s.dash || []);
-    if (s.type === 'stem' || s.type === 'dots') {
+    if (s.type === 'rings') {
+      for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(X(xa(i)), Y(ya(i)), s.r || 4.5, 0, TAU); ctx.stroke(); }
+    } else if (s.type === 'stem' || s.type === 'dots') {
       const base = Y(s.base ?? 0);
       for (let i = 0; i < n; i++) {
         const px = X(xa(i)), py = Y(ya(i));
@@ -785,10 +787,25 @@
     },
   };
 
+  /* Shared test signals for time-frequency demos (2 s at 1000 Hz). */
+  const TF_OPTS = [['tones', 'Two close tones + a click'], ['chirp', 'Chirp (50 → 450 Hz)'], ['switch', 'Tone that switches pitch'], ['burst', 'Low tone + brief high burst']];
+  function tfSignal(sig) {
+    const fs = 1000, r = mulberry32(5);
+    return range(2000, i => {
+      const t = i / fs;
+      let v = 0;
+      if (sig === 'tones') v = 0.5 * Math.sin(TAU * 120 * t) + 0.5 * Math.sin(TAU * 135 * t) + (Math.abs(i - 1000) < 2 ? 3 : 0);
+      else if (sig === 'chirp') v = Math.sin(TAU * (50 * t + 100 * t * t));
+      else if (sig === 'switch') v = Math.sin(TAU * (t < 1 ? 100 : 300) * t);
+      else v = Math.sin(TAU * 20 * t) + (t > 1.2 && t < 1.25 ? Math.sin(TAU * 300 * t) * Math.sin(Math.PI * (t - 1.2) / 0.05) : 0);
+      return v + 0.02 * (r() - 0.5);
+    });
+  }
+
   /* Week 11: spectrogram */
   TOOLS.stft = {
     controls: [
-      { k: 'sig', type: 'select', label: 'Signal', v: 'tones', opts: [['tones', 'Two close tones + a click'], ['chirp', 'Chirp (50 → 450 Hz)'], ['switch', 'Tone that switches pitch']] },
+      { k: 'sig', type: 'select', label: 'Signal', v: 'tones', opts: TF_OPTS },
       { k: 'L', type: 'select', label: 'Window length', v: 128, opts: [16, 32, 64, 128, 256, 512].map(v => [v, `${v} samples (${v} ms)`]) },
       { k: 'win', type: 'select', label: 'Window', v: 'hann', opts: [['hann', 'Hann'], ['rect', 'Rectangular']] },
     ],
@@ -797,15 +814,7 @@
       { id: 'S', label: 'Spectrogram: brighter = more energy (60 dB range)', h: 240 },
     ],
     draw: (s, cv, T) => {
-      const fs = 1000, n = 2000, r = mulberry32(5);
-      const x = range(n, i => {
-        const t = i / fs;
-        let v = 0;
-        if (s.sig === 'tones') v = 0.5 * Math.sin(TAU * 120 * t) + 0.5 * Math.sin(TAU * 135 * t) + (Math.abs(i - 1000) < 2 ? 3 : 0);
-        else if (s.sig === 'chirp') v = Math.sin(TAU * (50 * t + 100 * t * t));
-        else v = Math.sin(TAU * (t < 1 ? 100 : 300) * t);
-        return v + 0.02 * (r() - 0.5);
-      });
+      const fs = 1000, n = 2000, x = tfSignal(s.sig);
       plot(cv.x, { xlim: [0, 2], ylim: [-3.2, 3.2], series: [{ x: range(n, i => i / fs), y: x, color: C.c2, width: 1 }] });
       const L = s.L, hop = Math.max(1, L / 4), nfft = Math.max(512, L), w = windowFn(s.win, L);
       const frames = Math.floor((n - L) / hop) + 1, nb = nfft / 2 + 1, S = [];
@@ -889,6 +898,536 @@
     },
   };
 
+  /* ════════ Second-class demos ════════ */
+  const gauss = r => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(TAU * r());
+  const signed = v => (v < 0 ? '− ' : '+ ') + round(Math.abs(v));
+  const logTicks = (a, b) => range(Math.floor(b) - Math.ceil(a) + 1, i => Math.ceil(a) + i);
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const pow10 = v => (v === 0 ? '1' : v === 1 ? '10' : '10' + String(v).split('').map(d => (d === '-' ? '⁻' : SUP[+d])).join(''));
+
+  /* Week 1, class 2: adding sinusoids */
+  TOOLS.phasorsum = {
+    controls: [
+      { k: 'A1', type: 'range', label: 'Amplitude A₁', min: 0, max: 1.5, step: 0.05, v: 1 },
+      { k: 'p1', type: 'range', label: 'Phase φ₁', min: -180, max: 180, step: 15, v: 0, f: v => v + '°' },
+      { k: 'A2', type: 'range', label: 'Amplitude A₂', min: 0, max: 1.5, step: 0.05, v: 0.8 },
+      { k: 'p2', type: 'range', label: 'Phase φ₂', min: -180, max: 180, step: 15, v: 90, f: v => v + '°' },
+      { k: 'f2', type: 'range', label: 'Frequency f₂ (f₁ = 1 Hz)', min: 0.5, max: 3, step: 0.05, v: 1, f: v => round(v) + ' Hz' },
+      { k: 'anim', type: 'check', label: 'Animate', v: false, change: T => animate(T, 'anim', dt => { T.t = (T.t + dt * 0.4) % 6; }) },
+      { type: 'button', label: '▶ Hear the sum (× 220 Hz)', click: T => {
+        const s = T.state, fs = 44100;
+        playSamples(range(fs * 2, i => { const t = i / fs; return 0.25 * (s.A1 * Math.cos(TAU * 220 * t + s.p1 * Math.PI / 180) + s.A2 * Math.cos(TAU * 220 * s.f2 * t + s.p2 * Math.PI / 180)); }), fs);
+      } },
+    ],
+    canvases: [
+      { id: 'ph', label: 'Phasors added tip to tail: x₁ (teal) + x₂ (purple) = sum (bold)', half: true, square: true, h: 240 },
+      { id: 'wave', label: 'x₁(t), x₂(t), and their sum (bold)', half: true, h: 240 },
+    ],
+    init: T => { T.t = 0; },
+    draw: (s, cv, T) => {
+      const p1 = s.p1 * Math.PI / 180, p2 = s.p2 * Math.PI / 180, t0 = T.t;
+      const a1 = TAU * t0 + p1, a2 = TAU * s.f2 * t0 + p2;
+      const pz = pzPlot(cv.ph, [], [], 3.2), ctx = cv.ph.getContext('2d');
+      const v1 = [s.A1 * Math.cos(a1), s.A1 * Math.sin(a1)], v2 = [v1[0] + s.A2 * Math.cos(a2), v1[1] + s.A2 * Math.sin(a2)];
+      const [ox, oy] = pz.P(0, 0), [x1, y1] = pz.P(...v1), [x2, y2] = pz.P(...v2), [rx] = pz.P(v2[0], 0);
+      ctx.lineWidth = 2; ctx.strokeStyle = C.c2; seg(ctx, ox, oy, x1, y1);
+      ctx.strokeStyle = C.c3; seg(ctx, x1, y1, x2, y2);
+      ctx.lineWidth = 3; ctx.strokeStyle = C.accent; seg(ctx, ox, oy, x2, y2);
+      ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); seg(ctx, x2, y2, rx, oy); ctx.setLineDash([]);
+      ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(x2, y2, 4, 0, TAU); ctx.fill();
+      const tt = linspace(0, 6, 900);
+      const y1s = tt.map(t => s.A1 * Math.cos(TAU * t + p1)), y2s = tt.map(t => s.A2 * Math.cos(TAU * s.f2 * t + p2));
+      plot(cv.wave, {
+        xlim: [0, 6], ylim: [-3.2, 3.2], xlabel: 'time (s)',
+        series: [{ x: tt, y: y1s, color: C.c2, width: 1 }, { x: tt, y: y2s, color: C.c3, width: 1 }, { x: tt, y: y1s.map((v, i) => v + y2s[i]), width: 2.2 }],
+        after: (c, X, Y) => { c.strokeStyle = C.muted; c.lineWidth = 1; c.setLineDash([3, 3]); seg(c, X(t0), Y(-3.2), X(t0), Y(3.2)); c.setLineDash([]); },
+      });
+      if (Math.abs(s.f2 - 1) < 1e-9) {
+        const re = s.A1 * Math.cos(p1) + s.A2 * Math.cos(p2), im = s.A1 * Math.sin(p1) + s.A2 * Math.sin(p2);
+        T.out.textContent = `Same frequency → the sum is a single sinusoid with A = ${round(Math.hypot(re, im))} and φ = ${round(Math.atan2(im, re) * 180 / Math.PI, 0)}°. Add the phasors as complex numbers to get it.`;
+      } else {
+        T.out.textContent = `Different frequencies → the phasors spin at different speeds, so the sum is not a sinusoid. Its envelope beats at |f₁ − f₂| = ${round(Math.abs(1 - s.f2))} Hz.`;
+      }
+    },
+  };
+
+  /* Week 2, class 2: reconstruction */
+  const recSig = t => Math.sin(TAU * 1.3 * t) + 0.5 * Math.sin(TAU * 2.9 * t + 1);
+  const sinc = x => (Math.abs(x) < 1e-9 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x));
+  TOOLS.reconstruct = {
+    controls: [
+      { k: 'fs', type: 'range', label: 'Sample rate fₛ', min: 3, max: 30, step: 0.5, v: 8, f: v => v + ' Hz' },
+      { k: 'm', type: 'select', label: 'Reconstruction method', v: 'sinc', opts: [['sinc', 'Ideal: sinc interpolation'], ['zoh', 'Zero-order hold (staircase)'], ['lin', 'Linear interpolation']] },
+      { k: 'pulses', type: 'check', label: 'Show the individual sinc pulses', v: true },
+    ],
+    canvases: [{ id: 'r', label: 'Original (thin), samples (dots), reconstruction (bold), and the sinc pulse from each sample (teal)', h: 250 }],
+    draw: (s, cv, T) => {
+      const fs = s.fs, n0 = Math.floor(-4 * fs), n1 = Math.ceil(7 * fs);
+      const ns = range(n1 - n0 + 1, i => n0 + i), xs = ns.map(n => recSig(n / fs)), tt = linspace(0, 3, 900);
+      const rec = t => {
+        if (s.m === 'zoh') return recSig(Math.floor(t * fs) / fs);
+        if (s.m === 'lin') { const k = Math.floor(t * fs), f = t * fs - k; return (1 - f) * recSig(k / fs) + f * recSig((k + 1) / fs); }
+        let v = 0; for (let i = 0; i < ns.length; i++) v += xs[i] * sinc(fs * t - ns[i]); return v;
+      };
+      const yr = tt.map(rec), series = [{ x: tt, y: tt.map(recSig), color: C.muted, width: 1 }];
+      if (s.m === 'sinc' && s.pulses) ns.filter(n => n >= -2 && n / fs <= 3.3).forEach(n => series.push({ x: tt, y: tt.map(t => recSig(n / fs) * sinc(fs * t - n)), color: C.c2, width: 0.8, alpha: 0.45 }));
+      series.push({ x: tt, y: yr, width: 2.2 });
+      const vis = ns.filter(n => n >= 0 && n / fs <= 3);
+      series.push({ x: vis.map(n => n / fs), y: vis.map(n => recSig(n / fs)), type: 'dots', r: 3.5, color: C.ink });
+      plot(cv.r, { xlim: [0, 3], ylim: [-2, 2], xlabel: 'time (s)', series });
+      let e = 0, p = 0;
+      tt.forEach((t, i) => { if (t > 0.5 && t < 2.5) { e += (yr[i] - recSig(t)) ** 2; p += recSig(t) ** 2; } });
+      T.out.textContent = `The signal's highest frequency is 2.9 Hz, so we need fₛ > 5.8 Hz. Reconstruction error = ${round(100 * Math.sqrt(e / p), 1)}% RMS. ` +
+        (fs <= 5.8 ? 'Below Nyquist: no method can recover the original.' : s.m === 'sinc' ? 'Sinc interpolation is exact in theory; the small error comes from using a finite number of samples.' : 'A practical method; its error shrinks as fₛ grows.');
+    },
+  };
+
+  /* Week 3, class 2: dither and noise shaping */
+  function shapeQuant(x, bits, mode, rnd) {
+    const D = 2 / Math.pow(2, bits), q = v => clamp(D * (Math.floor(v / D) + 0.5), -1 + D / 2, 1 - D / 2);
+    let e = 0;
+    return x.map(v => {
+      const d = mode === 'plain' ? 0 : (rnd() - rnd()) * D;
+      if (mode === 'shaped') { const u = v - e, y = q(u + d); e = y - u; return y; }
+      return q(v + d);
+    });
+  }
+  TOOLS.noiseshape = {
+    controls: [
+      { k: 'bits', type: 'range', label: 'Bit depth', min: 2, max: 8, step: 1, v: 3, f: v => v + ' bits' },
+      { k: 'mode', type: 'select', label: 'Method', v: 'plain', opts: [['plain', 'Plain rounding'], ['dither', 'Dither (TPDF)'], ['shaped', 'Dither + noise shaping']] },
+      { type: 'button', label: '▶ Hear it', click: T => {
+        const fs = 8000; playSamples(shapeQuant(range(fs * 1.5, i => 0.7 * Math.sin(TAU * 220 * i / fs)), T.state.bits, T.state.mode, mulberry32(9)), fs);
+      } },
+    ],
+    canvases: [
+      { id: 't', label: 'Quantized samples (dots) and the original 220 Hz tone (thin), sampled at 8 kHz', h: 160 },
+      { id: 'f', label: 'Spectrum of the quantized signal (dB). Where does the noise go?', h: 220 },
+    ],
+    draw: (s, cv, T) => {
+      const fs = 8000, N = 8192, x = range(N, i => 0.7 * Math.sin(TAU * 220 * i / fs)), y = shapeQuant(x, s.bits, s.mode, mulberry32(4));
+      plot(cv.t, {
+        xlim: [0, 80], ylim: [-1.1, 1.1], xlabel: 'n',
+        series: [{ x: range(400, i => i / 5), y: range(400, i => 0.7 * Math.sin(TAU * 220 * i / 5 / fs)), color: C.muted, width: 1 }, { y: y.slice(0, 81), type: 'dots', r: 2.6 }],
+      });
+      const w = windowFn('hann', N), S = magSpec(y.map((v, i) => v * w[i]), N), ref = Math.max(...S), f = S.map((_, k) => k * fs / N);
+      plot(cv.f, {
+        xlim: [0, fs / 2], ylim: [-130, 5], xlabel: 'frequency (Hz)', ylabel: 'dB',
+        series: [{ x: f, y: S.map(v => db(v / ref)), width: 1 }],
+        after: (c, X, Y) => {
+          c.fillStyle = C.c2; c.globalAlpha = 0.1; c.fillRect(X(0), Y(5), X(1000) - X(0), Y(-130) - Y(5)); c.globalAlpha = 1;
+          c.fillStyle = C.muted; c.font = '11px system-ui, sans-serif'; c.textAlign = 'left'; c.fillText('band of interest (0–1 kHz)', X(0) + 6, Y(-122));
+        },
+      });
+      const e = y.map((v, i) => v - x[i]), E = magSpec(e.map((v, i) => v * w[i]), N);
+      let inb = 0, tot = 0, ps = 0, pe = 0;
+      E.forEach((v, k) => { tot += v * v; if (f[k] <= 1000) inb += v * v; });
+      x.forEach((v, i) => { ps += v * v; pe += e[i] * e[i]; });
+      T.out.textContent = `Overall SNR = ${round(10 * Math.log10(ps / pe), 1)} dB · share of the noise below 1 kHz = ${round(100 * inb / tot, 0)}% · ` +
+        (s.mode === 'plain' ? 'plain rounding makes harmonics, because the error is correlated with the signal.' : s.mode === 'dither' ? 'dither trades the harmonics for a flat, benign noise floor.' : 'noise shaping pushes the noise up to high frequencies, out of the band we care about.');
+    },
+  };
+
+  /* Week 4, class 1: linearity and time invariance */
+  const LTI_SYS = {
+    gain: { name: 'y[n] = 2·x[n]', f: x => x.map(v => 2 * v) },
+    delay: { name: 'y[n] = x[n − 2]', f: x => x.map((_, n) => (n >= 2 ? x[n - 2] : 0)) },
+    avg: { name: 'y[n] = (x[n] + x[n−1] + x[n−2]) / 3', f: x => x.map((_, n) => (x[n] + (x[n - 1] || 0) + (x[n - 2] || 0)) / 3) },
+    square: { name: 'y[n] = x[n]²', f: x => x.map(v => v * v) },
+    offset: { name: 'y[n] = x[n] + 0.5', f: x => x.map(v => v + 0.5) },
+    tv: { name: 'y[n] = (n / 10)·x[n]', f: x => x.map((v, n) => v * n / 10) },
+    clip: { name: 'y[n] = clip(x[n], ±0.6)', f: x => x.map(v => clamp(v, -0.6, 0.6)) },
+  };
+  const LN = 30;
+  const LX1 = range(LN, n => (n >= 3 && n <= 9 ? 1 - Math.abs(n - 6) / 4 : 0));
+  const LX2 = range(LN, n => (n >= 10 && n <= 18 ? 0.6 * Math.cos(Math.PI * (n - 10) / 4) : 0));
+  TOOLS.lti = {
+    controls: [
+      { k: 'sys', type: 'select', label: 'System', v: 'avg', opts: Object.entries(LTI_SYS).map(([k, v]) => [k, v.name]) },
+      { k: 'test', type: 'select', label: 'Test', v: 'lin', opts: [['lin', 'Linearity'], ['ti', 'Time invariance']] },
+      { k: 'a', type: 'range', label: 'Scale a (linearity test)', min: -2, max: 3, step: 0.5, v: 2 },
+      { k: 'd', type: 'range', label: 'Shift d (time-invariance test)', min: 1, max: 8, step: 1, v: 4 },
+    ],
+    canvases: [
+      { id: 'in', label: 'Inputs', h: 150 },
+      { id: 'out', label: 'Route 1 (stems) vs. route 2 (rings): they line up only if the property holds', h: 190 },
+    ],
+    draw: (s, cv, T) => {
+      const F = LTI_SYS[s.sys].f;
+      let ins, legendIn, r1, r2, desc;
+      if (s.test === 'lin') {
+        const comb = LX1.map((v, i) => s.a * v + LX2[i]), y1 = F(LX1), y2 = F(LX2);
+        ins = [{ y: LX1, type: 'stem', color: C.c2 }, { y: LX2, type: 'stem', color: C.c3 }, { y: comb, type: 'dots', color: C.ink, r: 2.2 }];
+        legendIn = [['x₁', C.c2], ['x₂', C.c3], ['a·x₁ + x₂', C.ink]];
+        r1 = F(comb); r2 = y1.map((v, i) => s.a * v + y2[i]);
+        desc = ['route 1: T{a·x₁ + x₂}', 'route 2: a·T{x₁} + T{x₂}'];
+      } else {
+        const sh = LX1.map((_, n) => (n >= s.d ? LX1[n - s.d] : 0)), y = F(LX1);
+        ins = [{ y: LX1, type: 'stem', color: C.c2 }, { y: sh, type: 'stem', color: C.c3 }];
+        legendIn = [['x[n]', C.c2], ['x[n − d]', C.c3]];
+        r1 = F(sh); r2 = y.map((_, n) => (n >= s.d ? y[n - s.d] : 0));
+        desc = ['route 1: T{x[n − d]}', 'route 2: y[n − d]'];
+      }
+      const li = Math.max(1, ...ins.flatMap(o => o.y.map(Math.abs))) * 1.15;
+      plot(cv.in, { xlim: [-1, LN], ylim: [-li, li], xlabel: 'n', series: ins, legend: legendIn });
+      const lo = Math.max(1, ...r1.map(Math.abs), ...r2.map(Math.abs)) * 1.15;
+      plot(cv.out, {
+        xlim: [-1, LN], ylim: [-lo, lo], xlabel: 'n',
+        series: [{ y: r1, type: 'stem' }, { y: r2, type: 'rings', color: C.c2, width: 1.5 }],
+        legend: [[desc[0], C.accent], [desc[1], C.c2]],
+      });
+      const diff = Math.max(...r1.map((v, i) => Math.abs(v - r2[i]))), ok = diff < 1e-9;
+      const hint = { offset: ' An offset breaks linearity: a zero input should give a zero output.', square: ' Squaring breaks linearity: doubling the input quadruples the output.', clip: ' Clipping is linear only for small inputs.', tv: ' The gain depends on n, so shifting the input changes the result.' }[s.sys] || '';
+      T.out.textContent = `${LTI_SYS[s.sys].name} ${ok ? '✓ passes' : '✗ fails'} the ${s.test === 'lin' ? 'linearity' : 'time-invariance'} test (largest mismatch = ${round(diff, 3)}).${ok ? '' : hint}`;
+    },
+  };
+
+  /* Week 5, class 1: difference equations */
+  TOOLS.diffeq = {
+    controls: [
+      { k: 'b0', type: 'range', label: 'b₀', min: -1, max: 1, step: 0.05, v: 1 },
+      { k: 'b1', type: 'range', label: 'b₁', min: -1, max: 1, step: 0.05, v: 0 },
+      { k: 'a1', type: 'range', label: 'a₁', min: -2, max: 2, step: 0.05, v: -1.2 },
+      { k: 'a2', type: 'range', label: 'a₂', min: -1.2, max: 1.2, step: 0.05, v: 0.5 },
+      { k: 'inp', type: 'select', label: 'Input', v: 'imp', opts: [['imp', 'Impulse δ[n]'], ['step', 'Step u[n]'], ['burst', 'Sine burst'], ['noise', 'Random noise']] },
+    ],
+    canvases: [
+      { id: 'y', label: 'Input x[n] (thin) and output y[n] (stems)', h: 210 },
+      { id: 'tri', label: 'Stability triangle in the (a₁, a₂) plane. Inside = stable; above the dashed curve = complex poles (oscillation)', half: true, h: 220 },
+      { id: 'pz', label: 'Poles (×) and zeros (○)', half: true, square: true, h: 220 },
+    ],
+    draw: (s, cv, T) => {
+      const N = 60, r = mulberry32(2);
+      const x = range(N, n => (s.inp === 'imp' ? (n === 0 ? 1 : 0) : s.inp === 'step' ? 1 : s.inp === 'burst' ? (n < 16 ? Math.sin(TAU * n / 8) : 0) : r() - 0.5));
+      const y = Array.from(lfilter([s.b0, s.b1], [1, s.a1, s.a2], x));
+      const lim = Math.min(40, Math.max(1.2, ...y.map(Math.abs)) * 1.1);
+      plot(cv.y, { xlim: [-1, N], ylim: [-lim, lim], xlabel: 'n', series: [{ y: x, color: C.muted, width: 1, step: true }, { y, type: 'stem', r: 2.2 }] });
+      plot(cv.tri, {
+        xlim: [-2.3, 2.3], ylim: [-1.4, 1.4], xlabel: 'a₁', ylabel: 'a₂',
+        after: (c, X, Y) => {
+          c.beginPath(); c.moveTo(X(-2), Y(1)); c.lineTo(X(2), Y(1)); c.lineTo(X(0), Y(-1)); c.closePath();
+          c.fillStyle = C.c2; c.globalAlpha = 0.15; c.fill(); c.globalAlpha = 1; c.strokeStyle = C.c2; c.lineWidth = 1.5; c.stroke();
+          c.setLineDash([4, 3]); c.strokeStyle = C.muted; c.beginPath();
+          for (let i = 0; i <= 60; i++) { const a1 = -2.3 + 4.6 * i / 60, px = X(a1), py = Y(a1 * a1 / 4); i ? c.lineTo(px, py) : c.moveTo(px, py); }
+          c.stroke(); c.setLineDash([]);
+          c.fillStyle = C.accent; c.beginPath(); c.arc(X(s.a1), Y(s.a2), 5, 0, TAU); c.fill();
+        },
+      });
+      const poles = quadRoots([1, s.a1, s.a2]), zeros = [[0, 0]];
+      if (Math.abs(s.b0) > 1e-9) zeros.push([-s.b1 / s.b0, 0]);
+      pzPlot(cv.pz, zeros, poles, 1.6);
+      const pr = Math.max(...poles.map(p => Math.hypot(...p)));
+      T.out.textContent = `y[n] = ${round(s.b0)}·x[n] ${signed(s.b1)}·x[n−1] ${signed(-s.a1)}·y[n−1] ${signed(-s.a2)}·y[n−2] · largest pole radius = ${round(pr, 3)} → ` +
+        (pr < 1 - 1e-9 ? 'stable' : pr <= 1 + 1e-9 ? 'marginally stable' : 'unstable') + (poles[0][1] !== 0 ? ' · complex poles, so the response oscillates' : '');
+    },
+  };
+
+  /* Week 6, class 2: DTFT properties */
+  TOOLS.dtft = {
+    controls: [
+      { k: 'sig', type: 'select', label: 'Signal', v: 'rect', opts: [['rect', 'Rectangular pulse'], ['gauss', 'Gaussian pulse'], ['exp', 'Decaying exponential']] },
+      { k: 'W', type: 'range', label: 'Width', min: 1, max: 20, step: 1, v: 6, f: v => v + ' samples' },
+      { k: 'sh', type: 'range', label: 'Time shift', min: -12, max: 12, step: 1, v: 0, f: v => v + ' samples' },
+      { k: 'mod', type: 'range', label: 'Modulate by cos(ω₀n)', min: 0, max: 0.9, step: 0.05, v: 0, f: v => (v ? `ω₀ = ${round(v)}π` : 'off') },
+    ],
+    canvases: [
+      { id: 'x', label: 'x[n]', h: 160 },
+      { id: 'm', label: 'Magnitude |X(e^{jω})| from −π to π', half: true, h: 200 },
+      { id: 'p', label: 'Phase ∠X(e^{jω}) (shown where |X| is not tiny)', half: true, h: 200 },
+    ],
+    draw: (s, cv, T) => {
+      const ns = range(81, i => i - 40), lo = -Math.floor(s.W / 2);
+      const base = n => (s.sig === 'rect' ? (n >= lo && n < lo + s.W ? 1 : 0) : s.sig === 'gauss' ? Math.exp(-n * n / (2 * (s.W / 2) ** 2)) : n >= 0 ? Math.exp(-n / s.W) : 0);
+      const x = ns.map(n => base(n - s.sh) * (s.mod ? Math.cos(Math.PI * s.mod * n) : 1));
+      plot(cv.x, { xlim: [-40, 40], ylim: [-1.2, 1.2], xlabel: 'n', series: [{ x: ns, y: x, type: 'stem', color: C.c2, r: 2 }] });
+      const K = 601, w = linspace(-Math.PI, Math.PI, K), re = [], im = [];
+      w.forEach(om => { let r = 0, i = 0; ns.forEach((n, j) => { if (x[j]) { r += x[j] * Math.cos(om * n); i -= x[j] * Math.sin(om * n); } }); re.push(r); im.push(i); });
+      const mag = re.map((r, i) => Math.hypot(r, im[i])), mx = Math.max(...mag) || 1, wn = w.map(v => v / Math.PI);
+      plot(cv.m, { xlim: [-1, 1], ylim: [0, mx * 1.1], xlabel: 'ω / π', series: [{ x: wn, y: mag }] });
+      plot(cv.p, {
+        xlim: [-1, 1], ylim: [-180, 180], yticks: [-180, -90, 0, 90, 180], xlabel: 'ω / π',
+        series: [{ x: wn, y: re.map((r, i) => (mag[i] > 0.02 * mx ? Math.atan2(im[i], r) * 180 / Math.PI : NaN)), type: 'dots', r: 1.3, color: C.c3 }],
+      });
+      let msg;
+      if (s.mod) msg = `Modulation copies the spectrum to ±${round(s.mod)}π: multiplying by a cosine shifts frequencies.`;
+      else {
+        let j = (K - 1) / 2; while (j < K - 1 && mag[j] >= mx / Math.SQRT2) j++;
+        msg = `Half-power bandwidth ≈ ${round(2 * wn[j], 2)}π. Widen the pulse and the spectrum narrows: time width × bandwidth stays roughly constant.`;
+      }
+      T.out.textContent = msg + (s.sh ? ` A shift of ${s.sh} leaves |X| unchanged and adds a linear phase of −${s.sh}·ω.` : '');
+    },
+  };
+
+  /* Week 7, class 2: inside the FFT */
+  function fftStages(x) {
+    const N = x.length, bits = Math.log2(N);
+    const rev = i => { let r = 0; for (let b = 0; b < bits; b++) r = (r << 1) | ((i >> b) & 1); return r; };
+    let re = range(N, i => x[rev(i)]), im = new Array(N).fill(0);
+    const st = [{ re: [...re], im: [...im] }];
+    for (let len = 2; len <= N; len <<= 1) {
+      const h = len / 2, nr = [...re], ni = [...im];
+      for (let i = 0; i < N; i += len) for (let j = 0; j < h; j++) {
+        const a = i + j, b = a + h, ang = -TAU * j / len, wr = Math.cos(ang), wi = Math.sin(ang);
+        const tr = re[b] * wr - im[b] * wi, ti = re[b] * wi + im[b] * wr;
+        nr[a] = re[a] + tr; ni[a] = im[a] + ti; nr[b] = re[a] - tr; ni[b] = im[a] - ti;
+      }
+      re = nr; im = ni; st.push({ re: [...re], im: [...im] });
+    }
+    return { st, rev };
+  }
+  const cfmt = (r, i) => {
+    r = Math.abs(r) < 5e-3 ? 0 : r; i = Math.abs(i) < 5e-3 ? 0 : i;
+    if (!i) return round(r, 2);
+    if (!r) return round(i, 2) + 'j';
+    return `${round(r, 1)}${i < 0 ? '−' : '+'}${round(Math.abs(i), 1)}j`;
+  };
+  function dftDirect(x) {
+    const N = x.length, re = new Float64Array(N), im = new Float64Array(N);
+    for (let k = 0; k < N; k++) { let r = 0, i = 0; for (let n = 0; n < N; n++) { const a = -TAU * k * n / N; r += x[n] * Math.cos(a); i += x[n] * Math.sin(a); } re[k] = r; im[k] = i; }
+    return [re, im];
+  }
+  TOOLS.fftviz = {
+    controls: [
+      { k: 'inp', type: 'select', label: 'Input x[n] (N = 8)', v: 'cos', opts: [['imp', 'Impulse at n = 0'], ['dc', 'Constant 1'], ['cos', 'cos(2πn/8): one cycle'], ['alt', 'Alternating ±1'], ['ramp', 'Ramp 0 … 7']] },
+      { k: 'stage', type: 'range', label: 'Highlight stage', min: 1, max: 3, step: 1, v: 1, f: v => `stage ${v}: ${Math.pow(2, v)}-point DFTs` },
+      { type: 'button', label: '⏱ Race DFT vs. FFT (N = 2048)', click: T => {
+        const r = mulberry32(1), N = 2048, x = range(N, () => r() - 0.5);
+        let t = performance.now(); dftDirect(x); const tDft = performance.now() - t;
+        t = performance.now();
+        for (let k = 0; k < 20; k++) { const re = Float64Array.from(x), im = new Float64Array(N); fft(re, im); }
+        const tFft = (performance.now() - t) / 20;
+        T.bench = ` · Measured in your browser at N = 2048: direct DFT ${round(tDft, 1)} ms, FFT ${round(tFft, 2)} ms (${Math.round(tDft / Math.max(tFft, 1e-3))}× faster).`;
+        T.draw();
+      } },
+    ],
+    canvases: [
+      { id: 'bf', label: 'Radix-2 butterfly diagram: inputs in bit-reversed order (left) become the DFT X[k] (right). Values shown at every node', h: 340 },
+      { id: 'ops', label: 'Complex multiplications vs. N (log scale): direct DFT N² (purple) vs. FFT (N/2)·log₂N (terracotta)', h: 200 },
+    ],
+    draw: (s, cv, T) => {
+      const x = { imp: [1, 0, 0, 0, 0, 0, 0, 0], dc: [1, 1, 1, 1, 1, 1, 1, 1], cos: range(8, n => Math.cos(TAU * n / 8)), alt: range(8, n => (n % 2 ? -1 : 1)), ramp: range(8, n => n) }[s.inp];
+      const { st, rev } = fftStages(x), { ctx, w, h } = prep(cv.bf);
+      const ml = 64, mr = 64, mt = 22, mb = 16, colX = c => ml + c * (w - ml - mr) / 3, rowY = r => mt + r * (h - mt - mb) / 7;
+      ctx.font = '11px system-ui, -apple-system, sans-serif';
+      for (let sIdx = 1; sIdx <= 3; sIdx++) {
+        const len = Math.pow(2, sIdx), half = len / 2, hi = sIdx === s.stage;
+        ctx.strokeStyle = hi ? C.accent : C.rule; ctx.lineWidth = hi ? 1.6 : 1;
+        for (let i = 0; i < 8; i += len) for (let j = 0; j < half; j++) {
+          const a = i + j, b = a + half, x0 = colX(sIdx - 1), x1 = colX(sIdx);
+          seg(ctx, x0, rowY(a), x1, rowY(a)); seg(ctx, x0, rowY(b), x1, rowY(a));
+          seg(ctx, x0, rowY(a), x1, rowY(b)); seg(ctx, x0, rowY(b), x1, rowY(b));
+          if (hi && j > 0) { ctx.fillStyle = C.accent; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(`×W${len}^${j}`, x0 + 6, rowY(b) - 3); }
+        }
+      }
+      ctx.textBaseline = 'middle';
+      for (let c = 0; c <= 3; c++) for (let r = 0; r < 8; r++) {
+        const px = colX(c), py = rowY(r);
+        ctx.fillStyle = c === 0 ? C.c2 : c === 3 ? C.accent : C.ink;
+        ctx.beginPath(); ctx.arc(px, py, 3.5, 0, TAU); ctx.fill();
+        ctx.fillStyle = C.ink; ctx.textAlign = c === 3 ? 'left' : c === 0 ? 'right' : 'center';
+        const val = cfmt(st[c].re[r], st[c].im[r]);
+        if (c === 0) ctx.fillText(`x[${rev(r)}] = ${val}`, px - 8, py);
+        else if (c === 3) ctx.fillText(`X[${r}] = ${val}`, px + 8, py);
+        else { ctx.fillStyle = C.muted; ctx.fillText(val, px, py - 11); }
+      }
+      const ks = range(13, i => i + 2), n2 = ks.map(k => 2 * k * Math.LOG10E * Math.LN2), nf = ks.map(k => Math.log10(Math.pow(2, k - 1) * k));
+      plot(cv.ops, {
+        xlim: [1.6, 14.6], ylim: [0, 9], xticks: ks.filter(k => k % 2 === 0), xfmt: k => String(Math.pow(2, k)), yticks: logTicks(0, 9).filter(v => v % 2 === 0), yfmt: pow10, xlabel: 'N',
+        series: [{ x: ks, y: n2, color: C.c3, width: 2 }, { x: ks, y: nf, width: 2 }, { x: ks, y: n2, color: C.c3, type: 'dots', r: 2.5 }, { x: ks, y: nf, type: 'dots', r: 2.5 }],
+      });
+      const nz = st[3].re.map((v, k) => Math.hypot(v, st[3].im[k])).map((v, k) => (v > 1e-6 ? k : -1)).filter(k => k >= 0);
+      T.out.textContent = `Nonzero outputs at k = ${nz.join(', ') || 'none'} · N = 8 takes 64 multiplications directly but only 12 with the FFT. At N = 1024 that is 1,048,576 vs. 5,120 (205× fewer).` + (T.bench || '');
+    },
+  };
+
+  /* Week 8, class 2: periodogram vs. Welch */
+  TOOLS.welch = {
+    controls: [
+      { k: 'meth', type: 'select', label: 'Estimate', v: 'welch', opts: [['per', 'Periodogram: one long FFT'], ['welch', 'Welch: average of overlapping segments']] },
+      { k: 'L', type: 'select', label: 'Welch segment length', v: 256, opts: [[128, '128 samples'], [256, '256 samples'], [512, '512 samples'], [1024, '1024 samples']] },
+      { k: 'amp', type: 'range', label: 'Tone amplitude (120 Hz)', min: 0, max: 0.6, step: 0.02, v: 0.3 },
+      { type: 'button', label: '↻ New noise', click: T => { T.seed = (T.seed || 1) + 1; T.draw(); } },
+    ],
+    canvases: [{ id: 'p', label: 'Power spectral density estimate (dB/Hz) of white noise + a 120 Hz tone. Dashed = the true noise level; thin = periodogram, for comparison', h: 250 }],
+    draw: (s, cv, T) => {
+      const fs = 1000, N = 4096, r = mulberry32((T.seed || 1) * 104729), x = range(N, n => gauss(r) + s.amp * Math.sin(TAU * 120 * n / fs));
+      const psd = L => {
+        const w = windowFn('hann', L), U = w.reduce((a, v) => a + v * v, 0), P = new Float64Array(L / 2 + 1);
+        let K = 0;
+        for (let st = 0; st + L <= N; st += L / 2, K++) magSpec(range(L, i => x[st + i] * w[i]), L).forEach((v, k) => { P[k] += v * v; });
+        return { f: range(L / 2 + 1, k => k * fs / L), p: Array.from(P, (v, k) => 10 * Math.log10(Math.max((k && k < L / 2 ? 2 : 1) * v / (K * fs * U), 1e-20))), K };
+      };
+      const per = psd(N), est = s.meth === 'per' ? per : psd(s.L), floor = 10 * Math.log10(2 / fs);
+      const series = s.meth === 'per' ? [{ x: per.f, y: per.p, width: 1 }] : [{ x: per.f, y: per.p, color: C.muted, width: 0.7, alpha: 0.6 }, { x: est.f, y: est.p, width: 2 }];
+      plot(cv.p, {
+        xlim: [0, 500], ylim: [floor - 35, floor + 25], xlabel: 'frequency (Hz)', ylabel: 'dB/Hz', series,
+        after: (c, X, Y) => { c.strokeStyle = C.c2; c.setLineDash([5, 4]); c.lineWidth = 1.5; seg(c, X(0), Y(floor), X(500), Y(floor)); c.setLineDash([]); },
+      });
+      const band = est.p.filter((_, k) => est.f[k] > 200 && est.f[k] < 480), mean = band.reduce((a, v) => a + v, 0) / band.length;
+      const sd = Math.sqrt(band.reduce((a, v) => a + (v - mean) ** 2, 0) / band.length);
+      T.out.textContent = `${est.K} segment${est.K > 1 ? 's' : ''} averaged · resolution ≈ ${round(1.5 * fs / (s.meth === 'per' ? N : s.L), 1)} Hz · noise-floor scatter (std) = ${round(sd, 1)} dB. ` +
+        (s.meth === 'per' ? 'One long FFT is sharp but very noisy, and adding more data does not make it less noisy.' : 'More segments give a smoother estimate, at the price of coarser frequency resolution.');
+    },
+  };
+
+  /* Week 9, class 2: FIR filter shapes */
+  function firShape(type, fc, bw, taps, fs) {
+    const M = (taps - 1) / 2, lp = c => firLowpass(clamp(c, 1, fs / 2 - 1), fs, taps, 'hamming'), d = range(taps, n => (n === M ? 1 : 0));
+    if (type === 'lowpass') return lp(fc);
+    if (type === 'highpass') { const l = lp(fc); return d.map((v, i) => v - l[i]); }
+    const hiL = lp(fc + bw / 2), loL = lp(fc - bw / 2), bp = hiL.map((v, i) => v - loL[i]);
+    return type === 'bandpass' ? bp : d.map((v, i) => v - bp[i]);
+  }
+  const gainAt = (h, f, fs) => { let r = 0, i = 0; h.forEach((c, n) => { r += c * Math.cos(TAU * f * n / fs); i -= c * Math.sin(TAU * f * n / fs); }); return Math.hypot(r, i); };
+  TOOLS.firshapes = {
+    controls: [
+      { k: 'type', type: 'select', label: 'Filter type', v: 'highpass', opts: [['lowpass', 'Lowpass'], ['highpass', 'Highpass = δ − lowpass'], ['bandpass', 'Bandpass = lowpass₁ − lowpass₂'], ['bandstop', 'Bandstop = δ − bandpass']] },
+      { k: 'fc', type: 'range', label: 'Cutoff / center', min: 50, max: 450, step: 5, v: 120, f: v => v + ' Hz' },
+      { k: 'bw', type: 'range', label: 'Bandwidth (band filters)', min: 20, max: 200, step: 5, v: 100, f: v => v + ' Hz' },
+      { k: 'taps', type: 'range', label: 'Taps', min: 11, max: 151, step: 2, v: 61 },
+      { k: 'comp', type: 'check', label: 'Compensate the delay', v: false },
+    ],
+    canvases: [
+      { id: 'H', label: 'Magnitude response (dB), fₛ = 1000 Hz. Dashed lines mark the test tones at 40, 200, and 400 Hz', h: 200 },
+      { id: 'y', label: 'Test signal (thin) and filter output (bold)', h: 200 },
+    ],
+    draw: (s, cv, T) => {
+      const fs = 1000, h = firShape(s.type, s.fc, s.bw, s.taps, fs), H = freqz(h, [1], 1024), f = H.w.map(w => (w / Math.PI) * fs / 2), tones = [40, 200, 400];
+      plot(cv.H, {
+        xlim: [0, fs / 2], ylim: [-90, 8], xlabel: 'frequency (Hz)', ylabel: 'dB', series: [{ x: f, y: H.mag.map(db) }],
+        after: (c, X, Y) => { c.strokeStyle = C.c2; c.setLineDash([4, 3]); c.lineWidth = 1.25; tones.forEach(t => seg(c, X(t), Y(-90), X(t), Y(8))); c.setLineDash([]); },
+      });
+      const M = (s.taps - 1) / 2, n = 500, x = range(n, i => tones.reduce((a, t) => a + Math.sin(TAU * t * i / fs), 0)), y = lfilter(h, [1], x);
+      const t0 = 300, len = 120, ts = range(len, i => (t0 + i) / fs);
+      plot(cv.y, {
+        xlim: [ts[0], ts[len - 1]], ylim: [-3.4, 3.4], xlabel: 'time (s)',
+        series: [{ x: ts, y: x.slice(t0, t0 + len), color: C.muted, width: 1 }, { x: ts, y: range(len, i => y[t0 + i + (s.comp ? M : 0)] ?? 0), width: 2 }],
+      });
+      T.out.textContent = `Gain at 40 Hz: ${round(db(gainAt(h, 40, fs)), 0)} dB · 200 Hz: ${round(db(gainAt(h, 200, fs)), 0)} dB · 400 Hz: ${round(db(gainAt(h, 400, fs)), 0)} dB · delay = ${M} samples (${M} ms)` +
+        (s.comp ? '. Shifted back, so input and output line up: possible offline, not in real time.' : '');
+    },
+  };
+
+  /* Week 10, class 2: Butterworth cascades */
+  const butterSections = (N, fc, fs) => range(N / 2, k => biquad('lowpass', fc, fs, 1 / (2 * Math.cos(Math.PI * (2 * k + 1) / (2 * N)))));
+  TOOLS.butter = {
+    controls: [
+      { k: 'N', type: 'select', label: 'Butterworth order', v: 4, opts: [[2, '2 (1 biquad)'], [4, '4 (2 biquads)'], [6, '6 (3 biquads)'], [8, '8 (4 biquads)'], [10, '10 (5 biquads)']] },
+      { k: 'fc', type: 'range', label: 'Cutoff', min: 20, max: 400, step: 5, v: 100, f: v => v + ' Hz' },
+      { k: 'fir', type: 'check', label: 'Compare with an FIR filter of equal cost', v: true },
+    ],
+    canvases: [
+      { id: 'H', label: 'Magnitude response (dB), fₛ = 1000 Hz: Butterworth (bold) vs. equal-cost FIR (dashed)', h: 220 },
+      { id: 's', label: 'Step response: sharper filters ring more and respond later', h: 180 },
+    ],
+    draw: (s, cv, T) => {
+      const fs = 1000, secs = butterSections(s.N, s.fc, fs), K = 800, mag = new Array(K).fill(1);
+      let w;
+      secs.forEach(({ b, a }) => { const H = freqz(b, a, K); w = H.w; H.mag.forEach((v, i) => { mag[i] *= v; }); });
+      const f = w.map(v => (v / Math.PI) * fs / 2), cost = 5 * s.N / 2, taps = cost % 2 ? cost : cost + 1, fir = firLowpass(s.fc, fs, taps, 'hamming');
+      const series = [];
+      if (s.fir) series.push({ x: f, y: freqz(fir, [1], K).mag.map(db), color: C.c3, dash: [5, 4], width: 1.75 });
+      series.push({ x: f, y: mag.map(db), width: 2.2 });
+      plot(cv.H, { xlim: [0, fs / 2], ylim: [-90, 5], xlabel: 'frequency (Hz)', ylabel: 'dB', series });
+      const L = 160, step = new Array(L).fill(1);
+      let y = step; secs.forEach(({ b, a }) => { y = Array.from(lfilter(b, a, y)); });
+      const ss = [];
+      if (s.fir) ss.push({ y: Array.from(lfilter(fir, [1], step)), color: C.c3, dash: [5, 4], width: 1.5 });
+      ss.push({ y, width: 2 });
+      plot(cv.s, { xlim: [0, L], ylim: [-0.1, 1.35], xlabel: 'n (ms)', series: ss });
+      const f2 = Math.min(2 * s.fc, 490), idx = Math.round(f2 / (fs / 2) * (K - 1));
+      T.out.textContent = `Order ${s.N} costs ${cost} multiplies per sample. At ${f2} Hz: Butterworth ${round(db(mag[idx]), 0)} dB vs. ${taps}-tap FIR ${round(db(gainAt(fir, f2, fs)), 0)} dB · step overshoot ${round(Math.max(0, (Math.max(...y) - 1) * 100), 1)}%`;
+    },
+  };
+
+  /* Week 11, class 2: wavelets */
+  function ifft(re, im) {
+    const n = re.length;
+    for (let i = 0; i < n; i++) im[i] = -im[i];
+    fft(re, im);
+    for (let i = 0; i < n; i++) { re[i] /= n; im[i] = -im[i] / n; }
+  }
+  TOOLS.wavelet = {
+    controls: [
+      { k: 'sig', type: 'select', label: 'Signal', v: 'burst', opts: TF_OPTS },
+      { k: 'cyc', type: 'range', label: 'Wavelet cycles', min: 3, max: 20, step: 1, v: 7 },
+    ],
+    canvases: [
+      { id: 'w', label: 'Morlet wavelets at 20 Hz (teal) and 200 Hz (terracotta): same number of cycles, so very different durations', h: 120 },
+      { id: 'S', label: 'Scalogram, log frequency axis: brighter = more energy (50 dB range)', h: 260 },
+    ],
+    draw: (s, cv, T) => {
+      const tw = linspace(-0.3, 0.3, 1200), mor = f => tw.map(t => Math.exp(-(t * t) / (2 * (s.cyc / (TAU * f)) ** 2)) * Math.cos(TAU * f * t));
+      plot(cv.w, { xlim: [-0.3, 0.3], ylim: [-1.15, 1.15], yticks: [-1, 0, 1], xlabel: 'time (s)', series: [{ x: tw, y: mor(20), color: C.c2, width: 1.5 }, { x: tw, y: mor(200), width: 1 }] });
+      const fs = 1000, n = 2000, x = tfSignal(s.sig), nfft = 4096, Xr = new Float64Array(nfft), Xi = new Float64Array(nfft);
+      x.forEach((v, i) => { Xr[i] = v; }); fft(Xr, Xi);
+      const F = 48, cols = 500, freqs = range(F, i => 10 * Math.pow(450 / 10, i / (F - 1))), rows = [];
+      let mx = -Infinity;
+      for (const f0 of freqs) {
+        const sf = f0 / s.cyc, re = new Float64Array(nfft), im = new Float64Array(nfft);
+        for (let k = 0; k <= nfft / 2; k++) { const g = Math.exp(-((k * fs / nfft - f0) ** 2) / (2 * sf * sf)); re[k] = Xr[k] * g; im[k] = Xi[k] * g; }
+        ifft(re, im);
+        const row = range(cols, c => { const i = Math.floor((c + 0.5) * n / cols); return db(Math.hypot(re[i], im[i])); });
+        rows.push(row); mx = Math.max(mx, ...row);
+      }
+      const off = document.createElement('canvas'); off.width = cols; off.height = F;
+      const octx = off.getContext('2d'), img = octx.createImageData(cols, F);
+      rows.forEach((row, fi) => row.forEach((v, c) => {
+        const [r, g, b] = cmap((v - mx + 50) / 50), p = ((F - 1 - fi) * cols + c) * 4;
+        img.data[p] = r; img.data[p + 1] = g; img.data[p + 2] = b; img.data[p + 3] = 255;
+      }));
+      octx.putImageData(img, 0, 0);
+      const lf = Math.log10(10), hf = Math.log10(450);
+      plot(cv.S, {
+        xlim: [0, 2], ylim: [lf, hf], yticks: [10, 20, 50, 100, 200, 400].map(Math.log10), yfmt: v => String(Math.round(Math.pow(10, v))), xlabel: 'time (s)', ylabel: 'Hz',
+        after: (c, X, Y) => { c.imageSmoothingEnabled = true; c.drawImage(off, X(0), Y(hf), X(2) - X(0), Y(lf) - Y(hf)); },
+      });
+      const st = f => round(1000 * s.cyc / (TAU * f), 0), sfq = f => round(f / s.cyc, 1);
+      T.out.textContent = `At 20 Hz the wavelet spans ±${st(20)} ms and resolves ±${sfq(20)} Hz. At 400 Hz it spans ±${st(400)} ms and resolves ±${sfq(400)} Hz. ` +
+        'Unlike the STFT, the resolution adapts to frequency: sharp in time at high frequencies, sharp in frequency at low ones.';
+    },
+  };
+
+  /* Week 12, class 2: ERP averaging */
+  const erpTrue = t => { const g = (mu, sd, a) => a * Math.exp(-(((t - mu) / sd) ** 2) / 2); return g(0.1, 0.025, -4) + g(0.2, 0.035, 3) + g(0.35, 0.08, 7); };
+  TOOLS.erp = {
+    controls: [
+      { k: 'N', type: 'range', label: 'Trials averaged', min: 1, max: 300, step: 1, v: 10 },
+      { k: 'sd', type: 'range', label: 'Background EEG (std)', min: 2, max: 40, step: 1, v: 15, f: v => v + ' µV' },
+      { k: 'jit', type: 'check', label: 'Latency jitter (±40 ms)', v: false },
+      { type: 'button', label: '↻ New trials', click: T => { T.seed = (T.seed || 1) + 1; T.draw(); } },
+    ],
+    canvases: [
+      { id: 't', label: 'Single trials (thin), their average (bold), and the true response (dashed), in µV. Stimulus at t = 0', h: 250 },
+      { id: 'n', label: 'Noise left in the average vs. number of trials (log–log): theory σ/√N (line) and this run (dot)', h: 170 },
+    ],
+    draw: (s, cv, T) => {
+      const fs = 250, L = 250, tt = range(L, i => -0.2 + i / fs), r = mulberry32((T.seed || 1) * 7919), k = s.sd * Math.sqrt(1 - 0.81);
+      const avg = new Float64Array(L), shown = [];
+      for (let tr = 0; tr < s.N; tr++) {
+        const lag = s.jit ? (r() - 0.5) * 0.08 : 0;
+        let e = gauss(r) * s.sd;
+        const trial = tt.map(t => { e = 0.9 * e + k * gauss(r); return erpTrue(t - lag) + e; });
+        trial.forEach((v, i) => { avg[i] += v / s.N; });
+        if (tr < 12) shown.push(trial);
+      }
+      const truth = tt.map(erpTrue), lim = Math.max(12, 2.6 * s.sd);
+      plot(cv.t, {
+        xlim: [-0.2, 0.8], ylim: [-lim, lim], xlabel: 'time (s)',
+        series: [...shown.map(y => ({ x: tt, y, color: C.c2, width: 0.75, alpha: 0.3 })), { x: tt, y: truth, color: C.ink, dash: [5, 4], width: 1.5 }, { x: tt, y: Array.from(avg), width: 2.4 }],
+      });
+      const rms = Math.sqrt(avg.reduce((a, v, i) => a + (v - truth[i]) ** 2, 0) / L);
+      const ns = linspace(0, Math.log10(300), 50), ylo = Math.log10(s.sd / Math.sqrt(300)) - 0.4, yhi = Math.log10(s.sd) + 0.4;
+      plot(cv.n, {
+        xlim: [0, Math.log10(300)], ylim: [ylo, yhi], xticks: [1, 3, 10, 30, 100, 300].map(Math.log10), xfmt: v => String(Math.round(Math.pow(10, v))),
+        yticks: [0.3, 1, 3, 10, 30].map(Math.log10).filter(v => v > ylo && v < yhi), yfmt: v => String(+Math.pow(10, v).toFixed(1)), xlabel: 'trials N', ylabel: 'µV',
+        series: [{ x: ns, y: ns.map(v => Math.log10(s.sd) - v / 2), color: C.c2, width: 2 }, { x: [Math.log10(s.N)], y: [Math.log10(rms)], type: 'dots', r: 5 }],
+      });
+      T.out.textContent = `Noise left in the average: ${round(rms, 2)} µV (theory σ/√N = ${round(s.sd / Math.sqrt(s.N), 2)} µV) · P3 signal-to-noise ≈ ${round(7 / rms, 1)}` +
+        (s.jit ? ' · jitter smears the response: averaging recovers a lower, wider peak than any single trial contains.' : ' · to halve the noise, you need 4× the trials.');
+    },
+  };
+
   /* ——— Week navigation, progress, and setup ——— */
   function init() {
     document.documentElement.classList.add('js');
@@ -899,23 +1438,26 @@
 
     const weeks = [...document.querySelectorAll('.week')];
     const showAll = document.getElementById('show-all');
-    const KEY = 'dsp-syllabus-done';
+    const KEY = 'dsp-syllabus-classes';
+    const boxes = [...document.querySelectorAll('.done-box input[data-id]')];
     let done = {};
     try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { /* storage unavailable */ }
 
     const refreshProgress = () => {
-      const n = weeks.filter(w => done[w.id]).length;
+      const n = boxes.filter(b => done[b.dataset.id]).length;
       const bar = document.getElementById('progress-bar'), txt = document.getElementById('progress-text');
-      if (bar) bar.style.width = (100 * n / weeks.length) + '%';
-      if (txt) txt.textContent = `${n} of ${weeks.length} weeks complete`;
-      document.querySelectorAll('.schedule tr[data-week]').forEach(tr => tr.classList.toggle('done', !!done[tr.dataset.week]));
+      if (bar) bar.style.width = (100 * n / boxes.length) + '%';
+      if (txt) txt.textContent = `${n} of ${boxes.length} classes complete`;
+      document.querySelectorAll('.schedule [data-class]').forEach(el => el.classList.toggle('done', !!done[el.dataset.class]));
+      document.querySelectorAll('.schedule tr[data-week]').forEach(tr => {
+        const wb = boxes.filter(b => b.closest('.week').id === tr.dataset.week);
+        tr.classList.toggle('done', wb.length > 0 && wb.every(b => done[b.dataset.id]));
+      });
     };
-    weeks.forEach(w => {
-      const box = w.querySelector('.done-box input');
-      if (!box) return;
-      box.checked = !!done[w.id];
+    boxes.forEach(box => {
+      box.checked = !!done[box.dataset.id];
       box.addEventListener('change', () => {
-        done[w.id] = box.checked;
+        done[box.dataset.id] = box.checked;
         try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { /* ignore */ }
         refreshProgress();
       });
@@ -923,20 +1465,21 @@
     refreshProgress();
 
     const drawWeek = w => (registry.get(w) || []).forEach(T => T.draw());
+    const weekOf = id => { const el = id && document.getElementById(id); return el ? el.closest('.week') : null; };
     const show = id => {
       const all = showAll && showAll.getAttribute('aria-pressed') === 'true';
-      const target = weeks.find(w => w.id === id) || weeks[0];
+      const target = weekOf(id) || weeks[0];
       weeks.forEach(w => { w.hidden = !all && w !== target; });
       document.querySelectorAll('.schedule tr[data-week]').forEach(tr => tr.classList.toggle('current', tr.dataset.week === target.id));
       (all ? weeks : [target]).forEach(drawWeek);
       return target;
     };
-    const fromHash = () => (location.hash.startsWith('#week-') ? location.hash.slice(1) : null);
+    const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); return weekOf(id) ? id : null; };
     window.addEventListener('hashchange', () => {
       const id = fromHash();
       if (!id) return;
-      const t = show(id);
-      t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      show(id);
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     document.querySelectorAll('.schedule tr[data-week]').forEach(tr => {
       tr.addEventListener('click', e => { if (e.target.tagName !== 'A') location.hash = tr.dataset.week; });
@@ -947,7 +1490,9 @@
       showAll.textContent = on ? 'Show one week at a time' : 'Show all weeks';
       show(fromHash() || 'week-1');
     });
-    show(fromHash() || 'week-1');
+    const initial = fromHash();
+    show(initial || 'week-1');
+    if (initial && initial.includes('class')) requestAnimationFrame(() => document.getElementById(initial).scrollIntoView({ block: 'start' }));
 
     let rt;
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => weeks.filter(w => !w.hidden).forEach(drawWeek), 120); });
