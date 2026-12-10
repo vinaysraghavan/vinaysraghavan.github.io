@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive Machine Learning for Signals, Information and Data syllabus · Vinay Raghavan</title>
+  <meta name="description" content="A 12-week machine learning course with two classes per week, each built around an interactive browser demo: regression, generalization, classification, probabilistic models, information, kernels, dimensionality reduction, clustering, neural networks, and learning from signals.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/ml.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Interactive Machine Learning for Signals, Information and Data syllabus · Vinay Raghavan">
+  <meta property="og:description" content="A 12-week machine learning course with two classes per week, each built around an interactive browser demo: regression, generalization, classification, probabilistic models, information, kernels, dimensionality reduction, clustering, neural networks, and learning from signals.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/ml.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dsp.css">
+  <script src="course.js" defer></script>
+  <script src="ml.js" defer></script>
+  
+</head>
+<body class="wide" data-progress="ml-syllabus-classes">
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html" aria-current="page">teaching</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <header class="page-head">
+    <h1>Machine learning for signals, information and data, interactively</h1>
+    <p>A 12-week syllabus with two classes a week. Each class has one clear goal and its own demo to explore in the browser.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 18 L16 17 L32 16 L48 14 L64 15 L80 12 L96 13 L112 10 L128 11 L144 8 L160 9 L176 7 L192 8 L208 6 L224 7 L240 6 L256 6"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <section id="overview">
+    <h2>About the course</h2>
+    <p>Machine learning finds patterns in data and uses them to predict, classify, and discover structure.
+    This course builds it from the ground up, with an eye on the signals engineers and scientists actually work with:
+    fitting models by optimization, testing them honestly, probabilistic and information-theoretic thinking, finding structure without labels,
+    and neural networks that learn filters from raw time series.
+    Every class is built around a hands-on demo, so you can see each idea working, and failing, before working through the math.
+    It builds on my <a href="dsp.html">DSP</a> and <a href="rsn.html">random signals and noise</a> courses, and examples throughout come from EEG, eye tracking, and other neural recordings, drawing on my <a href="research.html">research</a>.</p>
+
+    <div class="course-meta">
+      <div><b>Audience</b>Advanced undergraduates and first-year graduate students in electrical, biomedical, or computer engineering</div>
+      <div><b>Prerequisites</b>Linear algebra, probability, and signals and systems; Python programming</div>
+      <div><b>Format</b>Two 75-minute classes per week, each built around an interactive demo, then a two-week final project</div>
+      <div><b>Tools</b>The browser demos on this page, plus Python with NumPy, scikit-learn, and PyTorch</div>
+    </div>
+
+    <h3>Learning outcomes</h3>
+    <p>By the end of the course, students will be able to:</p>
+    <ol class="outcomes-list">
+      <li id="outcome-1">Frame prediction problems as minimizing a loss, and fit models by least squares and gradient descent.</li>
+      <li id="outcome-2">Evaluate and select models honestly with held-out data, cross-validation, and metrics suited to the problem, and avoid data leakage.</li>
+      <li id="outcome-3">Build, compare, and interpret classifiers and probabilistic models, from logistic regression to kernels and decision trees.</li>
+      <li id="outcome-4">Discover structure in unlabeled data with information measures, dimensionality reduction, source separation, and clustering.</li>
+      <li id="outcome-5">Design features and neural networks for time series, and connect what they learn to signal processing.</li>
+    </ol>
+    <p class="note">Each week lists the outcomes it builds toward, and the weekly problem sets, labs, and final project assess them.</p>
+
+    <h3>How each class runs</h3>
+    <p>Every class follows the same rhythm, built on what research shows helps people learn: active engagement,
+    prediction before observation, and frequent retrieval with feedback.</p>
+    <ol class="rhythm">
+      <li><b>Warm-up (10 min).</b> A question that brings back what students already know, often a check question from an earlier class (spaced review).</li>
+      <li><b>Mini-lecture (25 min).</b> One key idea, shown in pictures before equations.</li>
+      <li><b>Demo lab (30 min).</b> Students work in pairs on the class's demo. For each prompt, they predict what will happen, test it, and explain any surprise.</li>
+      <li><b>Exit ticket (10 min).</b> The class's "Check your understanding" question, which shows whether the goal was met and shapes the next class.</li>
+    </ol>
+    <div class="callout self-study">
+      <b>Learning on your own?</b> For each class, read the goal and key idea, work through the prompts in the demo
+      (predict first), answer the check question before opening the answer, and tick the box to track your progress.
+      Your progress is saved in this browser only.
+    </div>
+
+    <h3>Assessment</h3>
+    <p>Most assessment is frequent and low-stakes, so that mistakes become feedback rather than penalties.</p>
+    <ul>
+      <li>Weekly problem sets: 30%. Each includes one problem from an earlier week. One resubmission per problem set is allowed.</li>
+      <li>Weekly labs (Python notebooks): 25%</li>
+      <li>Exit tickets and participation: 10%, graded on completion, not correctness</li>
+      <li>Final project (proposal, report, and presentation): 35%, graded with the rubric below</li>
+    </ul>
+
+    <h3>Readings</h3>
+    <ul class="sources">
+      <li>C. M. Bishop, <a href="https://www.microsoft.com/en-us/research/people/cmbishop/prml-book/"><em>Pattern Recognition and Machine Learning</em></a> (main text, free PDF)</li>
+      <li>T. Hastie, R. Tibshirani &amp; J. Friedman, <a href="https://hastie.su.domains/ElemStatLearn/"><em>The Elements of Statistical Learning</em></a> (free PDF)</li>
+      <li>K. P. Murphy, <a href="https://probml.github.io/pml-book/book1.html"><em>Probabilistic Machine Learning: An Introduction</em></a> (free PDF)</li>
+      <li>I. Goodfellow, Y. Bengio &amp; A. Courville, <a href="https://www.deeplearningbook.org/"><em>Deep Learning</em></a> (neural networks, free online)</li>
+    </ul>
+
+    <h3>Accessibility</h3>
+    <p>Every demo can be operated from the keyboard, each plot has a text description, and a live readout states the key numbers in words.
+    The pages follow your device's light or dark setting and can be printed.
+    If anything here doesn't work for you, please <a href="mailto:vinaysraghavan@gmail.com">let me know</a>.</p>
+  </section>
+
+  <section id="schedule">
+    <h2>Schedule</h2>
+    <table class="schedule">
+      <thead><tr><th scope="col">Week</th><th scope="col">Topic and classes</th><th scope="col">Outcomes</th></tr></thead>
+      <tbody>
+        <tr data-week="week-1"><td>Week 1</td><td><a href="#week-1">Learning from data</a><ul class="sched-classes"><li data-class="w1c1"><a href="#week-1-class-1">1.1 Models, losses, and least squares</a></li><li data-class="w1c2"><a href="#week-1-class-2">1.2 Gradient descent</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-1">1</a></td></tr>
+        <tr data-week="week-2"><td>Week 2</td><td><a href="#week-2">Generalization</a><ul class="sched-classes"><li data-class="w2c1"><a href="#week-2-class-1">2.1 Overfitting and model complexity</a></li><li data-class="w2c2"><a href="#week-2-class-2">2.2 Validation and cross-validation</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-2">2</a>, <a href="#outcome-1">1</a></td></tr>
+        <tr data-week="week-3"><td>Week 3</td><td><a href="#week-3">Regularization and the bias–variance trade-off</a><ul class="sched-classes"><li data-class="w3c1"><a href="#week-3-class-1">3.1 Ridge and lasso</a></li><li data-class="w3c2"><a href="#week-3-class-2">3.2 The bias–variance trade-off</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-2">2</a>, <a href="#outcome-1">1</a></td></tr>
+        <tr data-week="week-4"><td>Week 4</td><td><a href="#week-4">Classification</a><ul class="sched-classes"><li data-class="w4c1"><a href="#week-4-class-1">4.1 Logistic regression</a></li><li data-class="w4c2"><a href="#week-4-class-2">4.2 Evaluating classifiers</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-3">3</a>, <a href="#outcome-2">2</a></td></tr>
+        <tr data-week="week-5"><td>Week 5</td><td><a href="#week-5">Probabilistic models</a><ul class="sched-classes"><li data-class="w5c1"><a href="#week-5-class-1">5.1 Generative classifiers: LDA, QDA, and naive Bayes</a></li><li data-class="w5c2"><a href="#week-5-class-2">5.2 Bayesian regression and uncertainty</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-3">3</a></td></tr>
+        <tr data-week="week-6"><td>Week 6</td><td><a href="#week-6">Information and decision trees</a><ul class="sched-classes"><li data-class="w6c1"><a href="#week-6-class-1">6.1 Entropy and mutual information</a></li><li data-class="w6c2"><a href="#week-6-class-2">6.2 Decision trees and random forests</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-4">4</a>, <a href="#outcome-3">3</a></td></tr>
+        <tr data-week="week-7"><td>Week 7</td><td><a href="#week-7">Nonparametric and kernel methods</a><ul class="sched-classes"><li data-class="w7c1"><a href="#week-7-class-1">7.1 Nearest neighbors</a></li><li data-class="w7c2"><a href="#week-7-class-2">7.2 Kernels</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-3">3</a></td></tr>
+        <tr data-week="week-8"><td>Week 8</td><td><a href="#week-8">Dimensionality reduction</a><ul class="sched-classes"><li data-class="w8c1"><a href="#week-8-class-1">8.1 Principal component analysis</a></li><li data-class="w8c2"><a href="#week-8-class-2">8.2 Independent component analysis</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-4">4</a></td></tr>
+        <tr data-week="week-9"><td>Week 9</td><td><a href="#week-9">Clustering and mixture models</a><ul class="sched-classes"><li data-class="w9c1"><a href="#week-9-class-1">9.1 k-means</a></li><li data-class="w9c2"><a href="#week-9-class-2">9.2 Gaussian mixtures and EM</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-4">4</a></td></tr>
+        <tr data-week="week-10"><td>Week 10</td><td><a href="#week-10">Neural networks</a><ul class="sched-classes"><li data-class="w10c1"><a href="#week-10-class-1">10.1 Neurons, layers, and backpropagation</a></li><li data-class="w10c2"><a href="#week-10-class-2">10.2 Training in practice</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-5">5</a>, <a href="#outcome-1">1</a></td></tr>
+        <tr data-week="week-11"><td>Week 11</td><td><a href="#week-11">Learning from signals</a><ul class="sched-classes"><li data-class="w11c1"><a href="#week-11-class-1">11.1 Features from signals</a></li><li data-class="w11c2"><a href="#week-11-class-2">11.2 Convolutional networks for time series</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-5">5</a></td></tr>
+        <tr data-week="week-12"><td>Week 12</td><td><a href="#week-12">Prediction and honest evaluation</a><ul class="sched-classes"><li data-class="w12c1"><a href="#week-12-class-1">12.1 Forecasting time series</a></li><li data-class="w12c2"><a href="#week-12-class-2">12.2 Leakage and reproducible evaluation</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-5">5</a>, <a href="#outcome-2">2</a></td></tr>
+        <tr><td>Weeks 13–14</td><td><a href="#project">Final project</a><ul class="sched-classes"><li>Work sessions, then presentations</li></ul></td><td class="sched-outcomes">all</td></tr>
+      </tbody>
+    </table>
+    <div class="progress" aria-live="polite"><div class="track"><div id="progress-bar"></div></div><span id="progress-text"></span></div>
+    <div class="toolbar"><button type="button" id="show-all" aria-pressed="false">Show all weeks</button></div>
+  </section>
+
+  <div id="weeks">
+    <article class="week" id="week-1" aria-labelledby="week-1-title">
+      <div class="week-head"><span class="num">Week 1</span><span class="outcomes">Course outcome <a href="#outcome-1">1</a></span></div>
+      <h2 class="week-title" id="week-1-title">Learning from data</h2>
+      <p class="week-goal">Frame a prediction problem as minimizing a loss, and fit a model to data by optimization.</p>
+      <ol class="week-toc">
+        <li><a href="#week-1-class-1">Class 1.1: Models, losses, and least squares</a></li>
+        <li><a href="#week-1-class-2">Class 1.2: Gradient descent</a></li>
+      </ol>
+
+      <section class="class" id="week-1-class-1" aria-labelledby="week-1-class-1-title">
+        <div class="class-head"><span class="num">Class 1.1</span></div>
+        <h3 class="class-title" id="week-1-class-1-title">Models, losses, and least squares</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can fit a line by minimizing a loss, and predict how the choice of loss changes the fit when the data contain outliers.</p>
+        <div class="key-idea"><b>Key idea</b><p>Learning means choosing, from a family of models, the one that minimizes a loss on the data. The loss encodes what counts as a mistake: squared error punishes large errors heavily, so a few outliers can drag the fit, while absolute and Huber losses are robust to them.</p></div>
+        <div class="tool" data-tool="loss">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Fit the line by hand using the residuals, then press Fit. How close did you get?</li>
+          <li>Add 4 outliers with squared-error loss, then switch to absolute error. Which line moves less?</li>
+          <li>Look at the loss curve for each loss. Which is smooth everywhere, and which has a kink?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Residuals of 1, 1, and 10: what do they contribute to the squared-error loss, and to the absolute-error loss?</p>
+          <details><summary>Show answer</summary><p>Squared: 1 + 1 + 100 = 102, so the single outlier contributes 98% of the loss. Absolute: 1 + 1 + 10 = 12, where it contributes 83%. Minimizing squared error therefore bends the fit toward the outlier much more.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Supervised learning: inputs, targets, and a model with parameters</li>
+              <li>Squared, absolute, and Huber loss</li>
+              <li>Least squares and the normal equations</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Draw the line you think best fits a scatter plot. What rule did you use to decide?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> A model is a family of functions; a loss scores each one; learning picks the best. Least squares in closed form.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs fit lines by hand, then press Fit, and compare losses with and without outliers.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Residuals of 1, 1, and 10: what do they contribute to the squared-error loss, and to the absolute-error loss? Collect answers to plan the next warm-up.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w1c1"> I've completed class 1.1</label>
+      </section>
+      <section class="class" id="week-1-class-2" aria-labelledby="week-1-class-2-title">
+        <div class="class-head"><span class="num">Class 1.2</span></div>
+        <h3 class="class-title" id="week-1-class-2-title">Gradient descent</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can train a model by gradient descent, and choose a learning rate that converges quickly without diverging.</p>
+        <div class="key-idea"><b>Key idea</b><p>Gradient descent repeatedly steps downhill, against the gradient. Too small a learning rate crawls; above 2/λmax, where λmax is the loss's steepest curvature, every step overshoots and training diverges. When curvatures differ a lot (an ill-conditioned problem), progress along the flat direction is slow.</p></div>
+        <div class="tool" data-tool="gd">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Raise the learning rate slowly. At what value does the path start zig-zagging? Diverging?</li>
+          <li>Set the correlation to 0.95 and count the steps to converge. Now tick Standardize.</li>
+          <li>Add momentum β = 0.8 with a small learning rate. Does the path reach the minimum faster?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>The loss surface has curvatures 10 and 0.1 along its two axes. What is the largest stable learning rate, and why is training slow?</p>
+          <details><summary>Show answer</summary><p>Stability requires a learning rate below 2/10 = 0.2. At that rate, the flat direction shrinks its error by only about 1 − 0.2·0.1 = 2% per step, so it takes hundreds of steps. Standardizing features, or momentum, makes the curvatures more equal.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The gradient as the direction of steepest increase</li>
+              <li>Learning rate, convergence, and divergence</li>
+              <li>Conditioning, feature scaling, and momentum</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> You are lost on a foggy hillside and want to reach the valley. What do you do at each step?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Gradient descent on a quadratic loss; the stability limit 2/λmax; why elongated valleys are slow; momentum.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the largest learning rate that still converges, with and without standardized features.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> The loss surface has curvatures 10 and 0.1 along its two axes. What is the largest stable learning rate, and why is training slow? Collect answers to plan the next warm-up.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w1c2"> I've completed class 1.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 1: least squares, the normal equations, and choosing a loss. Lab: fit a line to a real sensor calibration in NumPy, first in closed form and then by gradient descent. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><span></span><a href="#week-2">Week 2 →</a></nav>
+    </article>
+    <article class="week" id="week-2" aria-labelledby="week-2-title">
+      <div class="week-head"><span class="num">Week 2</span><span class="outcomes">Course outcomes <a href="#outcome-2">2</a>, <a href="#outcome-1">1</a></span></div>
+      <h2 class="week-title" id="week-2-title">Generalization</h2>
+      <p class="week-goal">Explain why a model that fits training data perfectly can predict poorly, and estimate test performance honestly with held-out data.</p>
+      <ol class="week-toc">
+        <li><a href="#week-2-class-1">Class 2.1: Overfitting and model complexity</a></li>
+        <li><a href="#week-2-class-2">Class 2.2: Validation and cross-validation</a></li>
+      </ol>
+
+      <section class="class" id="week-2-class-1" aria-labelledby="week-2-class-1-title">
+        <div class="class-head"><span class="num">Class 2.1</span></div>
+        <h3 class="class-title" id="week-2-class-1-title">Overfitting and model complexity</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can diagnose underfitting and overfitting by comparing training and test error as model complexity grows.</p>
+        <div class="key-idea"><b>Key idea</b><p>Training error always falls as a model gets more flexible, but test error falls and then rises: a flexible model starts fitting the noise in its particular training set. Only error on data the model has never seen measures how well it generalizes.</p></div>
+        <div class="tool" data-tool="polyfit">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Set the degree to 14 with 15 points. What does the curve do between the points?</li>
+          <li>Keep degree 9 and raise the training points from 15 to 80. What happens to the gap between the curves?</li>
+          <li>Set the noise to 0. Which degree wins now, and why?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A degree-9 polynomial fits 10 noisy points with zero training error. What test error do you expect, compared with the noise level?</p>
+          <details><summary>Show answer</summary><p>Much larger than the noise level. Ten coefficients can pass through all ten points exactly, so the fit memorizes the noise and swings wildly between and beyond the points.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Training error vs. test (generalization) error</li>
+              <li>Underfitting, overfitting, and capacity</li>
+              <li>How the amount of data changes the picture</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A model scores 100% on the data it was trained on. Should you trust it?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Polynomial regression; training error always falls with complexity; test error is U-shaped; the noise floor.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Map the training and test error curves for 10, 30, and 80 training points.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A degree-9 polynomial fits 10 noisy points with zero training error. What test error do you expect, compared with the noise level? Collect answers to plan the next warm-up.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w2c1"> I've completed class 2.1</label>
+      </section>
+      <section class="class" id="week-2-class-2" aria-labelledby="week-2-class-2-title">
+        <div class="class-head"><span class="num">Class 2.2</span></div>
+        <h3 class="class-title" id="week-2-class-2-title">Validation and cross-validation</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can use k-fold cross-validation to select a model, and explain the trade-offs of different numbers of folds.</p>
+        <div class="key-idea"><b>Key idea</b><p>Cross-validation estimates test error without wasting data: split the data into k folds, train on k − 1, validate on the one left out, and rotate. Its estimate is itself noisy, so prefer the simplest model whose error is within one standard error of the best.</p></div>
+        <div class="tool" data-tool="cv">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Press New data several times. How often does 5-fold cross-validation pick the degree with the lowest test error?</li>
+          <li>Switch to 2-fold. Is the chosen degree lower or higher? Why might that be?</li>
+          <li>With 12 data points, how wide are the error bands at high degree?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>With 100 points, how many points train each model in 5-fold cross-validation, and how many models are fit in total?</p>
+          <details><summary>Show answer</summary><p>Each model trains on 80 points and is validated on 20; 5 models are fit per candidate setting. (Leave-one-out would fit 100 models, each on 99 points.)</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Train, validation, and test splits</li>
+              <li>k-fold and leave-one-out cross-validation</li>
+              <li>Standard errors and the one-standard-error rule</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> You can only collect 30 measurements. How would you both train a model and test it?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Holding out data; rotating the held-out fold; averaging errors; picking the simplest model within one standard error of the best.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare the degrees chosen by 2-fold, 5-fold, and leave-one-out across several new datasets.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> With 100 points, how many points train each model in 5-fold cross-validation, and how many models are fit in total? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-1-class-1">class 1.1</a> (Models, losses, and least squares).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w2c2"> I've completed class 2.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 2: training vs. test error, model complexity, and cross-validation. Lab: choose a polynomial degree for a noisy dataset with k-fold cross-validation written from scratch. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-1">← Week 1</a><a href="#week-3">Week 3 →</a></nav>
+    </article>
+    <article class="week" id="week-3" aria-labelledby="week-3-title">
+      <div class="week-head"><span class="num">Week 3</span><span class="outcomes">Course outcomes <a href="#outcome-2">2</a>, <a href="#outcome-1">1</a></span></div>
+      <h2 class="week-title" id="week-3-title">Regularization and the bias–variance trade-off</h2>
+      <p class="week-goal">Control model complexity with penalties, and explain prediction error as the sum of bias, variance, and noise.</p>
+      <ol class="week-toc">
+        <li><a href="#week-3-class-1">Class 3.1: Ridge and lasso</a></li>
+        <li><a href="#week-3-class-2">Class 3.2: The bias–variance trade-off</a></li>
+      </ol>
+
+      <section class="class" id="week-3-class-1" aria-labelledby="week-3-class-1-title">
+        <div class="class-head"><span class="num">Class 3.1</span></div>
+        <h3 class="class-title" id="week-3-class-1-title">Ridge and lasso</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can shrink coefficients with L2 and L1 penalties, choose the penalty strength by validation, and explain why lasso produces sparse models.</p>
+        <div class="key-idea"><b>Key idea</b><p>Adding a penalty on the size of the weights trades a little bias for a big drop in variance. Ridge (L2) shrinks all coefficients smoothly toward zero; lasso (L1) has a corner at zero, so it sets weak coefficients exactly to zero and selects features.</p></div>
+        <div class="tool" data-tool="ridge">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With lasso, slide λ from large to small. In what order do the coefficients enter?</li>
+          <li>Switch to ridge at the same λ. Are any coefficients exactly zero?</li>
+          <li>Raise the feature correlation to 0.9. Which method keeps more stable estimates?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>As λ → ∞, what do the ridge and lasso coefficients approach? As λ → 0?</p>
+          <details><summary>Show answer</summary><p>As λ → ∞, both approach zero, and the model predicts the mean of the target. As λ → 0, both approach the ordinary least-squares solution.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Penalized least squares: ridge (L2) and lasso (L1)</li>
+              <li>Coefficient paths and the effect of λ</li>
+              <li>Sparsity, correlated features, and feature selection</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> You have 40 samples and 8 features, but suspect only 3 matter. How could the fit find them?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Adding a penalty to the loss; ridge in closed form; the geometry of L1 vs. L2; lasso by coordinate descent.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Trace the coefficient paths for both penalties and find the λ with the lowest test error.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> As λ → ∞, what do the ridge and lasso coefficients approach? As λ → 0? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-1-class-2">class 1.2</a> (Gradient descent).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w3c1"> I've completed class 3.1</label>
+      </section>
+      <section class="class" id="week-3-class-2" aria-labelledby="week-3-class-2-title">
+        <div class="class-head"><span class="num">Class 3.2</span></div>
+        <h3 class="class-title" id="week-3-class-2-title">The bias–variance trade-off</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can decompose expected test error into bias², variance, and noise, and predict how each changes with complexity and data size.</p>
+        <div class="key-idea"><b>Key idea</b><p>Expected test error = bias² + variance + noise. Bias is how far the average fit is from the truth (too simple); variance is how much fits disagree across training sets (too flexible). The noise is a floor no model can beat.</p></div>
+        <div class="tool" data-tool="biasvar">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>At degree 0, the fits barely vary. What is wrong with them?</li>
+          <li>At degree 12 with 20 points, how much do the thin curves disagree near the edges?</li>
+          <li>Raise the points to 80. Which component shrinks, and does the best degree change?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A model has bias² = 0.02, variance = 0.10, and the noise variance is 0.09. What is its expected test error, and how would you reduce it?</p>
+          <details><summary>Show answer</summary><p>0.02 + 0.10 + 0.09 = 0.21. Variance dominates, so use a simpler model, add regularization, or collect more training data. Nothing can push the error below 0.09.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Expected error over many possible training sets</li>
+              <li>Bias², variance, and irreducible noise</li>
+              <li>Why more data allows more complex models</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Ten labs fit the same model to their own data. What would you learn from comparing their fits?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Deriving the decomposition; simulating many training sets; reading bias and variance off the spread of fits.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the best degree for 10, 30, and 80 points per training set, and explain the trend.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A model has bias² = 0.02, variance = 0.10, and the noise variance is 0.09. What is its expected test error, and how would you reduce it? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-2-class-1">class 2.1</a> (Overfitting and model complexity).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w3c2"> I've completed class 3.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 3: ridge and lasso, the bias–variance decomposition, and choosing λ. Lab: predict a continuous target from many correlated EEG features with ridge and lasso, choosing λ by cross-validation. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-2">← Week 2</a><a href="#week-4">Week 4 →</a></nav>
+    </article>
+    <article class="week" id="week-4" aria-labelledby="week-4-title">
+      <div class="week-head"><span class="num">Week 4</span><span class="outcomes">Course outcomes <a href="#outcome-3">3</a>, <a href="#outcome-2">2</a></span></div>
+      <h2 class="week-title" id="week-4-title">Classification</h2>
+      <p class="week-goal">Build classifiers that output calibrated probabilities, and evaluate them with metrics that fit the problem.</p>
+      <ol class="week-toc">
+        <li><a href="#week-4-class-1">Class 4.1: Logistic regression</a></li>
+        <li><a href="#week-4-class-2">Class 4.2: Evaluating classifiers</a></li>
+      </ol>
+
+      <section class="class" id="week-4-class-1" aria-labelledby="week-4-class-1-title">
+        <div class="class-head"><span class="num">Class 4.1</span></div>
+        <h3 class="class-title" id="week-4-class-1-title">Logistic regression</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can train a logistic-regression classifier, read its decision boundary, and add features to separate classes that a line cannot.</p>
+        <div class="key-idea"><b>Key idea</b><p>Logistic regression passes a linear score through a sigmoid to get a probability, and is trained by minimizing cross-entropy, which is maximum likelihood. Its boundary is a straight line in the features it is given, so curved boundaries need nonlinear features.</p></div>
+        <div class="tool" data-tool="logistic">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Pick Circles with linear features. What accuracy do you get, and why?</li>
+          <li>Switch to quadratic features. Which new feature makes the circles separable?</li>
+          <li>Use cubic features on XOR and set λ to 10⁻⁵. Is the boundary wiggly? Raise λ.</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>The model gives P(orange) = 0.9 for a point that is actually blue. What is that point's cross-entropy loss, compared with a correct 0.9 prediction?</p>
+          <details><summary>Show answer</summary><p>−ln(1 − 0.9) = −ln 0.1 ≈ 2.30, versus −ln 0.9 ≈ 0.105 for the correct prediction: about 22 times larger. Cross-entropy punishes confident mistakes severely.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>From scores to probabilities: the sigmoid</li>
+              <li>Cross-entropy loss and maximum likelihood</li>
+              <li>Linear boundaries and feature expansion</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How would you turn a weighted sum of features into a probability between 0 and 1?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The logistic model; maximum likelihood gives cross-entropy loss; Newton's method; nonlinear features give curved boundaries.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> For each dataset, find the simplest feature set that reaches 90% test accuracy.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> The model gives P(orange) = 0.9 for a point that is actually blue. What is that point's cross-entropy loss, compared with a correct 0.9 prediction? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-2-class-2">class 2.2</a> (Validation and cross-validation).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w4c1"> I've completed class 4.1</label>
+      </section>
+      <section class="class" id="week-4-class-2" aria-labelledby="week-4-class-2-title">
+        <div class="class-head"><span class="num">Class 4.2</span></div>
+        <h3 class="class-title" id="week-4-class-2-title">Evaluating classifiers</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can compute and interpret accuracy, precision, recall, and ROC and precision–recall curves, and choose a threshold to fit the costs of each error.</p>
+        <div class="key-idea"><b>Key idea</b><p>Accuracy hides which mistakes a classifier makes. Precision asks how many alarms are real; recall asks how many real events are caught. Moving the threshold trades one against the other, and when positives are rare, precision suffers even for a good detector.</p></div>
+        <div class="tool" data-tool="metrics">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Set d′ = 0 (no information). What are the ROC AUC and the precision–recall curve?</li>
+          <li>Lower the prevalence to 1%. Which metrics change, and which stay the same?</li>
+          <li>Find the threshold that maximizes F1 at 10% prevalence.</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A detector catches 90% of seizures with a 5% false-alarm rate, and 1% of windows contain a seizure. What is its precision?</p>
+          <details><summary>Show answer</summary><p>Per 10,000 windows: 100 seizures, 90 caught; 9,900 non-seizures, 495 false alarms. Precision = 90 / (90 + 495) ≈ 15%. Most alarms are false despite a good ROC curve.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The confusion matrix and the threshold</li>
+              <li>Precision, recall, F1, and why accuracy misleads</li>
+              <li>ROC and precision–recall curves; class imbalance</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A seizure detector is 99% accurate, but seizures occupy 1% of the recording. Is it any good?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Counting the four outcomes; metrics as ratios of counts; sweeping the threshold to trace curves.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Set the prevalence to 2% and find a threshold that gives at least 50% precision. What recall remains?</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A detector catches 90% of seizures with a 5% false-alarm rate, and 1% of windows contain a seizure. What is its precision? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-3-class-1">class 3.1</a> (Ridge and lasso).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w4c2"> I've completed class 4.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 4: logistic regression, cross-entropy, and evaluation metrics. Lab: classify heartbeats as normal or abnormal from ECG features, and report a confusion matrix, ROC, and precision–recall curve. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-3">← Week 3</a><a href="#week-5">Week 5 →</a></nav>
+    </article>
+    <article class="week" id="week-5" aria-labelledby="week-5-title">
+      <div class="week-head"><span class="num">Week 5</span><span class="outcomes">Course outcome <a href="#outcome-3">3</a></span></div>
+      <h2 class="week-title" id="week-5-title">Probabilistic models</h2>
+      <p class="week-goal">Build classifiers and regressors from probability models of the data, and quantify uncertainty in their predictions.</p>
+      <ol class="week-toc">
+        <li><a href="#week-5-class-1">Class 5.1: Generative classifiers: LDA, QDA, and naive Bayes</a></li>
+        <li><a href="#week-5-class-2">Class 5.2: Bayesian regression and uncertainty</a></li>
+      </ol>
+
+      <section class="class" id="week-5-class-1" aria-labelledby="week-5-class-1-title">
+        <div class="class-head"><span class="num">Class 5.1</span></div>
+        <h3 class="class-title" id="week-5-class-1-title">Generative classifiers: LDA, QDA, and naive Bayes</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can fit Gaussian class models, derive their decision boundaries, and choose between LDA, QDA, and naive Bayes based on the data.</p>
+        <div class="key-idea"><b>Key idea</b><p>A generative classifier models how each class produces data, then uses Bayes' rule to classify. Gaussian classes with a shared covariance give LDA's straight boundaries; separate covariances give QDA's curves. Naive Bayes assumes features are independent within each class.</p></div>
+        <div class="tool" data-tool="gda">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With different class shapes, compare LDA and QDA. Which follows the dashed curve?</li>
+          <li>Lower the training points to 10 per class. Which model gets worse?</li>
+          <li>Rotate the orange class. When does naive Bayes do well, and when does it fail?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>In 2-D, how many covariance parameters do LDA and QDA estimate for two classes? In 64-D?</p>
+          <details><summary>Show answer</summary><p>Each covariance matrix has d(d + 1)/2 parameters. In 2-D: LDA 3, QDA 6. In 64-D: LDA 2,080, QDA 4,160. With limited data, QDA's extra parameters cause high variance, which is why LDA is so popular for EEG.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Generative vs. discriminative models</li>
+              <li>Gaussian class models and Bayes' rule</li>
+              <li>Shared vs. separate covariances; the naive Bayes assumption</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> If you knew exactly how each class's data were distributed, what would the best classifier be?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Modeling p(x | class); Bayes' rule gives the posterior; LDA's straight lines vs. QDA's curves.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare each model against the Bayes boundary for same-shaped and different-shaped classes.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> In 2-D, how many covariance parameters do LDA and QDA estimate for two classes? In 64-D? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-3-class-2">class 3.2</a> (The bias–variance trade-off).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w5c1"> I've completed class 5.1</label>
+      </section>
+      <section class="class" id="week-5-class-2" aria-labelledby="week-5-class-2-title">
+        <div class="class-head"><span class="num">Class 5.2</span></div>
+        <h3 class="class-title" id="week-5-class-2-title">Bayesian regression and uncertainty</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can combine a prior with data to get a posterior over models, and read predictive uncertainty from it.</p>
+        <div class="key-idea"><b>Key idea</b><p>Bayesian regression keeps a whole distribution over the weights instead of one best fit. The posterior mean equals ridge regression, and the posterior spread gives prediction intervals that are narrow near the data and widen where the model has seen nothing.</p></div>
+        <div class="tool" data-tool="bayesreg">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Start with 0 points. What do the sampled functions look like?</li>
+          <li>With 4 points, compare the Bayesian fit with least squares. Which would you trust?</li>
+          <li>Set α very small. What happens to the posterior mean with few points?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>With a Gaussian prior of precision α and noise variance σ², what ridge penalty λ gives the same answer as the posterior mean?</p>
+          <details><summary>Show answer</summary><p>λ = α·σ², so the penalty is the noise variance divided by the prior variance. A stronger prior, or noisier data, means more shrinkage.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Prior, likelihood, and posterior over weights</li>
+              <li>Ridge regression as the posterior mean</li>
+              <li>Predictive distributions and uncertainty bands</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A model predicts tomorrow's value as 3.2. What extra number would make that prediction useful?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Gaussian prior on the weights; the posterior in closed form; sampling plausible functions; the predictive band.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Add data one point at a time and describe how the band shrinks near the data and stays wide away from it.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> With a Gaussian prior of precision α and noise variance σ², what ridge penalty λ gives the same answer as the posterior mean? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-4-class-1">class 4.1</a> (Logistic regression).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w5c2"> I've completed class 5.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 5: Gaussian discriminant analysis, naive Bayes, and Bayesian linear regression. Lab: classify motor imagery from EEG band powers with LDA, the workhorse of brain–computer interfaces. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-4">← Week 4</a><a href="#week-6">Week 6 →</a></nav>
+    </article>
+    <article class="week" id="week-6" aria-labelledby="week-6-title">
+      <div class="week-head"><span class="num">Week 6</span><span class="outcomes">Course outcomes <a href="#outcome-4">4</a>, <a href="#outcome-3">3</a></span></div>
+      <h2 class="week-title" id="week-6-title">Information and decision trees</h2>
+      <p class="week-goal">Measure uncertainty and dependence in bits, and use information gain to grow decision trees and forests.</p>
+      <ol class="week-toc">
+        <li><a href="#week-6-class-1">Class 6.1: Entropy and mutual information</a></li>
+        <li><a href="#week-6-class-2">Class 6.2: Decision trees and random forests</a></li>
+      </ol>
+
+      <section class="class" id="week-6-class-1" aria-labelledby="week-6-class-1-title">
+        <div class="class-head"><span class="num">Class 6.1</span></div>
+        <h3 class="class-title" id="week-6-class-1-title">Entropy and mutual information</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can compute entropy and mutual information, and estimate mutual information from samples while avoiding bias.</p>
+        <div class="key-idea"><b>Key idea</b><p>Entropy measures uncertainty in bits: the average number of yes/no questions needed to identify an outcome. Mutual information measures how much knowing one variable reduces uncertainty about another, and it captures any kind of dependence, not just linear correlation.</p></div>
+        <div class="tool" data-tool="info">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Flatten the source until the entropy reaches its maximum. What does that maximum equal?</li>
+          <li>At 0 dB SNR, how many bits does each output carry about the input?</li>
+          <li>Use 50 samples and 60 bins. Then 10,000 samples and 20 bins. Which estimate is trustworthy?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>What is the entropy of a fair coin, and of a coin that lands heads 90% of the time?</p>
+          <details><summary>Show answer</summary><p>Fair coin: 1 bit. Biased coin: −(0.9·log₂0.9 + 0.1·log₂0.1) ≈ 0.47 bits. The biased coin is more predictable, so each flip carries less than half the information.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Entropy as average surprise, in bits</li>
+              <li>Mutual information and channel capacity</li>
+              <li>Estimating information from data: binning and bias</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Which is harder to predict: a fair coin or a coin that lands heads 90% of the time? By how much?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Entropy of discrete sources; mutual information as reduced uncertainty; the Gaussian channel ½·log₂(1 + SNR).</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare histogram estimates of mutual information with the true value as the bins and samples change.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> What is the entropy of a fair coin, and of a coin that lands heads 90% of the time? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-4-class-2">class 4.2</a> (Evaluating classifiers).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w6c1"> I've completed class 6.1</label>
+      </section>
+      <section class="class" id="week-6-class-2" aria-labelledby="week-6-class-2-title">
+        <div class="class-head"><span class="num">Class 6.2</span></div>
+        <h3 class="class-title" id="week-6-class-2-title">Decision trees and random forests</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can grow decision trees by information gain, and explain how averaging many randomized trees reduces variance.</p>
+        <div class="key-idea"><b>Key idea</b><p>A decision tree asks a sequence of yes/no questions, each chosen to gain the most information about the label. Deep trees fit training data perfectly but vary wildly; a random forest averages many trees grown on bootstrap samples with random features, which cuts variance without adding much bias.</p></div>
+        <div class="tool" data-tool="forest">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With one tree, raise the depth from 1 to 12. What do the decision regions look like?</li>
+          <li>Set depth 10 and raise the trees to 40. How do the regions and test accuracy change?</li>
+          <li>Why are all the boundaries made of horizontal and vertical lines?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A node holds 50 orange and 50 blue points. A split sends 40 orange + 10 blue left and 10 orange + 40 blue right. What is the information gain?</p>
+          <details><summary>Show answer</summary><p>Parent entropy: 1 bit. Each child has proportions 0.8/0.2, with entropy ≈ 0.72 bits. Gain = 1 − 0.72 ≈ 0.28 bits.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Splitting data to maximize information gain</li>
+              <li>Depth, overfitting, and pruning</li>
+              <li>Bagging and random forests</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Play 20 questions to identify a data point. Which question should you ask first?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Recursive splitting; entropy of child nodes; deep trees memorize; bootstrap samples and averaging.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the depth where a single tree overfits, then see whether a forest fixes it.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A node holds 50 orange and 50 blue points. A split sends 40 orange + 10 blue left and 10 orange + 40 blue right. What is the information gain? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-5-class-1">class 5.1</a> (Generative classifiers: LDA, QDA, and naive Bayes).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w6c2"> I've completed class 6.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 6: entropy, mutual information, and information gain. Lab: rank EEG features by mutual information with a task label, then classify with a random forest. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-5">← Week 5</a><a href="#week-7">Week 7 →</a></nav>
+    </article>
+    <article class="week" id="week-7" aria-labelledby="week-7-title">
+      <div class="week-head"><span class="num">Week 7</span><span class="outcomes">Course outcome <a href="#outcome-3">3</a></span></div>
+      <h2 class="week-title" id="week-7-title">Nonparametric and kernel methods</h2>
+      <p class="week-goal">Classify by similarity to stored examples, and use kernels to make linear methods flexible.</p>
+      <ol class="week-toc">
+        <li><a href="#week-7-class-1">Class 7.1: Nearest neighbors</a></li>
+        <li><a href="#week-7-class-2">Class 7.2: Kernels</a></li>
+      </ol>
+
+      <section class="class" id="week-7-class-1" aria-labelledby="week-7-class-1-title">
+        <div class="class-head"><span class="num">Class 7.1</span></div>
+        <h3 class="class-title" id="week-7-class-1-title">Nearest neighbors</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can classify with k-nearest neighbors, and choose k to balance a flexible boundary against noise.</p>
+        <div class="key-idea"><b>Key idea</b><p>k-nearest neighbors predicts by majority vote among the k closest training examples. There is no training step; k controls smoothness. Small k follows every noisy point (high variance), large k blurs real structure (high bias), and in high dimensions, distances become less meaningful.</p></div>
+        <div class="tool" data-tool="knn">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Compare k = 1 and k = 31 on Moons. Which boundary would you trust?</li>
+          <li>Raise the noise to 1. Does the best k grow or shrink?</li>
+          <li>Try Spirals. Why does a large k fail there?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Why is the training error of 1-nearest neighbor always zero, and why does that say nothing about its test error?</p>
+          <details><summary>Show answer</summary><p>Each training point is its own nearest neighbor, so it always predicts its own label. That is pure memorization: test error depends on how well neighbors generalize to new points.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Instance-based learning: predicting from similar examples</li>
+              <li>k as a smoothness knob</li>
+              <li>Distance, feature scaling, and the curse of dimensionality</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> To guess the price of a house, you look at the houses next door. What could go wrong?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Majority vote of the k nearest points; why k = 1 has zero training error; distances in high dimensions.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the best k for each dataset and noise level.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why is the training error of 1-nearest neighbor always zero, and why does that say nothing about its test error? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-5-class-2">class 5.2</a> (Bayesian regression and uncertainty).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w7c1"> I've completed class 7.1</label>
+      </section>
+      <section class="class" id="week-7-class-2" aria-labelledby="week-7-class-2-title">
+        <div class="class-head"><span class="num">Class 7.2</span></div>
+        <h3 class="class-title" id="week-7-class-2-title">Kernels</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can use a kernel to fit nonlinear boundaries with a linear method, and tune the kernel width and regularization.</p>
+        <div class="key-idea"><b>Key idea</b><p>A kernel measures similarity between two points, and corresponds to an inner product in a (possibly infinite) feature space. Any linear method written in terms of inner products can use a kernel to draw nonlinear boundaries. For the Gaussian kernel, γ sets how local each point's influence is.</p></div>
+        <div class="tool" data-tool="kernel">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>On Circles, start at γ = 0.01 and raise it. When do the circles separate?</li>
+          <li>Set γ = 100. What happens to the training and test accuracy?</li>
+          <li>With γ = 1, change λ from 10⁻⁵ to 10. How does the boundary change?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Points inside a circle vs. outside it: what single extra feature makes them linearly separable?</p>
+          <details><summary>Show answer</summary><p>The squared radius x₁² + x₂². In that coordinate, a threshold (a straight line in the new feature space) separates the classes exactly. A kernel does this kind of lifting implicitly.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Similarity functions and feature spaces</li>
+              <li>The kernel trick and kernel ridge regression</li>
+              <li>The RBF kernel width γ; links to SVMs and Gaussian processes</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A straight line cannot separate points inside a circle from points outside it. What new feature would?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Lifting data into a feature space; representing the model through inner products; the Gaussian (RBF) kernel.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Sweep γ for each dataset and find the range where test accuracy is high.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Points inside a circle vs. outside it: what single extra feature makes them linearly separable? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-6-class-1">class 6.1</a> (Entropy and mutual information).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w7c2"> I've completed class 7.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 7: nearest neighbors, the curse of dimensionality, and kernels. Lab: classify spoken digits from spectral features with k-nearest neighbors and a kernel classifier. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-6">← Week 6</a><a href="#week-8">Week 8 →</a></nav>
+    </article>
+    <article class="week" id="week-8" aria-labelledby="week-8-title">
+      <div class="week-head"><span class="num">Week 8</span><span class="outcomes">Course outcome <a href="#outcome-4">4</a></span></div>
+      <h2 class="week-title" id="week-8-title">Dimensionality reduction</h2>
+      <p class="week-goal">Find low-dimensional structure in high-dimensional recordings, and separate mixed signals into their sources.</p>
+      <ol class="week-toc">
+        <li><a href="#week-8-class-1">Class 8.1: Principal component analysis</a></li>
+        <li><a href="#week-8-class-2">Class 8.2: Independent component analysis</a></li>
+      </ol>
+
+      <section class="class" id="week-8-class-1" aria-labelledby="week-8-class-1-title">
+        <div class="class-head"><span class="num">Class 8.1</span></div>
+        <h3 class="class-title" id="week-8-class-1-title">Principal component analysis</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can find the directions of greatest variance, decide how many components to keep, and interpret PCA as compression.</p>
+        <div class="key-idea"><b>Key idea</b><p>PCA finds orthogonal directions of greatest variance: the eigenvectors of the covariance matrix. Keeping the top few gives the best low-dimensional approximation in squared error. When many channels record a few sources, the eigenvalues reveal the true dimension.</p></div>
+        <div class="tool" data-tool="pca">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Rotate the line to maximize the kept variance. Then press the button. How close were you?</li>
+          <li>Watch the residuals as you rotate. Where are they shortest?</li>
+          <li>Raise the sensor noise to 2. Can you still see that there are 3 sources?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>The eigenvalues of a 4-channel covariance matrix are 6, 3, 0.6, and 0.4. What fraction of the variance do the first two components keep?</p>
+          <details><summary>Show answer</summary><p>(6 + 3) / (6 + 3 + 0.6 + 0.4) = 9 / 10 = 90%.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Projection, variance, and reconstruction error</li>
+              <li>Eigenvectors of the covariance matrix</li>
+              <li>The scree plot: how many components?</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A 64-channel EEG recording: are there really 64 independent things going on?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Projecting onto a line; maximizing variance = minimizing reconstruction error; the eigendecomposition.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the first component by hand, then check it, and read the true dimension off the 16-channel scree plot.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> The eigenvalues of a 4-channel covariance matrix are 6, 3, 0.6, and 0.4. What fraction of the variance do the first two components keep? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-6-class-2">class 6.2</a> (Decision trees and random forests).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w8c1"> I've completed class 8.1</label>
+      </section>
+      <section class="class" id="week-8-class-2" aria-labelledby="week-8-class-2-title">
+        <div class="class-head"><span class="num">Class 8.2</span></div>
+        <h3 class="class-title" id="week-8-class-2-title">Independent component analysis</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can separate mixed signals with ICA, and explain why independence, not just decorrelation, is needed.</p>
+        <div class="key-idea"><b>Key idea</b><p>ICA unmixes linear mixtures of independent sources. After whitening, any rotation leaves the data uncorrelated, so PCA cannot find the right one; ICA picks the rotation that makes the outputs as non-Gaussian as possible, since mixing makes signals more Gaussian (central limit theorem).</p></div>
+        <div class="tool" data-tool="ica">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Compare the ICA and PCA match scores. Why is PCA worse?</li>
+          <li>Bring the two mixing directions close together. What happens?</li>
+          <li>Choose spiky noise for both sources. Does ICA still work?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Why can ICA recover sources only up to order, sign, and scale?</p>
+          <details><summary>Show answer</summary><p>Scaling a source by c and its mixing column by 1/c gives exactly the same recordings, and so does swapping two sources with their columns. Nothing in the data can distinguish these, so the sources are recovered up to those ambiguities.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The cocktail-party problem and the mixing model</li>
+              <li>Whitening, then rotating to maximize non-Gaussianity</li>
+              <li>Ambiguities: order, sign, and scale; ICA for EEG artifacts</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Two people speak at once and two microphones record mixtures. Can you recover each voice?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Linear mixing x = As; why PCA cannot unmix; FastICA finds the most non-Gaussian directions.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find source pairs that ICA separates easily, and the pair it cannot.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why can ICA recover sources only up to order, sign, and scale? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-7-class-1">class 7.1</a> (Nearest neighbors).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w8c2"> I've completed class 8.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 8: eigenvectors, PCA, and the ICA model. Lab: remove eye-blink artifacts from multichannel EEG with ICA. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-7">← Week 7</a><a href="#week-9">Week 9 →</a></nav>
+    </article>
+    <article class="week" id="week-9" aria-labelledby="week-9-title">
+      <div class="week-head"><span class="num">Week 9</span><span class="outcomes">Course outcome <a href="#outcome-4">4</a></span></div>
+      <h2 class="week-title" id="week-9-title">Clustering and mixture models</h2>
+      <p class="week-goal">Group unlabeled data with k-means and Gaussian mixtures, and choose the number of clusters.</p>
+      <ol class="week-toc">
+        <li><a href="#week-9-class-1">Class 9.1: k-means</a></li>
+        <li><a href="#week-9-class-2">Class 9.2: Gaussian mixtures and EM</a></li>
+      </ol>
+
+      <section class="class" id="week-9-class-1" aria-labelledby="week-9-class-1-title">
+        <div class="class-head"><span class="num">Class 9.1</span></div>
+        <h3 class="class-title" id="week-9-class-1-title">k-means</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can run k-means step by step, explain why it converges, and recognize local minima and bad choices of k.</p>
+        <div class="key-idea"><b>Key idea</b><p>k-means alternates two steps: assign each point to its nearest center, then move each center to the mean of its points. Each step can only lower the within-cluster sum of squares, so it converges, but possibly to a local minimum that depends on where it started.</p></div>
+        <div class="tool" data-tool="kmeans">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Press Step repeatedly. When do the centers stop moving?</li>
+          <li>Restart several times with random starting centers. Does it always find the same answer?</li>
+          <li>Use the elbow plot to choose k. Does it agree with the 4 true clusters at spread 1?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Can k-means with k = 3 ever reach a lower within-cluster sum of squares than with k = 4 (both at their best)?</p>
+          <details><summary>Show answer</summary><p>No. With an extra center you can always do at least as well, so the best cost never increases with k. That is why you look for an elbow, rather than the minimum.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Unsupervised learning and the clustering objective</li>
+              <li>Lloyd's algorithm: assign, then update</li>
+              <li>Initialization (k-means++), local minima, and the elbow</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Sort 200 unlabeled photos into groups. How would you decide what goes together?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Within-cluster sum of squares; alternating assignment and mean steps; why each step lowers the cost.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Step through k-means from random starts, find a run that gets stuck, and compare it with k-means++.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Can k-means with k = 3 ever reach a lower within-cluster sum of squares than with k = 4 (both at their best)? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-7-class-2">class 7.2</a> (Kernels).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w9c1"> I've completed class 9.1</label>
+      </section>
+      <section class="class" id="week-9-class-2" aria-labelledby="week-9-class-2-title">
+        <div class="class-head"><span class="num">Class 9.2</span></div>
+        <h3 class="class-title" id="week-9-class-2-title">Gaussian mixtures and EM</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can fit a Gaussian mixture with expectation–maximization, read soft assignments, and select the number of components with BIC.</p>
+        <div class="key-idea"><b>Key idea</b><p>A Gaussian mixture models data as coming from several Gaussians with their own means, shapes, and weights. EM alternates soft assignment (each point's responsibility to each component) with refitting each component, and every iteration raises the likelihood.</p></div>
+        <div class="tool" data-tool="gmm">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Set the EM iterations to 0, then raise them one at a time. How do the ellipses change?</li>
+          <li>With elongated clusters, compare the agreement scores of the mixture and k-means.</li>
+          <li>Which K has the lowest BIC? Does it match the 3 true groups?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>How does k-means relate to a Gaussian mixture?</p>
+          <details><summary>Show answer</summary><p>k-means is the limit of EM for a mixture with equal weights and equal, round covariances shrinking to zero. Soft assignments become hard, and the M-step becomes taking means.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Mixture models and latent variables</li>
+              <li>The EM algorithm: soft assignment, then refit</li>
+              <li>Model selection with BIC</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A point lies halfway between two clusters. Should it belong to one, or partly to both?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The mixture likelihood; the E-step gives responsibilities; the M-step updates weights, means, and covariances; k-means as a special case.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Watch EM converge on elongated clusters, and compare its grouping with k-means.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> How does k-means relate to a Gaussian mixture? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-8-class-1">class 8.1</a> (Principal component analysis).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w9c2"> I've completed class 9.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 9: k-means, the EM algorithm, and model selection. Lab: sort spikes from an extracellular recording by clustering their waveform features. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-8">← Week 8</a><a href="#week-10">Week 10 →</a></nav>
+    </article>
+    <article class="week" id="week-10" aria-labelledby="week-10-title">
+      <div class="week-head"><span class="num">Week 10</span><span class="outcomes">Course outcomes <a href="#outcome-5">5</a>, <a href="#outcome-1">1</a></span></div>
+      <h2 class="week-title" id="week-10-title">Neural networks</h2>
+      <p class="week-goal">Build and train small neural networks with backpropagation, and use validation to stop them from overfitting.</p>
+      <ol class="week-toc">
+        <li><a href="#week-10-class-1">Class 10.1: Neurons, layers, and backpropagation</a></li>
+        <li><a href="#week-10-class-2">Class 10.2: Training in practice</a></li>
+      </ol>
+
+      <section class="class" id="week-10-class-1" aria-labelledby="week-10-class-1-title">
+        <div class="class-head"><span class="num">Class 10.1</span></div>
+        <h3 class="class-title" id="week-10-class-1-title">Neurons, layers, and backpropagation</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can train a multilayer network with backpropagation, and explain how hidden units combine to form curved boundaries.</p>
+        <div class="key-idea"><b>Key idea</b><p>Each hidden unit computes a weighted sum and a nonlinearity, giving one soft boundary; the output layer combines them into curved shapes. Backpropagation applies the chain rule to compute all gradients in one backward pass, at about the cost of a forward pass.</p></div>
+        <div class="tool" data-tool="mlp">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>On Circles, train with 1 hidden unit, then 3, then 8. What changes?</li>
+          <li>Raise the learning rate to its maximum. Is training faster or unstable?</li>
+          <li>Reset the weights and train again. Does the network find the same boundary?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A network has 2 inputs, 8 hidden units, and 1 output. How many weights and biases does it have?</p>
+          <details><summary>Show answer</summary><p>Hidden layer: 2 × 8 weights + 8 biases = 24. Output: 8 weights + 1 bias = 9. Total 33 parameters.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>From logistic regression to a hidden layer</li>
+              <li>Activation functions and universal approximation</li>
+              <li>Backpropagation and adaptive optimizers (Adam)</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Logistic regression draws one straight line. What if you combined several?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Each hidden unit is a soft line; the output combines them; the chain rule computes every gradient in one backward pass.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the smallest number of hidden units that solves each dataset.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A network has 2 inputs, 8 hidden units, and 1 output. How many weights and biases does it have? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-8-class-2">class 8.2</a> (Independent component analysis).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w10c1"> I've completed class 10.1</label>
+      </section>
+      <section class="class" id="week-10-class-2" aria-labelledby="week-10-class-2-title">
+        <div class="class-head"><span class="num">Class 10.2</span></div>
+        <h3 class="class-title" id="week-10-class-2-title">Training in practice</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can diagnose overfitting from learning curves, and use early stopping and weight decay to control it.</p>
+        <div class="key-idea"><b>Key idea</b><p>A flexible network keeps lowering its training loss long after it has learned the real pattern; validation loss then starts rising as it fits noise. Early stopping keeps the weights from the best validation epoch; weight decay penalizes large weights, and more data helps most of all.</p></div>
+        <div class="tool" data-tool="training">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Scrub the epoch slider from 0 to 2000. When does the fit start chasing the noise?</li>
+          <li>Raise the weight decay to 10⁻². Does validation loss still turn upward?</li>
+          <li>Raise the training points to 60. Does the network still overfit?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Training loss is still falling while validation loss rose for the last 300 epochs. Name three fixes.</p>
+          <details><summary>Show answer</summary><p>Stop early, at the epoch with the lowest validation loss; add regularization (weight decay, dropout, or a smaller network); collect or augment more training data.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Learning curves: training vs. validation loss</li>
+              <li>Early stopping</li>
+              <li>Weight decay and the amount of data</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A large network trains for hours and its training loss keeps falling. When should you stop it?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Over-parameterized networks can fit noise; watching validation loss; regularization by stopping early or penalizing weights.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> For 15 and 60 training points, find the epoch where validation loss is lowest, with and without weight decay.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Training loss is still falling while validation loss rose for the last 300 epochs. Name three fixes. Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-9-class-1">class 9.1</a> (k-means).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w10c2"> I've completed class 10.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 10: backpropagation by hand, activation functions, and optimizers. Lab: write a two-layer network in NumPy, check its gradients numerically, then rebuild it in PyTorch. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-9">← Week 9</a><a href="#week-11">Week 11 →</a></nav>
+    </article>
+    <article class="week" id="week-11" aria-labelledby="week-11-title">
+      <div class="week-head"><span class="num">Week 11</span><span class="outcomes">Course outcome <a href="#outcome-5">5</a></span></div>
+      <h2 class="week-title" id="week-11-title">Learning from signals</h2>
+      <p class="week-goal">Turn raw time series into informative features, and train convolutional models that learn filters from data.</p>
+      <ol class="week-toc">
+        <li><a href="#week-11-class-1">Class 11.1: Features from signals</a></li>
+        <li><a href="#week-11-class-2">Class 11.2: Convolutional networks for time series</a></li>
+      </ol>
+
+      <section class="class" id="week-11-class-1" aria-labelledby="week-11-class-1-title">
+        <div class="class-head"><span class="num">Class 11.1</span></div>
+        <h3 class="class-title" id="week-11-class-1-title">Features from signals</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can design features from domain knowledge, such as band power, and show why they can beat raw samples.</p>
+        <div class="key-idea"><b>Key idea</b><p>A good feature keeps what differs between classes and discards what doesn't. A rhythm with a random phase changes every individual sample unpredictably, but its band power is stable. Domain knowledge often matters more than model complexity.</p></div>
+        <div class="tool" data-tool="features">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With raw samples, what accuracy do you get? Why?</li>
+          <li>Switch to band power and lower the alpha amplitude. How small can it get before accuracy drops to chance?</li>
+          <li>Look at the single trials. Can you see the alpha rhythm by eye?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Why does a linear classifier on raw EEG samples fail to detect an alpha rhythm with a random phase, even though the rhythm is clearly present?</p>
+          <details><summary>Show answer</summary><p>At any fixed sample, the rhythm adds a positive or a negative value with equal probability, so the class average is the same as with no rhythm. The difference is in the variance, or power, which a linear function of raw samples cannot measure.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Why raw samples make poor features</li>
+              <li>Spectral and statistical features</li>
+              <li>Invariance: designing features that ignore what doesn't matter</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Two EEG trials differ only in the phase of a 10 Hz rhythm. Should a classifier call them different?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Phase-sensitive vs. phase-invariant features; band power from the FFT; standardizing features.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare test accuracy for raw, statistical, and band-power features as the alpha amplitude shrinks.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why does a linear classifier on raw EEG samples fail to detect an alpha rhythm with a random phase, even though the rhythm is clearly present? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-9-class-2">class 9.2</a> (Gaussian mixtures and EM).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w11c1"> I've completed class 11.1</label>
+      </section>
+      <section class="class" id="week-11-class-2" aria-labelledby="week-11-class-2-title">
+        <div class="class-head"><span class="num">Class 11.2</span></div>
+        <h3 class="class-title" id="week-11-class-2-title">Convolutional networks for time series</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can train a convolutional filter by gradient descent, and connect what it learns to the matched filter from signal processing.</p>
+        <div class="key-idea"><b>Key idea</b><p>A convolution layer slides the same small filter across the whole signal, so it can detect a pattern wherever it occurs. Its weights are an FIR filter learned from data; trained to detect a known shape in white noise, it converges toward the matched filter.</p></div>
+        <div class="tool" data-tool="conv1d">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Move the epoch slider from 0 to 400. How does the learned filter change?</li>
+          <li>Raise the noise to 2. Does the filter still resemble the spike? Do the detections?</li>
+          <li>Set the learning rate to its maximum. What goes wrong?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A 1-D CNN has 3 layers, each with kernel length 9 and no pooling or dilation. How many input samples does one output depend on (its receptive field)?</p>
+          <details><summary>Show answer</summary><p>Each layer adds 8 samples: 1 + 3 × 8 = 25 samples.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Convolution layers as learned FIR filters</li>
+              <li>Weight sharing, translation equivariance, and receptive fields</li>
+              <li>What trained filters reveal</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How would you find a known spike shape buried in noise? How could a network learn to do the same?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> A convolution layer is a filter bank; training it to mark events; the matched filter as the optimal linear detector.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Train the filter and watch its taps converge, at several noise levels and learning rates.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A 1-D CNN has 3 layers, each with kernel length 9 and no pooling or dilation. How many input samples does one output depend on (its receptive field)? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-10-class-1">class 10.1</a> (Neurons, layers, and backpropagation).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w11c2"> I've completed class 11.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 11: spectral features, convolution layers, and receptive fields. Lab: detect sleep spindles in EEG with hand-crafted band-power features, then with a small 1-D CNN, and compare. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-10">← Week 10</a><a href="#week-12">Week 12 →</a></nav>
+    </article>
+    <article class="week" id="week-12" aria-labelledby="week-12-title">
+      <div class="week-head"><span class="num">Week 12</span><span class="outcomes">Course outcomes <a href="#outcome-5">5</a>, <a href="#outcome-2">2</a></span></div>
+      <h2 class="week-title" id="week-12-title">Prediction and honest evaluation</h2>
+      <p class="week-goal">Forecast time series with autoregressive models, and recognize evaluation mistakes that make results look better than they are.</p>
+      <ol class="week-toc">
+        <li><a href="#week-12-class-1">Class 12.1: Forecasting time series</a></li>
+        <li><a href="#week-12-class-2">Class 12.2: Leakage and reproducible evaluation</a></li>
+      </ol>
+
+      <section class="class" id="week-12-class-1" aria-labelledby="week-12-class-1-title">
+        <div class="class-head"><span class="num">Class 12.1</span></div>
+        <h3 class="class-title" id="week-12-class-1-title">Forecasting time series</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can fit autoregressive models to forecast a signal, choose the model order, and explain why errors grow with the horizon.</p>
+        <div class="key-idea"><b>Key idea</b><p>An autoregressive model predicts the next sample as a weighted sum of the last p samples: linear regression on the past. One-step forecasts can be accurate, but multi-step forecasts feed predictions back in, so errors compound, and for chaotic signals they grow exponentially.</p></div>
+        <div class="tool" data-tool="forecast">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>For the noisy rhythm, raise the order from 1 to 4. When does the test error stop improving?</li>
+          <li>Switch to two tones and set the horizon to 100 steps. Does the forecast hold up?</li>
+          <li>Try the chaotic signal. Why does a linear model fail even though the system is deterministic?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Why must time-series models be tested on data that comes after the training data?</p>
+          <details><summary>Show answer</summary><p>Neighboring samples are correlated. A random split puts near-duplicates of test samples in the training set, so the model effectively sees the answers, and the reported error is far too optimistic.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Autoregressive models as linear regression on the past</li>
+              <li>Choosing the model order</li>
+              <li>One-step vs. multi-step forecasts; predictability and chaos</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Which is easier to forecast: tomorrow's temperature, or the temperature on the same day next year?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> AR(p) by least squares; time-ordered train and test splits; feeding forecasts back as inputs.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the best order for each signal, and how far ahead each can be forecast usefully.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why must time-series models be tested on data that comes after the training data? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-10-class-2">class 10.2</a> (Training in practice).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w12c1"> I've completed class 12.1</label>
+      </section>
+      <section class="class" id="week-12-class-2" aria-labelledby="week-12-class-2-title">
+        <div class="class-head"><span class="num">Class 12.2</span></div>
+        <h3 class="class-title" id="week-12-class-2-title">Leakage and reproducible evaluation</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can detect data leakage in an analysis pipeline, and design an evaluation that gives an unbiased estimate of performance.</p>
+        <div class="key-idea"><b>Key idea</b><p>Any step that uses the test data, such as feature selection, normalization, or hyperparameter tuning, leaks information and inflates performance. With many features and few samples, leakage can produce impressive accuracy on pure noise. Every data-dependent step belongs inside the cross-validation loop.</p></div>
+        <div class="tool" data-tool="leakage">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 40 samples and 1,000 features, what accuracy does the leaky pipeline report? The honest one?</li>
+          <li>Raise the samples to 200. Does the leak shrink?</li>
+          <li>Set the features measured to 10. Why is the leak smaller?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>You normalize each feature using the mean and standard deviation of the whole dataset, then cross-validate. Is that leakage? How do you fix it?</p>
+          <details><summary>Show answer</summary><p>Yes, mildly: the test folds influenced the normalization. Fit the normalization on each training fold and apply it to that fold's test data, for example with a scikit-learn Pipeline.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Leakage through feature selection, normalization, and tuning</li>
+              <li>Nested cross-validation</li>
+              <li>Splitting by subject or session, and reporting results honestly</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A paper reports 80% accuracy decoding a mental state from 40 subjects and 2,000 features. What would you check first?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> How choosing features on all the data leaks test information; the selection must happen inside every fold.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the conditions in which leaky selection reports the highest accuracy on pure noise.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> You normalize each feature using the mean and standard deviation of the whole dataset, then cross-validate. Is that leakage? How do you fix it? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-11-class-1">class 11.1</a> (Features from signals).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w12c2"> I've completed class 12.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 12: autoregressive models, multi-step forecasting, and data leakage. Project proposal due: one page with the question, dataset, baseline, and evaluation plan. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-11">← Week 11</a><a href="#project">Final project →</a></nav>
+    </article>
+  </div>
+
+  <section id="project">
+    <h2>Final project (weeks 13–14)</h2>
+    <p class="goal"><b>Goal</b>Train and honestly evaluate a model that solves a real prediction or discovery problem on signals or data.</p>
+    <p>Students pick a dataset they care about, write a one-page proposal in week 12, use the week 13 classes as supervised work sessions,
+    and present their results in week 14. The report should compare against a simple baseline, use an evaluation that cannot leak test information,
+    and explain what the model learned, not just how well it scored.</p>
+    <h3>Project ideas</h3>
+    <ul>
+      <li>Decode which of two talkers a listener attends to from open EEG data, comparing linear decoders with a small CNN.</li>
+      <li>Classify motor imagery from an open brain–computer interface dataset, evaluating across subjects as well as within them.</li>
+      <li>Sort spikes from a public extracellular recording with PCA and Gaussian mixtures, and assess cluster quality.</li>
+      <li>Detect sleep stages or seizures from EEG, with a threshold chosen for the costs of each kind of error.</li>
+      <li>Predict where people look in images from eye-tracking data, such as data recorded with my <a href="eyetracking.html">webcam eye tracker</a>.</li>
+    </ul>
+
+    <h3>How projects are graded</h3>
+    <table class="rubric">
+      <thead><tr><th scope="col">Criterion</th><th scope="col">Weight</th><th scope="col">What excellent work looks like</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Problem and baseline</th><td>20%</td><td>The prediction task, data, and success criterion are stated clearly, and the model is compared with a simple baseline.</td></tr>
+        <tr><th scope="row">Methods</th><td>25%</td><td>Features, model, and training choices are justified and implemented correctly.</td></tr>
+        <tr><th scope="row">Evaluation</th><td>30%</td><td>Train, validation, and test data are separated with no leakage; metrics fit the problem and carry uncertainty.</td></tr>
+        <tr><th scope="row">Communication</th><td>25%</td><td>Figures have labeled axes and make one point each; the talk and report explain what the model learned, and where it fails.</td></tr>
+      </tbody>
+    </table>
+    <h3>Milestones</h3>
+    <ul>
+      <li><b>Week 12:</b> one-page proposal (question, data, planned methods), with written feedback within a week.</li>
+      <li><b>Week 13:</b> in-class work sessions and a short check-in on a first result.</li>
+      <li><b>Week 14:</b> a 10-minute presentation to the class, then a written report.</li>
+    </ul>
+  </section>
+</main>
+
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York ·
+  <a href="mailto:vinaysraghavan@gmail.com">vinaysraghavan@gmail.com</a>
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>

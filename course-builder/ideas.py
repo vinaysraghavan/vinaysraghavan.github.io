@@ -266,6 +266,137 @@ RSN = {
 }
 
 
+ML = {
+  "loss": (
+    "Learning means choosing, from a family of models, the one that minimizes a loss on the data. "
+    "The loss encodes what counts as a mistake: squared error punishes large errors heavily, so a few outliers can drag the fit, while absolute and Huber losses are robust to them.",
+    "Residuals of 1, 1, and 10: what do they contribute to the squared-error loss, and to the absolute-error loss?",
+    "Squared: 1 + 1 + 100 = 102, so the single outlier contributes 98% of the loss. Absolute: 1 + 1 + 10 = 12, where it contributes 83%. "
+    "Minimizing squared error therefore bends the fit toward the outlier much more."),
+  "gd": (
+    "Gradient descent repeatedly steps downhill, against the gradient. Too small a learning rate crawls; above 2/λmax, where λmax is the loss's steepest curvature, every step overshoots and training diverges. "
+    "When curvatures differ a lot (an ill-conditioned problem), progress along the flat direction is slow.",
+    "The loss surface has curvatures 10 and 0.1 along its two axes. What is the largest stable learning rate, and why is training slow?",
+    "Stability requires a learning rate below 2/10 = 0.2. At that rate, the flat direction shrinks its error by only about 1 − 0.2·0.1 = 2% per step, so it takes hundreds of steps. "
+    "Standardizing features, or momentum, makes the curvatures more equal."),
+  "polyfit": (
+    "Training error always falls as a model gets more flexible, but test error falls and then rises: a flexible model starts fitting the noise in its particular training set. "
+    "Only error on data the model has never seen measures how well it generalizes.",
+    "A degree-9 polynomial fits 10 noisy points with zero training error. What test error do you expect, compared with the noise level?",
+    "Much larger than the noise level. Ten coefficients can pass through all ten points exactly, so the fit memorizes the noise and swings wildly between and beyond the points."),
+  "cv": (
+    "Cross-validation estimates test error without wasting data: split the data into k folds, train on k − 1, validate on the one left out, and rotate. "
+    "Its estimate is itself noisy, so prefer the simplest model whose error is within one standard error of the best.",
+    "With 100 points, how many points train each model in 5-fold cross-validation, and how many models are fit in total?",
+    "Each model trains on 80 points and is validated on 20; 5 models are fit per candidate setting. "
+    "(Leave-one-out would fit 100 models, each on 99 points.)"),
+  "ridge": (
+    "Adding a penalty on the size of the weights trades a little bias for a big drop in variance. "
+    "Ridge (L2) shrinks all coefficients smoothly toward zero; lasso (L1) has a corner at zero, so it sets weak coefficients exactly to zero and selects features.",
+    "As λ → ∞, what do the ridge and lasso coefficients approach? As λ → 0?",
+    "As λ → ∞, both approach zero, and the model predicts the mean of the target. As λ → 0, both approach the ordinary least-squares solution."),
+  "biasvar": (
+    "Expected test error = bias² + variance + noise. Bias is how far the average fit is from the truth (too simple); variance is how much fits disagree across training sets (too flexible). "
+    "The noise is a floor no model can beat.",
+    "A model has bias² = 0.02, variance = 0.10, and the noise variance is 0.09. What is its expected test error, and how would you reduce it?",
+    "0.02 + 0.10 + 0.09 = 0.21. Variance dominates, so use a simpler model, add regularization, or collect more training data. Nothing can push the error below 0.09."),
+  "logistic": (
+    "Logistic regression passes a linear score through a sigmoid to get a probability, and is trained by minimizing cross-entropy, which is maximum likelihood. "
+    "Its boundary is a straight line in the features it is given, so curved boundaries need nonlinear features.",
+    "The model gives P(orange) = 0.9 for a point that is actually blue. What is that point's cross-entropy loss, compared with a correct 0.9 prediction?",
+    "−ln(1 − 0.9) = −ln 0.1 ≈ 2.30, versus −ln 0.9 ≈ 0.105 for the correct prediction: about 22 times larger. Cross-entropy punishes confident mistakes severely."),
+  "metrics": (
+    "Accuracy hides which mistakes a classifier makes. Precision asks how many alarms are real; recall asks how many real events are caught. "
+    "Moving the threshold trades one against the other, and when positives are rare, precision suffers even for a good detector.",
+    "A detector catches 90% of seizures with a 5% false-alarm rate, and 1% of windows contain a seizure. What is its precision?",
+    "Per 10,000 windows: 100 seizures, 90 caught; 9,900 non-seizures, 495 false alarms. Precision = 90 / (90 + 495) ≈ 15%. "
+    "Most alarms are false despite a good ROC curve."),
+  "gda": (
+    "A generative classifier models how each class produces data, then uses Bayes' rule to classify. "
+    "Gaussian classes with a shared covariance give LDA's straight boundaries; separate covariances give QDA's curves. Naive Bayes assumes features are independent within each class.",
+    "In 2-D, how many covariance parameters do LDA and QDA estimate for two classes? In 64-D?",
+    "Each covariance matrix has d(d + 1)/2 parameters. In 2-D: LDA 3, QDA 6. In 64-D: LDA 2,080, QDA 4,160. "
+    "With limited data, QDA's extra parameters cause high variance, which is why LDA is so popular for EEG."),
+  "bayesreg": (
+    "Bayesian regression keeps a whole distribution over the weights instead of one best fit. "
+    "The posterior mean equals ridge regression, and the posterior spread gives prediction intervals that are narrow near the data and widen where the model has seen nothing.",
+    "With a Gaussian prior of precision α and noise variance σ², what ridge penalty λ gives the same answer as the posterior mean?",
+    "λ = α·σ², so the penalty is the noise variance divided by the prior variance. A stronger prior, or noisier data, means more shrinkage."),
+  "info": (
+    "Entropy measures uncertainty in bits: the average number of yes/no questions needed to identify an outcome. "
+    "Mutual information measures how much knowing one variable reduces uncertainty about another, and it captures any kind of dependence, not just linear correlation.",
+    "What is the entropy of a fair coin, and of a coin that lands heads 90% of the time?",
+    "Fair coin: 1 bit. Biased coin: −(0.9·log₂0.9 + 0.1·log₂0.1) ≈ 0.47 bits. The biased coin is more predictable, so each flip carries less than half the information."),
+  "forest": (
+    "A decision tree asks a sequence of yes/no questions, each chosen to gain the most information about the label. "
+    "Deep trees fit training data perfectly but vary wildly; a random forest averages many trees grown on bootstrap samples with random features, which cuts variance without adding much bias.",
+    "A node holds 50 orange and 50 blue points. A split sends 40 orange + 10 blue left and 10 orange + 40 blue right. What is the information gain?",
+    "Parent entropy: 1 bit. Each child has proportions 0.8/0.2, with entropy ≈ 0.72 bits. Gain = 1 − 0.72 ≈ 0.28 bits."),
+  "knn": (
+    "k-nearest neighbors predicts by majority vote among the k closest training examples. There is no training step; k controls smoothness. "
+    "Small k follows every noisy point (high variance), large k blurs real structure (high bias), and in high dimensions, distances become less meaningful.",
+    "Why is the training error of 1-nearest neighbor always zero, and why does that say nothing about its test error?",
+    "Each training point is its own nearest neighbor, so it always predicts its own label. That is pure memorization: test error depends on how well neighbors generalize to new points."),
+  "kernel": (
+    "A kernel measures similarity between two points, and corresponds to an inner product in a (possibly infinite) feature space. "
+    "Any linear method written in terms of inner products can use a kernel to draw nonlinear boundaries. For the Gaussian kernel, γ sets how local each point's influence is.",
+    "Points inside a circle vs. outside it: what single extra feature makes them linearly separable?",
+    "The squared radius x₁² + x₂². In that coordinate, a threshold (a straight line in the new feature space) separates the classes exactly. A kernel does this kind of lifting implicitly."),
+  "pca": (
+    "PCA finds orthogonal directions of greatest variance: the eigenvectors of the covariance matrix. Keeping the top few gives the best low-dimensional approximation in squared error. "
+    "When many channels record a few sources, the eigenvalues reveal the true dimension.",
+    "The eigenvalues of a 4-channel covariance matrix are 6, 3, 0.6, and 0.4. What fraction of the variance do the first two components keep?",
+    "(6 + 3) / (6 + 3 + 0.6 + 0.4) = 9 / 10 = 90%."),
+  "ica": (
+    "ICA unmixes linear mixtures of independent sources. After whitening, any rotation leaves the data uncorrelated, so PCA cannot find the right one; "
+    "ICA picks the rotation that makes the outputs as non-Gaussian as possible, since mixing makes signals more Gaussian (central limit theorem).",
+    "Why can ICA recover sources only up to order, sign, and scale?",
+    "Scaling a source by c and its mixing column by 1/c gives exactly the same recordings, and so does swapping two sources with their columns. "
+    "Nothing in the data can distinguish these, so the sources are recovered up to those ambiguities."),
+  "kmeans": (
+    "k-means alternates two steps: assign each point to its nearest center, then move each center to the mean of its points. Each step can only lower the within-cluster sum of squares, so it converges, "
+    "but possibly to a local minimum that depends on where it started.",
+    "Can k-means with k = 3 ever reach a lower within-cluster sum of squares than with k = 4 (both at their best)?",
+    "No. With an extra center you can always do at least as well, so the best cost never increases with k. That is why you look for an elbow, rather than the minimum."),
+  "gmm": (
+    "A Gaussian mixture models data as coming from several Gaussians with their own means, shapes, and weights. "
+    "EM alternates soft assignment (each point's responsibility to each component) with refitting each component, and every iteration raises the likelihood.",
+    "How does k-means relate to a Gaussian mixture?",
+    "k-means is the limit of EM for a mixture with equal weights and equal, round covariances shrinking to zero. Soft assignments become hard, and the M-step becomes taking means."),
+  "mlp": (
+    "Each hidden unit computes a weighted sum and a nonlinearity, giving one soft boundary; the output layer combines them into curved shapes. "
+    "Backpropagation applies the chain rule to compute all gradients in one backward pass, at about the cost of a forward pass.",
+    "A network has 2 inputs, 8 hidden units, and 1 output. How many weights and biases does it have?",
+    "Hidden layer: 2 × 8 weights + 8 biases = 24. Output: 8 weights + 1 bias = 9. Total 33 parameters."),
+  "training": (
+    "A flexible network keeps lowering its training loss long after it has learned the real pattern; validation loss then starts rising as it fits noise. "
+    "Early stopping keeps the weights from the best validation epoch; weight decay penalizes large weights, and more data helps most of all.",
+    "Training loss is still falling while validation loss rose for the last 300 epochs. Name three fixes.",
+    "Stop early, at the epoch with the lowest validation loss; add regularization (weight decay, dropout, or a smaller network); collect or augment more training data."),
+  "features": (
+    "A good feature keeps what differs between classes and discards what doesn't. A rhythm with a random phase changes every individual sample unpredictably, "
+    "but its band power is stable. Domain knowledge often matters more than model complexity.",
+    "Why does a linear classifier on raw EEG samples fail to detect an alpha rhythm with a random phase, even though the rhythm is clearly present?",
+    "At any fixed sample, the rhythm adds a positive or a negative value with equal probability, so the class average is the same as with no rhythm. "
+    "The difference is in the variance, or power, which a linear function of raw samples cannot measure."),
+  "conv1d": (
+    "A convolution layer slides the same small filter across the whole signal, so it can detect a pattern wherever it occurs. "
+    "Its weights are an FIR filter learned from data; trained to detect a known shape in white noise, it converges toward the matched filter.",
+    "A 1-D CNN has 3 layers, each with kernel length 9 and no pooling or dilation. How many input samples does one output depend on (its receptive field)?",
+    "Each layer adds 8 samples: 1 + 3 × 8 = 25 samples."),
+  "forecast": (
+    "An autoregressive model predicts the next sample as a weighted sum of the last p samples: linear regression on the past. "
+    "One-step forecasts can be accurate, but multi-step forecasts feed predictions back in, so errors compound, and for chaotic signals they grow exponentially.",
+    "Why must time-series models be tested on data that comes after the training data?",
+    "Neighboring samples are correlated. A random split puts near-duplicates of test samples in the training set, so the model effectively sees the answers, and the reported error is far too optimistic."),
+  "leakage": (
+    "Any step that uses the test data, such as feature selection, normalization, or hyperparameter tuning, leaks information and inflates performance. "
+    "With many features and few samples, leakage can produce impressive accuracy on pure noise. Every data-dependent step belongs inside the cross-validation loop.",
+    "You normalize each feature using the mean and standard deviation of the whole dataset, then cross-validate. Is that leakage? How do you fix it?",
+    "Yes, mildly: the test folds influenced the normalization. Fit the normalization on each training fold and apply it to that fold's test data, for example with a scikit-learn Pipeline."),
+}
+
+
 def attach(weeks, table):
     used = set()
     for w in weeks:
