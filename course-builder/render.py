@@ -7,8 +7,9 @@ Every class follows the same evidence-based structure:
   goal (measurable) → key idea (plain language) → demo → predict-then-explore prompts
   → check your understanding (retrieval with feedback) → topics and lesson plan.
 """
-import pathlib
 import re
+
+from shell import shell
 
 SLOTS = ["10 min", "25 min", "30 min", "10 min"]
 LABELS = ["Warm-up", "Mini-lecture", "Demo lab", "Exit ticket"]
@@ -24,22 +25,13 @@ def li(items, indent=10):
 
 
 def make_head(docs, title, desc, url, script, progress_key):
-    teaching = (docs / "teaching.html").read_text()
-    head = teaching[:teaching.index("<main")]
-    foot = teaching[teaching.index("</main>"):].replace("</main>\n", "", 1)
-    head = re.sub(r"<title>.*?</title>", f"<title>{title} · Vinay Raghavan</title>", head)
-    for prop in ['name="description"', 'property="og:description"']:
-        head = re.sub(rf'(<meta {prop} content=")[^"]*', r"\g<1>" + desc, head)
-    head = re.sub(r'(<meta property="og:title" content=")[^"]*', r"\g<1>" + f"{title} · Vinay Raghavan", head)
-    head = head.replace("https://vinaysraghavan.github.io/teaching.html", url)
+    """The shared shell from shell.py, with the course page's own stylesheet, scripts, share image, and progress key."""
     course = script.removesuffix(".js")
-    head = head.replace("/img/share.jpg", f"/img/share-{course}.jpg")
-    head = head.replace('<link rel="stylesheet" href="style.css">',
-                        '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="dsp.css">\n'
-                        f'  <script src="course.js" defer></script>\n  <script src="{script}" defer></script>')
-    head = head.replace("<body>", f'<body class="wide" data-progress="{progress_key}">')
-    assert script in head and url in head and "data-progress" in head and f"share-{course}.jpg" in head
-    return head, foot
+    extra = (f'  <link rel="stylesheet" href="dsp.css">\n'
+             f'  <script src="course.js" defer></script>\n  <script src="{script}" defer></script>')
+    top, bottom = shell(url.rsplit("/", 1)[-1], title, desc, image=f"share-{course}.jpg", extra_head=extra,
+                        body_attrs=f'class="wide" data-progress="{progress_key}"')
+    return top, "\n" + bottom + "\n\n</body>\n</html>\n"
 
 
 def class_html(wn, cn, c, review):

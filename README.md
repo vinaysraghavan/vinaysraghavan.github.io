@@ -20,18 +20,37 @@ Personal academic website of Vinay Raghavan, served by GitHub Pages from the `do
 
 ## Editing
 
-- The `<head>`, nav, skip link, and footer are repeated in every page. When you change one, change them all.
-- Mark the current page in the nav with `aria-current="page"`.
+Every page shares one shell, defined once in `course-builder/shell.py`: the `<head>` boilerplate (favicon, font,
+stylesheet, Open Graph tags), the skip link, the nav, and the footer.
+
+- **Page content:** edit the page in `docs/` directly, as before. Everything inside `<main>` is yours.
+- **A page's title, description, share image, extra CSS/JS, or `<body>` class:** edit them in that page's `<head>`
+  in `docs/`. The build reads them back from the file.
+- **Anything shared** (nav items, footer links, favicon, fonts): edit `course-builder/shell.py`, then rebuild:
+
+```bash
+python3 course-builder/build_site.py
+```
+
+This rewrites the shell of every page and rebuilds the course pages. It never touches what's inside `<main>`.
+The nav highlights the current page automatically; pages that sit under a nav section (the courses under
+teaching, the tools under tools) are listed in `SECTION` in `shell.py`. To add a page, copy an existing one,
+change its `<head>` and `<main>`, add it to `docs/sitemap.xml`, and run the build.
+
+To check that every page matches the shell without changing anything (handy after editing a page's head by hand):
+
+```bash
+python3 course-builder/build_site.py --check
+```
 
 ## Rebuilding the course pages
 
-The course pages copy their head, nav, and footer from `docs/teaching.html`, so rebuild them after changing
-the shared shell or the course content (`course-builder/*_weeks.py`):
+The course pages (`dsp.html`, `rsn.html`, `ml.html`) are generated entirely from `course-builder/`, so don't edit
+them by hand. After changing course content (`course-builder/*_weeks.py`), rebuild them all with
+`build_site.py` (above), or one at a time:
 
 ```bash
 python3 course-builder/build_dsp.py
-python3 course-builder/build_rsn.py
-python3 course-builder/build_ml.py
 ```
 
 ## Share images
