@@ -24,7 +24,7 @@ build(DOCS, "dsp.html", head, foot, WEEKS,
     how systems transform them, how to see their frequency content, and how to design filters.
     Every class is built around a hands-on demo, so you can build intuition before working through the math.
     The last week applies everything to EEG, drawing on my <a href="research.html">research</a>.
-    For noise, estimation, and detection, see the companion course on <a href="rsn.html">random signals and noise</a>.""",
+    For noise, estimation, and detection, see the companion course on <a href="rsn.html">random signals and noise</a>; for learning from data, see <a href="ml.html">machine learning for signals, information and data</a>.""",
   meta=[("Audience", "Undergraduates in electrical, biomedical, or computer engineering"),
         ("Prerequisites", "Calculus, complex numbers, and some programming (Python preferred)"),
         ("Format", "Two 75-minute classes per week, each built around an interactive demo, then a two-week final project"),

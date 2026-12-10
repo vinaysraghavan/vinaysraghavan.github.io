@@ -23,7 +23,7 @@ build(DOCS, "rsn.html", head, foot, WEEKS,
     This course builds the tools to reason about uncertainty: probability and random variables, estimation, random processes and their power spectra,
     the physical origins of noise, and how to detect and recover signals buried in it.
     Every class is built around a hands-on demo, so you can build intuition before working through the math.
-    It is a natural companion to my <a href="dsp.html">interactive DSP course</a>, and examples throughout come from EEG and other neural recordings, drawing on my <a href="research.html">research</a>.""",
+    It is a natural companion to my <a href="dsp.html">interactive DSP course</a> and leads into my <a href="ml.html">machine learning course</a>, and examples throughout come from EEG and other neural recordings, drawing on my <a href="research.html">research</a>.""",
   meta=[("Audience", "Advanced undergraduates and first-year graduate students in electrical, biomedical, or computer engineering"),
         ("Prerequisites", "Calculus, linear algebra, and signals and systems (convolution and Fourier transforms); some Python"),
         ("Format", "Two 75-minute classes per week, each built around an interactive demo, then a two-week final project"),

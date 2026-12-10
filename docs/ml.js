@@ -88,29 +88,36 @@
   /* Decision-region plot: shading by P(class 1), the 0.5 boundary (marching squares), training points filled, test points as rings. */
   function region(cv, o) {
     const L = o.lim || 3, N = o.res || 64, d = (2 * L) / N, lev = o.level ?? 0.5;
-    const G = range(N + 1, i => range(N + 1, j => o.f(-L + i * d, -L + j * d)));
+    const G = grid(o.f, L, N);
     return plot(cv, {
       xlim: [-L, L], ylim: [-L, L], xticks: [], yticks: [],
       after: (c, X, Y) => {
         for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
           const p = (G[i][j] + G[i + 1][j] + G[i][j + 1] + G[i + 1][j + 1]) / 4;
           c.fillStyle = p > lev ? C.accent : C.c2; c.globalAlpha = 0.06 + 0.3 * Math.min(1, Math.abs(p - lev) * 2);
-          const x0 = X(-L + i * d), x1 = X(-L + (i + 1) * d), y0 = Y(-L + (j + 1) * d), y1 = Y(-L + j * d);
-          c.fillRect(x0, y0, x1 - x0 + 0.6, y1 - y0 + 0.6);
+          cell(c, X(-L + i * d), Y(-L + (j + 1) * d), X(-L + (i + 1) * d), Y(-L + j * d));
         }
-        c.globalAlpha = 1; c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath();
-        const at = (i, j) => G[i][j] - lev, P = (i, j) => [X(-L + i * d), Y(-L + j * d)];
-        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-          const v = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], pts = [];
-          for (let e = 0; e < 4; e++) { const a = v[e], b = v[(e + 1) % 4]; if ((a > 0) !== (b > 0)) { const t = a / (a - b), A = q[e], B = q[(e + 1) % 4]; pts.push([A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1])]); } }
-          for (let k = 0; k + 1 < pts.length; k += 2) { c.moveTo(...pts[k]); c.lineTo(...pts[k + 1]); }
-        }
-        c.stroke();
+        c.globalAlpha = 1; c.strokeStyle = C.ink; c.lineWidth = 1.6;
+        contour(c, X, Y, G, L, N, lev);
         dots(c, X, Y, o.test, false); dots(c, X, Y, o.train, true);
         if (o.after) o.after(c, X, Y);
       },
     });
   }
+  /* Fill a grid cell with pixel-aligned edges, so translucent neighbors don't overlap into visible seams. */
+  function cell(c, x0, y0, x1, y1) { const a = Math.round(x0), b = Math.round(y0); c.fillRect(a, b, Math.round(x1) - a, Math.round(y1) - b); }
+  /* Marching-squares contour of grid G (values on an (N+1)² lattice over [−L, L]²) at level lev. */
+  function contour(c, X, Y, G, L, N, lev) {
+    const d = (2 * L) / N, at = (i, j) => G[i][j] - lev, P = (i, j) => [X(-L + i * d), Y(-L + j * d)];
+    c.beginPath();
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const v = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], pts = [];
+      for (let e = 0; e < 4; e++) { const a = v[e], b = v[(e + 1) % 4]; if ((a > 0) !== (b > 0)) { const t = a / (a - b), A = q[e], B = q[(e + 1) % 4]; pts.push([A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1])]); } }
+      for (let k = 0; k + 1 < pts.length; k += 2) { c.moveTo(...pts[k]); c.lineTo(...pts[k + 1]); }
+    }
+    c.stroke();
+  }
+  const grid = (f, L, N) => range(N + 1, i => range(N + 1, j => f(-L + (i * 2 * L) / N, -L + (j * 2 * L) / N)));
   function dots(c, X, Y, D, filled) {
     if (!D) return;
     D.X.forEach((p, i) => {
@@ -214,7 +221,7 @@
           const dx = (2 * R) / N, Lmax = Math.log(Lw([ws[0] + R, ws[1] + R]) - Lmin + 1);
           for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
             const wx = xl[0] + (i + 0.5) * dx, wy = yl[0] + (j + 0.5) * dx, q = Math.log(Lw([wx, wy]) - Lmin + 1) / Lmax;
-            c.fillStyle = C.c3; c.globalAlpha = 0.55 * (1 - clamp(q, 0, 1)) ** 1.5; c.fillRect(X(wx - dx / 2), Y(wy + dx / 2), X(wx + dx / 2) - X(wx - dx / 2) + 0.6, Y(wy - dx / 2) - Y(wy + dx / 2) + 0.6);
+            c.fillStyle = C.c3; c.globalAlpha = 0.55 * (1 - clamp(q, 0, 1)) ** 1.5; cell(c, X(wx - dx / 2), Y(wy + dx / 2), X(wx + dx / 2), Y(wy - dx / 2));
           }
           c.globalAlpha = 1; c.strokeStyle = C.accent; c.lineWidth = 1.8; c.beginPath();
           path.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])))); c.stroke();
@@ -302,7 +309,7 @@
         series: [{ y: cvm.map(L), width: 2.2, color: C.c2 }, { y: te.map(L), dash: [5, 4], width: 1.6, color: C.ink }, { x: [dCV], y: [L(cvm[dCV])], type: 'dots', r: 5, color: C.c2 }, { x: [dTe], y: [L(te[dTe])], type: 'rings', r: 6, color: C.ink }],
         after: (c, X, Y) => { c.fillStyle = C.c2; c.globalAlpha = 0.18; c.beginPath(); ds.forEach(d => c.lineTo(X(d), Y(hi[d]))); [...ds].reverse().forEach(d => c.lineTo(X(d), Y(lo[d]))); c.fill(); c.globalAlpha = 1; },
       });
-      T.out.textContent = `${s.k ? s.k + '-fold' : 'Leave-one-out'} cross-validation picks degree ${dCV} (the one-standard-error rule picks the simpler degree ${d1se}); the true test error is lowest at degree ${dTe}. ` +
+      T.out.textContent = `${s.k ? s.k + '-fold' : 'Leave-one-out'} cross-validation picks degree ${dCV}${d1se < dCV ? ` (the one-standard-error rule picks the simpler degree ${d1se})` : ''}; the true test error is lowest at degree ${dTe}. ` +
         `Test error of the chosen model: ${round(te[dCV], 3)} vs. best possible ${round(te[dTe], 3)}.`;
     },
   };
@@ -471,7 +478,7 @@
       { k: 'n', type: 'range', label: 'Training points per class', min: 10, max: 300, step: 10, v: 60 },
       reseed,
     ],
-    canvases: [{ id: 'r', label: 'Fitted posterior probability (shading) and decision boundary (line); dashed = the best possible (Bayes) boundary from the true distributions', half: true, square: true, h: 300 }],
+    canvases: [{ id: 'r', label: 'Fitted posterior probability (shading) and decision boundary (black line); purple line = the best possible (Bayes) boundary from the true distributions', half: true, square: true, h: 300 }],
     draw: (s, cv, T) => {
       const m0 = [-0.9, -0.3], m1 = [0.9, 0.5], S0 = rot(30, 1.0, 0.45), S1 = s.cov === 'same' ? S0 : rot(s.ang, 1.4, 0.35);
       const gen = (n, r) => { const X = [], y = []; for (let i = 0; i < n; i++) { X.push(sample2(m0, S0, r)); y.push(0); X.push(sample2(m1, S1, r)); y.push(1); } return { X, y }; };
@@ -485,15 +492,7 @@
       const fb = (a, b) => { const p0 = gauss2([a, b], m0, S0), p1 = gauss2([a, b], m1, S1); return p1 / (p0 + p1 + 1e-300); };
       region(cv.r, {
         f, train: tr,
-        after: (c, X, Y) => {
-          const L = 3, N = 70, d = (2 * L) / N; c.strokeStyle = C.ink; c.setLineDash([4, 4]); c.lineWidth = 1.2; c.beginPath();
-          for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-            const x = -L + i * d, y = -L + j * d, a = fb(x, y) - 0.5, b = fb(x + d, y) - 0.5, e = fb(x, y + d) - 0.5;
-            if ((a > 0) !== (b > 0)) { const t = a / (a - b); c.moveTo(X(x + t * d), Y(y) - 0.1); c.lineTo(X(x + t * d), Y(y) + 0.1); }
-            if ((a > 0) !== (e > 0)) { const t = a / (a - e); c.moveTo(X(x), Y(y + t * d)); c.lineTo(X(x) + 1.5, Y(y + t * d)); }
-          }
-          c.stroke(); c.setLineDash([]);
-        },
+        after: (c, X, Y) => { c.strokeStyle = C.c3; c.lineWidth = 2; contour(c, X, Y, grid(fb, 3, 64), 3, 64, 0.5); },
       });
       const af = acc(f, te.X, te.y), ab = acc(fb, te.X, te.y);
       T.out.textContent = `Test accuracy ${pct(af)} vs. ${pct(ab)} for the best possible (Bayes) classifier. ` +
@@ -509,7 +508,7 @@
       { k: 'ml', type: 'check', label: 'Show the least-squares (no prior) fit', v: true },
       reseed,
     ],
-    canvases: [{ id: 'f', label: 'Posterior mean (orange) with a 95% predictive band, five functions sampled from the posterior (thin), the truth (dashed), and the least-squares fit (purple)', h: 280 }],
+    canvases: [{ id: 'f', label: 'Posterior mean (orange) with a 95% predictive band, five functions sampled from the posterior (thin), the truth (dashed), and the least-squares fit (dotted purple)', h: 280 }],
     draw: (s, cv, T) => {
       const r = rng(T), pool = sineData(40, s.noise, r), idx = range(40, i => i).map(i => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]).slice(0, s.n);
       const xs = idx.map(i => pool.xs[i]), ys = idx.map(i => pool.ys[i]);
@@ -519,8 +518,9 @@
       const mw = range(p, i => b * xs.reduce((acc, x, k) => acc + dot(S[i], phi(x)) * ys[k], 0));
       const g = linspace(0, 1, 200), mu = g.map(x => dot(phi(x), mw)), sd = g.map(x => { const f = phi(x); return Math.sqrt(s.noise ** 2 + dot(f, range(p, i => dot(S[i], f)))); });
       const L = cholesky(S.map((row, i) => row.map((v, j) => (v + S[j][i]) / 2))), samp = range(5, k => { const rr = mulberry32(77 + k), z = range(p, () => randn(rr)), w = range(p, i => mw[i] + range(i + 1, j => L[i][j] * z[j]).reduce((a, v) => a + v, 0)); return g.map(x => dot(phi(x), w)); });
-      const series = [...samp.map(y => ({ x: g, y, color: C.c2, width: 0.9, alpha: 0.55 })), { x: g, y: g.map(truth), color: C.ink, dash: [5, 4], width: 1.3 }, { x: g, y: mu, width: 2.4 }];
-      if (s.ml && s.n) { const w = lstsq(xs.map(phi), ys, 1e-8); series.push({ x: g, y: g.map(x => dot(phi(x), w)), color: C.c3, width: 1.6 }); }
+      const series = [...samp.map(y => ({ x: g, y, color: C.c2, width: 0.9, alpha: 0.55 })), { x: g, y: g.map(truth), color: C.ink, dash: [5, 4], width: 1.3 }];
+      if (s.ml && s.n) { const w = lstsq(xs.map(phi), ys, 1e-8); series.push({ x: g, y: g.map(x => clamp(dot(phi(x), w), -3, 3)), color: C.c3, width: 1.6, dash: [2, 3] }); }
+      series.push({ x: g, y: mu, width: 2.4 });
       series.push({ x: xs, y: ys, type: 'dots', r: 4, color: C.ink });
       plot(cv.f, {
         xlim: [0, 1], ylim: [-2.5, 2.5], xlabel: 'x', series,
@@ -528,7 +528,7 @@
       });
       const near = xs.length ? Math.min(...sd) : sd[0], far = Math.max(...sd);
       T.out.textContent = `${s.n} points · predictive uncertainty ranges from ±${round(2 * near, 2)} near the data to ±${round(2 * far, 2)} where there is none. ` +
-        (s.n && s.n < 12 ? 'With 12 coefficients and few points, least squares overfits wildly; the prior keeps the Bayesian fit sensible and honest about what it doesn’t know.' : s.n ? 'With plenty of data, the prior matters less and both fits agree.' : 'No data yet: the band shows the prior alone.');
+        (s.n && s.n < 12 ? 'With fewer points than its 12 coefficients, least squares simply threads through every point and says nothing about its uncertainty; the Bayesian fit shows where it is guessing.' : s.n ? 'With plenty of data, the prior matters less and both fits agree.' : 'No data yet: the band shows the prior alone.');
     },
   };
 
@@ -593,7 +593,7 @@
     ],
     canvases: [
       { id: 'r', label: 'Decision regions: each split cuts along one feature, chosen to gain the most information (largest drop in entropy)', half: true, square: true, h: 280 },
-      { id: 'e', label: 'Test accuracy by depth: one tree (blue-green) vs. a forest of the chosen size (orange)', half: true, h: 280 },
+      { id: 'e', label: 'Test accuracy by depth: one tree (blue-green) vs. a random forest (orange: the chosen number of trees, or 30 when set to one)', half: true, h: 280 },
     ],
     draw: (s, cv, T) => {
       const tr = dataset(s.data, 200, s.noise, rng(T)), te = dataset(s.data, 500, s.noise, rng(T, 2)), all = range(tr.X.length, i => i);
@@ -601,7 +601,7 @@
       const predictor = ts => (a, b) => mean(ts.map(t => treeP(t, [a, b])));
       const f = predictor(grow(s.depth, s.trees));
       region(cv.r, { f, train: tr, test: te });
-      const depths = range(12, d => d + 1), single = depths.map(d => acc(predictor(grow(d, 1)), te.X, te.y)), forest = depths.map(d => acc(predictor(grow(d, Math.max(s.trees, 2))), te.X, te.y));
+      const depths = range(12, d => d + 1), single = depths.map(d => acc(predictor(grow(d, 1)), te.X, te.y)), nF = s.trees > 1 ? s.trees : 30, forest = depths.map(d => acc(predictor(grow(d, nF)), te.X, te.y));
       plot(cv.e, { xlim: [1, 12], ylim: [0.5, 1], xlabel: 'maximum depth', ylabel: 'test accuracy', series: [{ x: depths, y: single, color: C.c2, width: 2 }, { x: depths, y: forest, width: 2 }, { x: [s.depth], y: [s.trees > 1 ? forest[s.depth - 1] : single[s.depth - 1]], type: 'dots', r: 5, color: C.ink }] });
       T.out.textContent = `${s.trees === 1 ? 'Single tree' : `Random forest of ${s.trees} trees`}, depth ${s.depth}: training accuracy ${pct(acc(f, tr.X, tr.y))}, test ${pct(acc(f, te.X, te.y))}. ` +
         (s.trees === 1 && s.depth > 7 ? 'A deep tree carves out boxes around individual noisy points: low bias, high variance.' : s.trees > 5 ? 'Averaging many trees, each grown on a bootstrap sample, smooths the boundary and cuts the variance.' : '');
@@ -926,7 +926,7 @@
 
   TOOLS.training = {
     controls: [
-      { k: 'n', type: 'range', label: 'Training points', min: 8, max: 80, step: 1, v: 15 },
+      { k: 'n', type: 'range', label: 'Training points', min: 8, max: 80, step: 1, v: 10 },
       { k: 'wd', type: 'range', label: 'Weight decay', min: -6, max: -1, step: 0.1, v: -6, f: fmtPow },
       { k: 'ep', type: 'range', label: 'Show epoch', min: 0, max: 2000, step: 20, v: 2000 },
       reseed,
@@ -960,7 +960,7 @@
   TOOLS.features = {
     controls: [
       { k: 'feat', type: 'select', label: 'Features', v: 'raw', opts: [['raw', 'Two raw samples (x at 0.25 s and 0.75 s)'], ['stats', 'Mean and standard deviation'], ['band', 'Band power: 8–12 Hz and 18–26 Hz']] },
-      { k: 'amp', type: 'range', label: 'Alpha amplitude in the "eyes closed" class', min: 0, max: 1.5, step: 0.05, v: 0.5 },
+      { k: 'amp', type: 'range', label: 'Alpha amplitude in the "eyes closed" class', min: 0, max: 1.5, step: 0.05, v: 0.8 },
       reseed,
     ],
     canvases: [
@@ -998,7 +998,7 @@
   TOOLS.conv1d = {
     controls: [
       { k: 'ep', type: 'range', label: 'Training epochs', min: 0, max: 400, step: 10, v: 0 },
-      { k: 'lr', type: 'range', label: 'Learning rate', min: -2.5, max: -0.3, step: 0.05, v: -1.3, f: fmtPow },
+      { k: 'lr', type: 'range', label: 'Learning rate', min: -2.5, max: 0.2, step: 0.05, v: -2, f: fmtPow },
       { k: 'noise', type: 'range', label: 'Noise', min: 0.2, max: 2, step: 0.1, v: 1 },
       reseed,
     ],
@@ -1012,7 +1012,7 @@
         const r = rng(T), N = 2000, tmpl = range(21, i => { const t = (i - 10) / 6; return -t * Math.exp(-t * t * 1.5) * 2.2; }), x = new Float64Array(N), target = new Float64Array(N), ev = [];
         for (let t0 = 40 + Math.floor(r() * 60); t0 < N - 40; t0 += 90 + Math.floor(r() * 120)) { ev.push(t0); tmpl.forEach((v, i) => { x[t0 + i - 10] += v; }); for (let d = -3; d <= 3; d++) target[t0 + d] = Math.exp(-(d * d) / 2); }
         for (let i = 0; i < N; i++) x[i] += s.noise * randn(r);
-        const vx = mean(Array.from(x, v => v * v)), w = new Float64Array(Lk), snaps = [Array.from(w)];
+        const vx = mean(Array.from(x, v => v * v)), w = Float64Array.from({ length: Lk }, () => 0.3 * randn(r)), snaps = [Array.from(w)];
         const out = () => { const o = new Float64Array(N); for (let n2 = hk; n2 < N - hk; n2++) { let a = 0; for (let k = 0; k < Lk; k++) a += w[k] * x[n2 + k - hk]; o[n2] = a; } return o; };
         let diverged = false;
         for (let e = 1; e <= 400; e++) {
@@ -1025,7 +1025,7 @@
         T.cnn = { key, x, target, ev, tmpl, snaps, diverged, N };
       }
       const R = T.cnn, w = R.snaps[s.ep / 10], show = [300, 900];
-      const o = range(show[1] - show[0], i => { const n2 = show[0] + i; let a = 0; for (let k = 0; k < Lk; k++) a += w[k] * R.x[n2 + k - hk]; return a; });
+      const o = range(show[1] - show[0], i => { const n2 = show[0] + i; let a = 0; for (let k = 0; k < Lk; k++) a += w[k] * R.x[n2 + k - hk]; return Number.isFinite(a) ? a : 0; });
       const xs2 = range(show[1] - show[0], i => show[0] + i);
       plot(cv.x, {
         xlim: show, ylim: [-4.5, 4.5], xlabel: 'sample', yticks: [],
@@ -1035,9 +1035,9 @@
       const tp = new Array(Lk).fill(0); R.tmpl.forEach((v, i) => { tp[i + hk - 10] = v; });
       const nw = Math.hypot(...w) || 1, nt = Math.hypot(...tp), cos = Number.isFinite(nw) ? dot(w, tp) / (nw * nt) : NaN;
       plot(cv.k, { xlim: [-hk - 1, hk + 1], ylim: [-1.1, 1.1], xlabel: 'tap', yticks: [], series: [{ x: range(Lk, k => k - hk), y: tp.map(v => v / nt), color: C.ink, dash: [5, 4], width: 1.5 }, { x: range(Lk, k => k - hk), y: w.map(v => (Number.isFinite(v / nw) ? v / nw : 0)), type: 'stem', r: 2.4 }] });
-      T.out.textContent = R.diverged && s.lr > -0.8 ? 'Training diverged: the learning rate is too high, so each update overshoots.' :
+      T.out.textContent = R.diverged ? 'Training diverged: the learning rate is too high, so each update overshoots.' :
         `After ${s.ep} epochs the learned filter’s similarity to the spike shape is ${Number.isFinite(cos) ? round(cos, 3) : '—'} (1 = identical). ` +
-        (s.ep === 0 ? 'Move the epoch slider to train. ' : '') + 'Trained only to mark where spikes occur, a one-layer convolutional network rediscovers the matched filter from signal processing.';
+        (s.ep === 0 ? 'The filter starts as random noise; move the epoch slider to train it. ' : '') + 'Trained only to mark where spikes occur, a one-layer convolutional network rediscovers the matched filter from signal processing.';
     },
   };
 
@@ -1072,8 +1072,8 @@
       });
       const top = Math.max(...tee.slice(0, 30), ...tre) * 1.1;
       plot(cv.e, { xlim: [1, 30], ylim: [0, top], xlabel: 'order p', ylabel: 'MSE', series: [{ x: ps, y: tre, color: C.c2, width: 2 }, { x: ps, y: tee, width: 2 }], after: (c, X, Y) => vline(c, X, Y, s.p, 0, top) });
-      const fcErr = Math.sqrt(mean(fc.map((v, k) => (v - x[t0 + k]) ** 2))), best = ps[tee.indexOf(Math.min(...tee))];
-      T.out.textContent = `Order ${s.p}: one-step test error ${round(tee[s.p - 1], 4)} (best at order ${best}) · RMS error over the ${s.h}-step forecast ${round(fcErr, 3)} (signal RMS ${round(Math.sqrt(mean(x.map(v => v * v))), 3)}). ` +
+      const fcErr = Math.sqrt(mean(fc.map((v, k) => (v - x[t0 + k]) ** 2))), best = ps[tee.findIndex(v => v <= Math.min(...tee) * 1.02)];
+      T.out.textContent = `Order ${s.p}: one-step test error ${round(tee[s.p - 1], 4)} (within 2% of the best from order ${best} on) · RMS error over the ${s.h}-step forecast ${round(fcErr, 3)} (signal RMS ${round(Math.sqrt(mean(x.map(v => v * v))), 3)}). ` +
         ({ ar2: 'A noisy rhythm is predictable a few steps ahead; further out, the forecast decays to the mean.', tones: 'Sums of sinusoids are exactly predictable with order 4 or more, even far ahead.', chaos: 'A chaotic system is deterministic, but no linear model can follow it, and tiny errors grow exponentially.' })[s.sig];
     },
   };
