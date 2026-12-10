@@ -83,6 +83,7 @@ a:hover { color: var(--accent); }
   color: var(--ink-soft);
 }
 .nav ul a { text-decoration: none; }
+.nav ul a[aria-current="page"] { color: var(--accent); }
 
 /* ——— Layout ——— */
 main {
@@ -159,6 +160,82 @@ h3 {
   background: var(--bg-soft);
 }
 .links a:hover { border-color: var(--accent); }
+
+/* ——— Home: portrait beside intro ——— */
+.intro {
+  display: grid;
+  grid-template-columns: 1fr 11rem;
+  gap: 2rem;
+  align-items: center;
+}
+.portrait {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 1.25rem 1.25rem 5.5rem 5.5rem;
+  box-shadow: 0 0 0 6px var(--bg), 0 0 0 7px var(--rule);
+  display: block;
+}
+
+/* ——— Inner page header ——— */
+.page-head { padding-top: 4rem; }
+.page-head h1 {
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  margin: 0 0 0.5rem;
+}
+.page-head p { margin: 0; color: var(--ink-soft); font-style: italic; }
+.page-head .wave { margin-bottom: 0; }
+
+/* ——— Recent news ——— */
+.news { list-style: none; padding: 0; margin: 0; }
+.news li {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+.news time {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-variant-numeric: oldstyle-nums;
+  padding-top: 0.15rem;
+}
+
+/* ——— Project cards ——— */
+.project {
+  background: var(--bg-soft);
+  border-radius: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.project h3 {
+  margin: 0 0 0.5rem;
+  font-style: normal;
+  color: var(--ink);
+  font-size: 1.2rem;
+}
+.project p { margin: 0 0 0.75rem; }
+.project .small a { white-space: nowrap; }
+
+/* ——— Little link pills on papers ——— */
+.extras { font-size: 0.85rem; }
+.extras a {
+  color: var(--accent);
+  text-decoration: none;
+  margin-right: 0.6rem;
+}
+.extras a:hover { text-decoration: underline; }
+.extras a::before { content: "↗ "; opacity: 0.7; }
+
+.more {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-style: italic;
+  text-decoration: none;
+  color: var(--accent);
+}
+.more::after { content: " →"; }
 
 /* ——— Entries (experience, education) ——— */
 .entry {
@@ -250,6 +327,7 @@ details[open] summary { margin-bottom: 1rem; }
 .callout p { margin: 0; }
 
 /* ——— Footer ——— */
+footer .links { margin-top: 0.75rem; }
 footer {
   max-width: var(--measure);
   margin: 0 auto;
@@ -260,6 +338,9 @@ footer {
 }
 
 @media (max-width: 540px) {
+  .intro { grid-template-columns: 1fr; }
+  .intro .portrait { max-width: 10rem; grid-row: 1; }
+  .news li { grid-template-columns: 1fr; gap: 0; }
   body { font-size: 1.05rem; }
   .entry { grid-template-columns: 1fr; }
   .nav ul { gap: 0.8rem; font-size: 0.9rem; }
