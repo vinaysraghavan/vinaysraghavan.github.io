@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive Random Signals and Noise syllabus · Vinay Raghavan</title>
+  <meta name="description" content="A 12-week course on random signals and noise with two classes per week, each built around an interactive browser demo: probability, random variables, limit theorems, random processes, power spectra, noise, detection, and Wiener and Kalman filtering.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/rsn.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Interactive Random Signals and Noise syllabus · Vinay Raghavan">
+  <meta property="og:description" content="A 12-week course on random signals and noise with two classes per week, each built around an interactive browser demo: probability, random variables, limit theorems, random processes, power spectra, noise, detection, and Wiener and Kalman filtering.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/rsn.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dsp.css">
+  <script src="course.js" defer></script>
+  <script src="rsn.js" defer></script>
+  
+</head>
+<body class="wide" data-progress="rsn-syllabus-classes">
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html" aria-current="page">teaching</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <header class="page-head">
+    <h1>Random signals and noise, interactively</h1>
+    <p>A 12-week syllabus with two classes a week. Each class has one clear goal and its own demo to explore in the browser.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 12 L6 9 L10 15 L15 7 L19 16 L24 11 L28 13 L33 5 L37 18 L42 10 L46 14 L51 8 L55 17 L60 12 L64 11 L69 15 L73 6 L78 19 L82 12 L87 9 L91 14 L96 10 L100 16 L105 7 L109 13 L114 12 L118 15 L123 4 L127 18 L132 11 L136 13 L141 9 L145 16 L150 12 L154 8 L159 17 L163 10 L168 14 L172 6 L177 19 L181 12 L186 10 L190 15 L195 8 L199 14 L204 11 L208 16 L213 5 L217 17 L222 12 L226 10 L231 14 L235 9 L240 15 L244 12 L249 13 L256 12"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <section id="overview">
+    <h2>About the course</h2>
+    <p>Every real measurement is noisy, and many of the signals we care about, from speech to brain activity, are best described statistically.
+    This course builds the tools to reason about uncertainty: probability and random variables, estimation, random processes and their power spectra,
+    the physical origins of noise, and how to detect and recover signals buried in it.
+    Every class is built around a hands-on demo, so you can build intuition before working through the math.
+    It is a natural companion to my <a href="dsp.html">interactive DSP course</a>, and examples throughout come from EEG and other neural recordings, drawing on my <a href="research.html">research</a>.</p>
+
+    <div class="course-meta">
+      <div><b>Audience</b>Advanced undergraduates and first-year graduate students in electrical, biomedical, or computer engineering</div>
+      <div><b>Prerequisites</b>Calculus, linear algebra, and signals and systems (convolution and Fourier transforms); some Python</div>
+      <div><b>Format</b>Two 75-minute classes per week, each built around an interactive demo, then a two-week final project</div>
+      <div><b>Tools</b>The browser demos on this page, plus Python with NumPy, SciPy, and Matplotlib</div>
+    </div>
+
+    <h3>How each class runs</h3>
+    <p>Every class follows the same rhythm: a <b>warm-up</b> question (10 min), a short <b>mini-lecture</b> (25 min),
+    a <b>demo lab</b> where students work in pairs on the class's interactive demo and its "Try this" prompts (30 min),
+    and an <b>exit ticket</b> that checks the class goal (10 min).</p>
+
+    <h3>Learning outcomes</h3>
+    <p>By the end of the course, students will be able to:</p>
+    <ul>
+      <li>Model uncertain quantities with probability distributions, and reason correctly with conditional probability and Bayes' rule.</li>
+      <li>Estimate parameters from data, quantify their uncertainty, and explain why Gaussians appear so often.</li>
+      <li>Characterize random processes by their stationarity, correlation functions, and power spectral densities.</li>
+      <li>Predict how noise passes through linear systems, and explain where noise in real measurements comes from.</li>
+      <li>Design detectors and optimal filters (matched, Wiener, and Kalman) to find and recover signals in noise.</li>
+    </ul>
+
+    <h3>Assessment</h3>
+    <ul>
+      <li>Weekly problem sets: 30%</li>
+      <li>Weekly labs (Python notebooks): 25%</li>
+      <li>Exit tickets and participation: 10%</li>
+      <li>Final project (proposal, report, and presentation): 35%</li>
+    </ul>
+
+    <h3>Readings</h3>
+    <ul class="sources">
+      <li>A. Papoulis &amp; S. U. Pillai, <em>Probability, Random Variables, and Stochastic Processes</em> (main text)</li>
+      <li>D. P. Bertsekas &amp; J. N. Tsitsiklis, <em>Introduction to Probability</em> (probability review)</li>
+      <li>J. K. Blitzstein &amp; J. Hwang, <a href="https://stat110.net/"><em>Introduction to Probability</em> and Stat 110 lectures</a>, Harvard (free online)</li>
+      <li>S. M. Kay, <em>Fundamentals of Statistical Signal Processing</em>, vols. I and II (estimation and detection)</li>
+    </ul>
+  </section>
+
+  <section id="schedule">
+    <h2>Schedule</h2>
+    <table class="schedule">
+      <thead><tr><th>Week</th><th>Topic and classes</th></tr></thead>
+      <tbody>
+        <tr data-week="week-1"><td>Week 1</td><td><a href="#week-1">Probability and uncertainty</a><ul class="sched-classes"><li data-class="w1c1"><a href="#week-1-class-1">1.1 Probability as long-run frequency</a></li><li data-class="w1c2"><a href="#week-1-class-2">1.2 Conditional probability and Bayes' rule</a></li></ul></td></tr>
+        <tr data-week="week-2"><td>Week 2</td><td><a href="#week-2">Random variables</a><ul class="sched-classes"><li data-class="w2c1"><a href="#week-2-class-1">2.1 Distributions: PMF, PDF, and CDF</a></li><li data-class="w2c2"><a href="#week-2-class-2">2.2 Functions of a random variable</a></li></ul></td></tr>
+        <tr data-week="week-3"><td>Week 3</td><td><a href="#week-3">Expectation and estimation</a><ul class="sched-classes"><li data-class="w3c1"><a href="#week-3-class-1">3.1 Moments and tail bounds</a></li><li data-class="w3c2"><a href="#week-3-class-2">3.2 Estimators: bias and variance</a></li></ul></td></tr>
+        <tr data-week="week-4"><td>Week 4</td><td><a href="#week-4">Multiple random variables</a><ul class="sched-classes"><li data-class="w4c1"><a href="#week-4-class-1">4.1 Joint distributions and correlation</a></li><li data-class="w4c2"><a href="#week-4-class-2">4.2 Prediction and independence</a></li></ul></td></tr>
+        <tr data-week="week-5"><td>Week 5</td><td><a href="#week-5">Limit theorems</a><ul class="sched-classes"><li data-class="w5c1"><a href="#week-5-class-1">5.1 The central limit theorem</a></li><li data-class="w5c2"><a href="#week-5-class-2">5.2 Confidence intervals</a></li></ul></td></tr>
+        <tr data-week="week-6"><td>Week 6</td><td><a href="#week-6">Random processes</a><ul class="sched-classes"><li data-class="w6c1"><a href="#week-6-class-1">6.1 Ensembles and stationarity</a></li><li data-class="w6c2"><a href="#week-6-class-2">6.2 Time averages and ergodicity</a></li></ul></td></tr>
+        <tr data-week="week-7"><td>Week 7</td><td><a href="#week-7">Correlation functions</a><ul class="sched-classes"><li data-class="w7c1"><a href="#week-7-class-1">7.1 Autocorrelation</a></li><li data-class="w7c2"><a href="#week-7-class-2">7.2 Cross-correlation and time-delay estimation</a></li></ul></td></tr>
+        <tr data-week="week-8"><td>Week 8</td><td><a href="#week-8">Power spectral density</a><ul class="sched-classes"><li data-class="w8c1"><a href="#week-8-class-1">8.1 The Wiener–Khinchin theorem</a></li><li data-class="w8c2"><a href="#week-8-class-2">8.2 Colored noise: white, pink, and brown</a></li></ul></td></tr>
+        <tr data-week="week-9"><td>Week 9</td><td><a href="#week-9">Random signals through LTI systems</a><ul class="sched-classes"><li data-class="w9c1"><a href="#week-9-class-1">9.1 Filtered noise</a></li><li data-class="w9c2"><a href="#week-9-class-2">9.2 Autoregressive models</a></li></ul></td></tr>
+        <tr data-week="week-10"><td>Week 10</td><td><a href="#week-10">Noise in physical systems</a><ul class="sched-classes"><li data-class="w10c1"><a href="#week-10-class-1">10.1 Poisson processes and shot noise</a></li><li data-class="w10c2"><a href="#week-10-class-2">10.2 Thermal noise and noise figure</a></li></ul></td></tr>
+        <tr data-week="week-11"><td>Week 11</td><td><a href="#week-11">Detection</a><ul class="sched-classes"><li data-class="w11c1"><a href="#week-11-class-1">11.1 Signal detection and ROC curves</a></li><li data-class="w11c2"><a href="#week-11-class-2">11.2 The matched filter</a></li></ul></td></tr>
+        <tr data-week="week-12"><td>Week 12</td><td><a href="#week-12">Optimal filtering</a><ul class="sched-classes"><li data-class="w12c1"><a href="#week-12-class-1">12.1 The Wiener filter</a></li><li data-class="w12c2"><a href="#week-12-class-2">12.2 The Kalman filter</a></li></ul></td></tr>
+        <tr><td>Weeks 13–14</td><td><a href="#project">Final project</a><ul class="sched-classes"><li>Work sessions, then presentations</li></ul></td></tr>
+      </tbody>
+    </table>
+    <div class="progress" aria-live="polite"><div class="track"><div id="progress-bar"></div></div><span id="progress-text"></span></div>
+    <div class="toolbar"><button type="button" id="show-all" aria-pressed="false">Show all weeks</button></div>
+  </section>
+
+  <div id="weeks">
+    <article class="week" id="week-1">
+      <div class="week-head"><span class="num">Week 1</span></div>
+      <h2 class="week-title">Probability and uncertainty</h2>
+      <p class="week-goal">Model uncertain outcomes with probability, and update beliefs correctly when new evidence arrives.</p>
+      <ol class="week-toc">
+        <li><a href="#week-1-class-1">Class 1.1: Probability as long-run frequency</a></li>
+        <li><a href="#week-1-class-2">Class 1.2: Conditional probability and Bayes' rule</a></li>
+      </ol>
+
+      <section class="class" id="week-1-class-1">
+        <div class="class-head"><span class="num">Class 1.1</span></div>
+        <h3 class="class-title">Probability as long-run frequency</h3>
+        <p class="goal"><b>Goal</b>Connect the axioms of probability to what happens when an experiment is repeated many times.</p>
+        <div class="tool" data-tool="lln">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>With N = 10, how far apart do the five runs end? Now try N = 5000.</li>
+          <li>Set P(heads) = 0.05. Is the relative error larger or smaller than at p = 0.5?</li>
+          <li>Switch to the die. How long does it take for each face to settle near 1/6?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Sample spaces, events, and the axioms of probability</li>
+              <li>Relative frequency and the law of large numbers (preview)</li>
+              <li>Why error shrinks like 1/√N</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Flip a coin ten times. How surprised would you be by 8 heads? By 80 heads out of 100?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Sample spaces and events; the three axioms; probability as the limit of relative frequency.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs run the experiment with N = 10, 100, and 5000, and estimate how fast the error shrinks.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> How many flips do you need to estimate P(heads) to within ±0.01?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w1c1"> I've completed class 1.1</label>
+      </section>
+      <section class="class" id="week-1-class-2">
+        <div class="class-head"><span class="num">Class 1.2</span></div>
+        <h3 class="class-title">Conditional probability and Bayes' rule</h3>
+        <p class="goal"><b>Goal</b>Use Bayes' rule to reason from evidence back to causes, and avoid the base-rate fallacy.</p>
+        <div class="tool" data-tool="bayes">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>At 1% prevalence, how high must the specificity be for P(sick | +) to pass 50%?</li>
+          <li>Raise prevalence to 20%. Why does the same test suddenly look much better?</li>
+          <li>Which matters more for screening a rare condition: sensitivity or specificity?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Conditional probability P(A | B) and independence</li>
+              <li>Total probability and Bayes' rule</li>
+              <li>Sensitivity, specificity, and positive predictive value</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A test is 95% accurate and you test positive. What is the chance you have the condition?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Conditioning as shrinking the sample space; the law of total probability; Bayes' rule.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Use the 1,000-person grid to find when a positive test is trustworthy.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A rare-disease screen gives P(sick | +) = 16%. Explain this to a patient in two sentences.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w1c2"> I've completed class 1.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 1: axioms, counting, conditional probability, and Bayes' rule. Lab: simulate coin, dice, and card experiments in Python and compare them with exact answers.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><span></span><a href="#week-2">Week 2 →</a></nav>
+    </article>
+    <article class="week" id="week-2">
+      <div class="week-head"><span class="num">Week 2</span></div>
+      <h2 class="week-title">Random variables</h2>
+      <p class="week-goal">Describe a random quantity completely with its distribution, and find how distributions change when the quantity is transformed.</p>
+      <ol class="week-toc">
+        <li><a href="#week-2-class-1">Class 2.1: Distributions: PMF, PDF, and CDF</a></li>
+        <li><a href="#week-2-class-2">Class 2.2: Functions of a random variable</a></li>
+      </ol>
+
+      <section class="class" id="week-2-class-1">
+        <div class="class-head"><span class="num">Class 2.1</span></div>
+        <h3 class="class-title">Distributions: PMF, PDF, and CDF</h3>
+        <p class="goal"><b>Goal</b>Read and sketch PDFs and CDFs, and compare them with histograms of real samples.</p>
+        <div class="tool" data-tool="pdf">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>With 50 samples, how much does the histogram change from run to run? With 20,000?</li>
+          <li>Keep the mean and std fixed and switch distributions. What still differs?</li>
+          <li>Find the median of the exponential distribution from the CDF plot.</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Discrete and continuous random variables</li>
+              <li>PMF, PDF, and CDF, and how they relate</li>
+              <li>Gaussian, uniform, exponential, Laplace, and Rayleigh</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Measure the same thing 1,000 times. How would you summarize all the results in one picture?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The CDF as the master description; the PDF as its derivative; common distributions and where they arise.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare histograms with PDFs as the sample size grows, for each distribution.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Read P(X ≤ 1) off a CDF plot, then off the PDF plot. Which is easier?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w2c1"> I've completed class 2.1</label>
+      </section>
+      <section class="class" id="week-2-class-2">
+        <div class="class-head"><span class="num">Class 2.2</span></div>
+        <h3 class="class-title">Functions of a random variable</h3>
+        <p class="goal"><b>Goal</b>Find the distribution of Y = g(X), and use the inverse CDF to generate any distribution from uniform random numbers.</p>
+        <div class="tool" data-tool="transform">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Pick Y = −ln(1 − X) with uniform input. Which distribution comes out?</li>
+          <li>Feed a Gaussian into Y = X². Why does the density blow up near 0?</li>
+          <li>Feed a uniform into sin(2πX). Where does the output spend most of its time, and why?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The CDF method for Y = g(X)</li>
+              <li>Change of variables: p<sub>Y</sub>(y) = Σ p<sub>X</sub>(x<sub>i</sub>)/|g′(x<sub>i</sub>)|</li>
+              <li>Inverse-CDF sampling and mixed distributions</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A rectifier passes only positive voltages. If the input is Gaussian, what does the output look like?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Monotonic and non-monotonic transformations; point masses; inverse-CDF sampling.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Predict each output histogram before revealing it, then check with the change-of-variables formula.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> If X is uniform on (0, 1), what is the distribution of X²?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w2c2"> I've completed class 2.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 2: PMFs, PDFs, CDFs, and functions of a random variable. Lab: generate samples from any distribution with the inverse-CDF method.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-1">← Week 1</a><a href="#week-3">Week 3 →</a></nav>
+    </article>
+    <article class="week" id="week-3">
+      <div class="week-head"><span class="num">Week 3</span></div>
+      <h2 class="week-title">Expectation and estimation</h2>
+      <p class="week-goal">Summarize distributions with moments, bound probabilities with them, and estimate them from data.</p>
+      <ol class="week-toc">
+        <li><a href="#week-3-class-1">Class 3.1: Moments and tail bounds</a></li>
+        <li><a href="#week-3-class-2">Class 3.2: Estimators: bias and variance</a></li>
+      </ol>
+
+      <section class="class" id="week-3-class-1">
+        <div class="class-head"><span class="num">Class 3.1</span></div>
+        <h3 class="class-title">Moments and tail bounds</h3>
+        <p class="goal"><b>Goal</b>Compute means, variances, and higher moments, and use the Chebyshev inequality to bound rare events.</p>
+        <div class="tool" data-tool="moments">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>At k = 2, how far below the Chebyshev bound is the Gaussian tail?</li>
+          <li>Which distribution has the heaviest tails at k = 4? How does its kurtosis compare?</li>
+          <li>Why is Chebyshev's bound useful even though it is often loose?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Expectation as a weighted average; linearity</li>
+              <li>Variance, skewness, and kurtosis</li>
+              <li>Markov and Chebyshev inequalities</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Two sensors both average 0 volts. Why might one still be much worse than the other?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Expectation and its linearity; variance; higher moments; Chebyshev's bound.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Measure the tail probability for each distribution and compare it with the Chebyshev bound.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Which distribution comes closest to the bound at k = 2?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w3c1"> I've completed class 3.1</label>
+      </section>
+      <section class="class" id="week-3-class-2">
+        <div class="class-head"><span class="num">Class 3.2</span></div>
+        <h3 class="class-title">Estimators: bias and variance</h3>
+        <p class="goal"><b>Goal</b>Judge an estimator by its bias and its variance, and see why the sample variance divides by n − 1.</p>
+        <div class="tool" data-tool="estimators">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Set n = 2. How biased is the ÷n variance estimate?</li>
+          <li>Increase n to 50. Does the difference between the two estimators still matter?</li>
+          <li>Switch to the exponential distribution. Is the sample mean still centered on 0?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Estimators as random variables</li>
+              <li>Bias, variance, and mean squared error</li>
+              <li>The sample mean and the unbiased sample variance</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> You average 5 noisy measurements. Is your answer the true value? How far off could it be?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The sampling distribution of an estimator; bias; variance; why n − 1 removes the bias.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Repeat thousands of experiments and compare the two variance estimators.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why does dividing by n underestimate the variance?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w3c2"> I've completed class 3.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 3: expectation, variance, moment inequalities, and estimator bias. Lab: estimate means and variances from simulated sensor readings.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-2">← Week 2</a><a href="#week-4">Week 4 →</a></nav>
+    </article>
+    <article class="week" id="week-4">
+      <div class="week-head"><span class="num">Week 4</span></div>
+      <h2 class="week-title">Multiple random variables</h2>
+      <p class="week-goal">Describe how random quantities vary together, and predict one from another as well as possible.</p>
+      <ol class="week-toc">
+        <li><a href="#week-4-class-1">Class 4.1: Joint distributions and correlation</a></li>
+        <li><a href="#week-4-class-2">Class 4.2: Prediction and independence</a></li>
+      </ol>
+
+      <section class="class" id="week-4-class-1">
+        <div class="class-head"><span class="num">Class 4.1</span></div>
+        <h3 class="class-title">Joint distributions and correlation</h3>
+        <p class="goal"><b>Goal</b>Read joint Gaussian scatter plots, and compute the variance of sums of correlated variables.</p>
+        <div class="tool" data-tool="bivariate">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Set ρ = −0.9 with σ<sub>x</sub> = σ<sub>y</sub>. What happens to the histogram of X + Y?</li>
+          <li>Make σ<sub>y</sub> small. How do the ellipses change?</li>
+          <li>Why might engineers deliberately combine negatively correlated noise sources?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Joint, marginal, and conditional distributions</li>
+              <li>Covariance and correlation</li>
+              <li>The bivariate Gaussian and Var(X + Y)</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Height and weight tend to go up together. How would you put a number on that?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Joint PDFs; covariance; correlation coefficient; the bivariate Gaussian and its contours.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Explore how ρ tilts and squeezes the cloud, and how it changes the spread of X + Y.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> If ρ = −1 and σ<sub>x</sub> = σ<sub>y</sub>, what is Var(X + Y)?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w4c1"> I've completed class 4.1</label>
+      </section>
+      <section class="class" id="week-4-class-2">
+        <div class="class-head"><span class="num">Class 4.2</span></div>
+        <h3 class="class-title">Prediction and independence</h3>
+        <p class="goal"><b>Goal</b>Find the best linear predictor, compare it with the conditional mean, and tell uncorrelated apart from independent.</p>
+        <div class="tool" data-tool="predict">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Choose Y = X² + noise. What is the correlation? Can you predict Y from X anyway?</li>
+          <li>Choose Y = sin(2X) + noise. Where does the best line do well, and where badly?</li>
+          <li>Raise the noise. Does the gap between the line and the conditional mean shrink?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Minimum mean squared error estimation</li>
+              <li>The best linear predictor and regression</li>
+              <li>Uncorrelated vs. independent</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> If you know X, what is your best guess for Y?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The conditional mean is the MMSE estimate; the best linear predictor; orthogonality.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find relationships where the best line works well, and where it fails completely.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Give an example of two variables that are uncorrelated but dependent.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w4c2"> I've completed class 4.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 4: joint, marginal, and conditional distributions, covariance, and linear prediction. Lab: fit and evaluate linear predictors on real paired data.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-3">← Week 3</a><a href="#week-5">Week 5 →</a></nav>
+    </article>
+    <article class="week" id="week-5">
+      <div class="week-head"><span class="num">Week 5</span></div>
+      <h2 class="week-title">Limit theorems</h2>
+      <p class="week-goal">Explain why Gaussians appear everywhere, and turn a sample into an honest statement of uncertainty.</p>
+      <ol class="week-toc">
+        <li><a href="#week-5-class-1">Class 5.1: The central limit theorem</a></li>
+        <li><a href="#week-5-class-2">Class 5.2: Confidence intervals</a></li>
+      </ol>
+
+      <section class="class" id="week-5-class-1">
+        <div class="class-head"><span class="num">Class 5.1</span></div>
+        <h3 class="class-title">The central limit theorem</h3>
+        <p class="goal"><b>Goal</b>See sums of many independent variables become Gaussian, whatever the starting distribution.</p>
+        <div class="tool" data-tool="clt">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Start with 1 term from the exponential distribution, then add terms one at a time.</li>
+          <li>Compare the die roll and the Bernoulli. Which converges faster?</li>
+          <li>The U-shaped distribution looks nothing like a Gaussian. How many terms does it need?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Sums of independent random variables; PDFs convolve</li>
+              <li>The central limit theorem</li>
+              <li>How fast it converges: skewness shrinks like 1/√n</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Measurement noise is often modeled as Gaussian. Why should it be?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Sums convolve PDFs; mean and variance of sums; statement of the CLT and its limits.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find how many terms each distribution needs before the sum looks Gaussian.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Which distribution needs the most terms to look Gaussian, and why?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w5c1"> I've completed class 5.1</label>
+      </section>
+      <section class="class" id="week-5-class-2">
+        <div class="class-head"><span class="num">Class 5.2</span></div>
+        <h3 class="class-title">Confidence intervals</h3>
+        <p class="goal"><b>Goal</b>Build confidence intervals for a mean, and interpret what the confidence level really promises.</p>
+        <div class="tool" data-tool="ci">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>At 95%, about how many of the 50 intervals miss? Run again a few times.</li>
+          <li>Pick the skewed Bernoulli population with n = 10. Is the coverage still near 95%?</li>
+          <li>How much larger must n be to make the interval half as wide?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The sample mean as an approximately Gaussian estimator</li>
+              <li>Confidence intervals x̄ ± z·s/√n</li>
+              <li>Coverage, interval width, and when the approximation fails</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A poll reports 52% ± 3%. What does the ± 3% actually mean?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Standard error; constructing intervals; the frequentist meaning of 95%; small-sample pitfalls.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Run repeated experiments, count how many intervals miss, and explore when coverage breaks.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Does a 95% interval have a 95% chance of containing the true mean? Explain.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w5c2"> I've completed class 5.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 5: sums of random variables, the central limit theorem, and confidence intervals. Lab: bootstrap confidence intervals for a real measurement.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-4">← Week 4</a><a href="#week-6">Week 6 →</a></nav>
+    </article>
+    <article class="week" id="week-6">
+      <div class="week-head"><span class="num">Week 6</span></div>
+      <h2 class="week-title">Random processes</h2>
+      <p class="week-goal">Treat a noisy signal as one draw from an ensemble, and know when a single recording reveals the statistics of all of them.</p>
+      <ol class="week-toc">
+        <li><a href="#week-6-class-1">Class 6.1: Ensembles and stationarity</a></li>
+        <li><a href="#week-6-class-2">Class 6.2: Time averages and ergodicity</a></li>
+      </ol>
+
+      <section class="class" id="week-6-class-1">
+        <div class="class-head"><span class="num">Class 6.1</span></div>
+        <h3 class="class-title">Ensembles and stationarity</h3>
+        <p class="goal"><b>Goal</b>Describe a random process by its statistics at each time, and decide whether those statistics change over time.</p>
+        <div class="tool" data-tool="ensemble">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>For the random walk, how does the variance grow with n?</li>
+          <li>Slide n₀ for the random-phase sinusoid. Does the histogram change?</li>
+          <li>Which processes here look stationary, and which do not?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Random processes as ensembles of sample paths</li>
+              <li>Mean and variance functions</li>
+              <li>Strict-sense and wide-sense stationarity</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Record the same EEG channel in 500 people. What is "random" about it?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Sample paths; mean and variance as functions of time; stationarity.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Slide the time slice through each process and watch the histogram.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Is the random walk stationary? Use the demo to justify your answer.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w6c1"> I've completed class 6.1</label>
+      </section>
+      <section class="class" id="week-6-class-2">
+        <div class="class-head"><span class="num">Class 6.2</span></div>
+        <h3 class="class-title">Time averages and ergodicity</h3>
+        <p class="goal"><b>Goal</b>Decide when averaging one long recording gives the same answer as averaging over the ensemble.</p>
+        <div class="tool" data-tool="ergodic">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>For the random constant level, do the time averages ever agree?</li>
+          <li>Compare the AR(1) process with the sinusoid. Which converges faster, and why?</li>
+          <li>Why does ergodicity matter when you only have one subject's data?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Time averages vs. ensemble averages</li>
+              <li>Ergodicity in the mean</li>
+              <li>Why correlated samples converge more slowly</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> You only have one recording. Can you still learn the statistics of the whole process?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Time averages; ergodic theorems; examples that are stationary but not ergodic.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Watch running averages converge, or fail to, for each process.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Give a real-world process that is stationary but not ergodic.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w6c2"> I've completed class 6.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 6: random processes, stationarity, and ergodicity. Lab: compare ensemble and time averages on simulated and real recordings.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-5">← Week 5</a><a href="#week-7">Week 7 →</a></nav>
+    </article>
+    <article class="week" id="week-7">
+      <div class="week-head"><span class="num">Week 7</span></div>
+      <h2 class="week-title">Correlation functions</h2>
+      <p class="week-goal">Measure how a signal relates to its own past and to other signals, and use that to find hidden structure and delays.</p>
+      <ol class="week-toc">
+        <li><a href="#week-7-class-1">Class 7.1: Autocorrelation</a></li>
+        <li><a href="#week-7-class-2">Class 7.2: Cross-correlation and time-delay estimation</a></li>
+      </ol>
+
+      <section class="class" id="week-7-class-1">
+        <div class="class-head"><span class="num">Class 7.1</span></div>
+        <h3 class="class-title">Autocorrelation</h3>
+        <p class="goal"><b>Goal</b>Compute and interpret the autocorrelation function, and see how record length limits its estimate.</p>
+        <div class="tool" data-tool="autocorr">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Set a = 0.9, then a = −0.9. How do the waveform and ρ[k] change?</li>
+          <li>Pick sinusoid + noise. Why does ρ[k] keep oscillating?</li>
+          <li>With 256 samples, how large are the wiggles in the white-noise estimate?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The autocorrelation function R[k] and its properties</li>
+              <li>White noise, AR(1), random telegraph, and periodic signals</li>
+              <li>Estimating R[k] from finite data</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How long does a signal "remember" its past?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Definition and properties of R[k]; examples; biased and unbiased estimates.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Match each process's waveform to its autocorrelation, then vary the record length.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Sketch R[k] for a signal that alternates sign every sample.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w7c1"> I've completed class 7.1</label>
+      </section>
+      <section class="class" id="week-7-class-2">
+        <div class="class-head"><span class="num">Class 7.2</span></div>
+        <h3 class="class-title">Cross-correlation and time-delay estimation</h3>
+        <p class="goal"><b>Goal</b>Use cross-correlation to find a delay between two noisy sensors, and explain when the estimate becomes ambiguous.</p>
+        <div class="tool" data-tool="xcorr">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>How low can the SNR go before the broadband estimate fails?</li>
+          <li>Switch to the narrowband source. What happens to the cross-correlation?</li>
+          <li>Why might a chirp be a good signal for radar or sonar?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The cross-correlation function</li>
+              <li>Time-delay estimation and sound localization</li>
+              <li>Bandwidth and the sharpness of the peak</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Your ears hear the same sound at slightly different times. How could your brain use that?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Cross-correlation; delay estimation; how the source spectrum shapes the peak.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Lower the SNR until the delay estimate fails, for broadband and narrowband sources.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why do narrowband sources make delays hard to estimate?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w7c2"> I've completed class 7.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 7: autocorrelation, cross-correlation, and their properties. Lab: estimate the delay between two microphones from recorded audio.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-6">← Week 6</a><a href="#week-8">Week 8 →</a></nav>
+    </article>
+    <article class="week" id="week-8">
+      <div class="week-head"><span class="num">Week 8</span></div>
+      <h2 class="week-title">Power spectral density</h2>
+      <p class="week-goal">Describe a random signal's frequency content with its power spectral density, and connect it to the autocorrelation.</p>
+      <ol class="week-toc">
+        <li><a href="#week-8-class-1">Class 8.1: The Wiener–Khinchin theorem</a></li>
+        <li><a href="#week-8-class-2">Class 8.2: Colored noise: white, pink, and brown</a></li>
+      </ol>
+
+      <section class="class" id="week-8-class-1">
+        <div class="class-head"><span class="num">Class 8.1</span></div>
+        <h3 class="class-title">The Wiener–Khinchin theorem</h3>
+        <p class="goal"><b>Goal</b>Compute a PSD as the Fourier transform of the autocorrelation, and check it against an estimate from data.</p>
+        <div class="tool" data-tool="wk">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Set a = 0. Describe R[k] and S(f).</li>
+          <li>Slide a from 0 to 0.95. How does narrowing the PSD relate to widening R[k]?</li>
+          <li>Set a = −0.8. Where is the power now?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Why random signals need a PSD, not a Fourier transform</li>
+              <li>Wiener–Khinchin: S(f) is the DTFT of R[k]</li>
+              <li>Total power as the area under S(f)</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A noise signal has no fixed waveform. What does "its spectrum" even mean?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> PSD definition; Wiener–Khinchin; the AR(1) spectrum; white noise.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Move a and match how the autocorrelation and PSD trade off.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Which signal has the wider PSD: one with a slowly or quickly decaying R[k]?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w8c1"> I've completed class 8.1</label>
+      </section>
+      <section class="class" id="week-8-class-2">
+        <div class="class-head"><span class="num">Class 8.2</span></div>
+        <h3 class="class-title">Colored noise: white, pink, and brown</h3>
+        <p class="goal"><b>Goal</b>Recognize noise by its spectral slope, and hear the difference between white, pink, and brown noise.</p>
+        <div class="tool" data-tool="colored">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Listen at β = 0, 1, and 2. Describe each sound in a word.</li>
+          <li>How does the waveform change as β grows?</li>
+          <li>EEG has a roughly 1/f background. Which setting sounds most like it?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>White, pink (1/f), and brown (1/f²) noise</li>
+              <li>Log–log spectra and spectral slopes</li>
+              <li>1/f noise in electronics and the brain</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Rain, a waterfall, and a fan all sound like noise. Why do they sound different?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Spectral slopes; synthesizing colored noise; where 1/f appears in nature.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Change β, listen, and estimate the slope from the log–log plot.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> What does the waveform of brown noise look like, and why?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w8c2"> I've completed class 8.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 8: power spectral density and the Wiener–Khinchin theorem. Lab: estimate the PSD of a recording with Welch's method and fit its 1/f slope.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-7">← Week 7</a><a href="#week-9">Week 9 →</a></nav>
+    </article>
+    <article class="week" id="week-9">
+      <div class="week-head"><span class="num">Week 9</span></div>
+      <h2 class="week-title">Random signals through LTI systems</h2>
+      <p class="week-goal">Predict the statistics of filtered noise, and model real signals as white noise passed through a filter.</p>
+      <ol class="week-toc">
+        <li><a href="#week-9-class-1">Class 9.1: Filtered noise</a></li>
+        <li><a href="#week-9-class-2">Class 9.2: Autoregressive models</a></li>
+      </ol>
+
+      <section class="class" id="week-9-class-1">
+        <div class="class-head"><span class="num">Class 9.1</span></div>
+        <h3 class="class-title">Filtered noise</h3>
+        <p class="goal"><b>Goal</b>Use S<sub>y</sub>(f) = |H(f)|²·S<sub>x</sub>(f) to predict the spectrum and variance of filtered noise.</p>
+        <div class="tool" data-tool="ltipsd">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Raise Q with the bandpass filter. What happens to the output waveform?</li>
+          <li>Compare the measured output variance with Σ h[n]². How close are they?</li>
+          <li>Which filter makes the output look most like a sinusoid?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Mean and autocorrelation of an LTI system's output</li>
+              <li>S<sub>y</sub>(f) = |H(f)|²·S<sub>x</sub>(f)</li>
+              <li>Output variance and noise-equivalent bandwidth</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Filter white noise with a bandpass filter. What do you expect to hear?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Output statistics of LTI systems; the |H|² rule; output variance from h[n].</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare measured and predicted output spectra for different filters.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> If the filter has a passband gain of 2, by how much does the output PSD grow?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w9c1"> I've completed class 9.1</label>
+      </section>
+      <section class="class" id="week-9-class-2">
+        <div class="class-head"><span class="num">Class 9.2</span></div>
+        <h3 class="class-title">Autoregressive models</h3>
+        <p class="goal"><b>Goal</b>Model a rhythmic signal as an AR(2) process, and estimate its parameters from data with the Yule–Walker equations.</p>
+        <div class="tool" data-tool="ar2">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Move r toward 1. How do the waveform and the peak change?</li>
+          <li>With only 100 samples, how far are the estimated poles from the true ones?</li>
+          <li>Set f = 20 Hz. Can you still estimate it well with 1000 samples?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>AR(p) processes as filtered white noise</li>
+              <li>Poles, resonance, and spectral peaks</li>
+              <li>The Yule–Walker equations</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> The alpha rhythm in EEG looks like a wobbly 10 Hz sine. How could we model it?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> AR models; pole location and spectral peaks; Yule–Walker estimation.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Move the poles, then estimate them back from data of different lengths.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Where should the poles be for a sharp 20 Hz rhythm?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w9c2"> I've completed class 9.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 9: output mean, autocorrelation, and PSD of LTI systems, and AR models. Lab: fit an AR model to an EEG recording and compare its spectrum with Welch's estimate.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-8">← Week 8</a><a href="#week-10">Week 10 →</a></nav>
+    </article>
+    <article class="week" id="week-10">
+      <div class="week-head"><span class="num">Week 10</span></div>
+      <h2 class="week-title">Noise in physical systems</h2>
+      <p class="week-goal">Explain where noise comes from in real measurements, and how it limits what we can detect.</p>
+      <ol class="week-toc">
+        <li><a href="#week-10-class-1">Class 10.1: Poisson processes and shot noise</a></li>
+        <li><a href="#week-10-class-2">Class 10.2: Thermal noise and noise figure</a></li>
+      </ol>
+
+      <section class="class" id="week-10-class-1">
+        <div class="class-head"><span class="num">Class 10.1</span></div>
+        <h3 class="class-title">Poisson processes and shot noise</h3>
+        <p class="goal"><b>Goal</b>Model random arrivals as a Poisson process, and explain why counting more events reduces relative noise.</p>
+        <div class="tool" data-tool="poisson">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>At λ = 2 events/s and a 0.1 s window, how often do you see zero events?</li>
+          <li>Raise λT above 20. What shape does the count distribution take?</li>
+          <li>Neural spike counts often have variance greater than their mean. What would that mean?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Poisson processes and exponential interarrival times</li>
+              <li>The Poisson distribution: mean equals variance</li>
+              <li>Shot noise in photodetectors and spike counts</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Photons hit a camera sensor at random. Why are dark photos grainy?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Poisson processes; interarrival times; counts in a window; shot noise.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Vary the rate and window, and compare counts with the Poisson distribution.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> If you double the counting window, how does the relative noise change?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w10c1"> I've completed class 10.1</label>
+      </section>
+      <section class="class" id="week-10-class-2">
+        <div class="class-head"><span class="num">Class 10.2</span></div>
+        <h3 class="class-title">Thermal noise and noise figure</h3>
+        <p class="goal"><b>Goal</b>Compute thermal noise, and use the Friis formula to see which amplifier stage limits a measurement.</p>
+        <div class="tool" data-tool="noisechain">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Set stage 1 gain to 0 dB. Which stage dominates now?</li>
+          <li>Raise the source resistance to 1 MΩ. What happens to the SNR?</li>
+          <li>Cool the source to 4 K. How much does the thermal noise drop?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Thermal (Johnson–Nyquist) noise √(4kTRB)</li>
+              <li>Signal-to-noise ratio and noise figure</li>
+              <li>Cascaded stages and the Friis formula</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Why do EEG systems use high-impedance electrodes carefully, and why are radio telescopes cooled?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Thermal noise; SNR; noise figure; cascading stages.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find settings where the first stage, the second stage, or the source dominates the noise.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why should the lowest-noise amplifier come first?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w10c2"> I've completed class 10.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 10: Poisson processes, shot noise, thermal noise, and noise figure. Lab: estimate the noise floor of an EEG amplifier from a recording with shorted inputs.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-9">← Week 9</a><a href="#week-11">Week 11 →</a></nav>
+    </article>
+    <article class="week" id="week-11">
+      <div class="week-head"><span class="num">Week 11</span></div>
+      <h2 class="week-title">Detection</h2>
+      <p class="week-goal">Decide whether a signal is present in noise, and measure how good a detector is.</p>
+      <ol class="week-toc">
+        <li><a href="#week-11-class-1">Class 11.1: Signal detection and ROC curves</a></li>
+        <li><a href="#week-11-class-2">Class 11.2: The matched filter</a></li>
+      </ol>
+
+      <section class="class" id="week-11-class-1">
+        <div class="class-head"><span class="num">Class 11.1</span></div>
+        <h3 class="class-title">Signal detection and ROC curves</h3>
+        <p class="goal"><b>Goal</b>Choose a decision threshold, and use ROC curves and d′ to measure detection performance.</p>
+        <div class="tool" data-tool="roc">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>With d′ = 1.5, find a threshold with a 5% false-alarm rate. What is the detection rate?</li>
+          <li>Set d′ = 0. What does the ROC curve look like?</li>
+          <li>What AUC corresponds to d′ = 2?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Hypothesis testing: H₀ vs. H₁</li>
+              <li>Detection and false-alarm rates; the likelihood ratio</li>
+              <li>ROC curves, AUC, and d′</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A smoke alarm can go off when there is no fire, or stay silent when there is. Which is worse?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Binary hypothesis testing; the likelihood-ratio test; ROC curves; d′.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Move the threshold and separation, and trace out the ROC curve.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> What does an ROC curve along the diagonal mean?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w11c1"> I've completed class 11.1</label>
+      </section>
+      <section class="class" id="week-11-class-2">
+        <div class="class-head"><span class="num">Class 11.2</span></div>
+        <h3 class="class-title">The matched filter</h3>
+        <p class="goal"><b>Goal</b>Detect a known pulse in noise with the matched filter, and explain why it maximizes the output SNR.</p>
+        <div class="tool" data-tool="matched">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Lower the SNR to −10 dB. Can you still see the pulse in the raw signal? Does the matched filter still find it?</li>
+          <li>Compare the matched filter with the moving average for the chirp.</li>
+          <li>What is the lowest SNR at which the matched filter still detects the chirp reliably?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Detecting a known signal in white noise</li>
+              <li>The matched filter as correlation with the template</li>
+              <li>Output SNR = E/σ², independent of pulse shape</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Radar sends a pulse and listens for its echo in noise. How can it hear echoes far below the noise?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Matched filter derivation via Cauchy–Schwarz; output SNR; pulse compression.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Lower the SNR until each receiver fails, and compare the three receivers.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why does the matched filter's peak SNR depend only on the pulse energy?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w11c2"> I've completed class 11.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 11: hypothesis testing, the Neyman–Pearson lemma, ROC curves, and matched filters. Lab: detect events in a noisy recording and plot an empirical ROC curve.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-10">← Week 10</a><a href="#week-12">Week 12 →</a></nav>
+    </article>
+    <article class="week" id="week-12">
+      <div class="week-head"><span class="num">Week 12</span></div>
+      <h2 class="week-title">Optimal filtering</h2>
+      <p class="week-goal">Recover signals from noise with the best possible linear filters, both all at once and one sample at a time.</p>
+      <ol class="week-toc">
+        <li><a href="#week-12-class-1">Class 12.1: The Wiener filter</a></li>
+        <li><a href="#week-12-class-2">Class 12.2: The Kalman filter</a></li>
+      </ol>
+
+      <section class="class" id="week-12-class-1">
+        <div class="class-head"><span class="num">Class 12.1</span></div>
+        <h3 class="class-title">The Wiener filter</h3>
+        <p class="goal"><b>Goal</b>Derive the Wiener filter from the signal and noise spectra, and show that it beats any fixed lowpass filter.</p>
+        <div class="tool" data-tool="wiener">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Tune the lowpass cutoff to minimize its error. Can it match the Wiener filter?</li>
+          <li>Raise the noise. How does the Wiener gain change?</li>
+          <li>What would the Wiener filter do at frequencies with no signal at all?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The orthogonality principle</li>
+              <li>The non-causal Wiener filter H = S<sub>s</sub>/(S<sub>s</sub> + S<sub>n</sub>)</li>
+              <li>Comparing with ideal lowpass filtering</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> To clean up a noisy signal, should you just lowpass filter it?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Linear MMSE estimation; orthogonality; the Wiener filter in the frequency domain.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Try to beat the Wiener filter by tuning the lowpass cutoff.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Where does the Wiener gain fall to 1/2?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w12c1"> I've completed class 12.1</label>
+      </section>
+      <section class="class" id="week-12-class-2">
+        <div class="class-head"><span class="num">Class 12.2</span></div>
+        <h3 class="class-title">The Kalman filter</h3>
+        <p class="goal"><b>Goal</b>Track a moving target by combining a motion model with noisy measurements, and see how the noise model sets the trade-off.</p>
+        <div class="tool" data-tool="kalman">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Try this</h4>
+        <ol class="try">
+          <li>Raise the measurement noise. How does the Kalman gain respond?</li>
+          <li>Make the filter assume 100× too little process noise. What goes wrong?</li>
+          <li>Make it assume 100× too much. How does the estimate change?</li>
+        </ol>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>State-space models</li>
+              <li>Predict and update: the Kalman filter</li>
+              <li>Kalman gain and the uncertainty band</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A GPS gives a noisy position every second. How can you get a smoother, more accurate track?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> State-space models; the predict and update steps; the Kalman gain; tuning.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Change the measurement noise and the assumed process noise, and watch the gain and band.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> What happens to the Kalman gain when measurements get noisier?</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w12c2"> I've completed class 12.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 12: the orthogonality principle, Wiener filters, and the Kalman filter. Lab: denoise an EEG or audio recording with a Wiener filter, and track a moving target with a Kalman filter.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-11">← Week 11</a><a href="#project">Final project →</a></nav>
+    </article>
+  </div>
+
+  <section id="project">
+    <h2>Final project (weeks 13–14)</h2>
+    <p class="goal"><b>Goal</b>Model the noise in a real measurement, and use that model to detect, estimate, or recover a signal.</p>
+    <p>Students pick a dataset they care about, write a one-page proposal in week 12, use the week 13 classes as supervised work sessions,
+    and present their results in week 14. The report should state the statistical model behind each step, check that model against the data, and quantify the uncertainty in every result.</p>
+    <h3>Project ideas</h3>
+    <ul>
+      <li>Characterize the noise floor and 1/f background of an open EEG dataset, then detect alpha bursts with a calibrated false-alarm rate.</li>
+      <li>Model spike trains from a public neural recording as Poisson processes, and test where the model breaks down.</li>
+      <li>Localize a sound source from two or more microphones using cross-correlation, and report the uncertainty of the estimate.</li>
+      <li>Denoise speech or an ECG recording with a Wiener filter, and compare it with simpler filters.</li>
+      <li>Track a moving object or a phone's position from noisy sensor data with a Kalman filter.</li>
+    </ul>
+  </section>
+</main>
+
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York ·
+  <a href="mailto:vinaysraghavan@gmail.com">vinaysraghavan@gmail.com</a>
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>
