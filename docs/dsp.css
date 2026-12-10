@@ -1,0 +1,134 @@
+/* Interactive DSP syllabus: page-specific styles (builds on style.css) */
+:root { --c2: #2f7a87; --c3: #7a62a8; }
+@media (prefers-color-scheme: dark) {
+  :root { --c2: #6cb8c4; --c3: #b39ddb; }
+}
+
+body.wide { --measure: 52rem; }
+
+.course-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 1.5rem 0 0;
+  font-size: 0.95rem;
+}
+.course-meta div { border-left: 2px solid var(--rule); padding-left: 0.75rem; }
+.course-meta b { display: block; font-weight: 500; color: var(--accent); font-size: 0.85rem; }
+
+/* ——— Schedule ——— */
+.schedule { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.schedule th {
+  text-align: left; font-weight: 500; color: var(--ink-soft);
+  font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase;
+  border-bottom: 1px solid var(--rule); padding: 0.4rem 0.5rem;
+}
+.schedule td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.schedule td:first-child { white-space: nowrap; color: var(--ink-soft); font-variant-numeric: oldstyle-nums; }
+.schedule td a { text-decoration: none; font-weight: 500; }
+.schedule .goal-cell { color: var(--ink-soft); font-size: 0.9rem; }
+.js .schedule tr[data-week] { cursor: pointer; }
+.js .schedule tr[data-week]:hover td { background: var(--bg-soft); }
+.schedule tr.current td { background: var(--bg-soft); }
+.schedule tr.current td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.schedule tr.done td:first-child::after { content: " ✓"; color: var(--c2); }
+
+.progress { display: flex; align-items: center; gap: 0.75rem; margin: 1rem 0 0; font-size: 0.9rem; color: var(--ink-soft); }
+.progress .track { flex: 1; height: 6px; background: var(--bg-soft); border-radius: 3px; overflow: hidden; }
+.progress #progress-bar { height: 100%; width: 0; background: var(--c2); transition: width 0.3s; }
+
+.toolbar { display: flex; justify-content: flex-end; margin-top: 0.75rem; }
+.toolbar button, .week-nav a, .tool button {
+  font: inherit; font-size: 0.9rem; color: var(--ink);
+  background: var(--bg-soft); border: 1px solid var(--rule);
+  border-radius: 999px; padding: 0.3rem 0.9rem; cursor: pointer; text-decoration: none;
+}
+.toolbar button:hover, .week-nav a:hover, .tool button:hover { border-color: var(--accent); color: var(--ink); }
+#show-all { display: none; }
+.js #show-all { display: inline-block; }
+
+/* ——— Week ——— */
+.week { padding-top: 3rem; }
+.week-head { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+.week-head .num {
+  font-size: 0.85rem; color: var(--accent); font-variant: small-caps; letter-spacing: 0.08em;
+}
+.week h2.week-title {
+  font-size: 1.8rem; color: var(--ink); text-transform: none; font-variant: normal;
+  letter-spacing: 0; margin: 0.2rem 0 1rem; display: block;
+}
+.week h2.week-title::after { display: none; }
+.goal {
+  background: var(--bg-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 0.6rem 0.6rem 0;
+  padding: 0.85rem 1.1rem;
+  margin: 0 0 1.25rem;
+}
+.goal b { color: var(--accent); font-weight: 500; font-variant: small-caps; letter-spacing: 0.05em; margin-right: 0.35rem; }
+.week h3 { font-style: normal; color: var(--ink); font-weight: 500; font-size: 1.1rem; margin: 1.75rem 0 0.6rem; }
+.week ul, .week ol { padding-left: 1.25rem; margin: 0.25rem 0; }
+.week li { margin-bottom: 0.3rem; }
+.plan { list-style: none; padding: 0 !important; }
+.plan li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.75rem; }
+.plan .mins { color: var(--ink-soft); font-size: 0.85rem; font-variant-numeric: oldstyle-nums; padding-top: 0.15rem; }
+.try li::marker { color: var(--c2); }
+
+/* ——— Interactive tool ——— */
+.tool {
+  border: 1px solid var(--rule);
+  border-radius: 0.9rem;
+  padding: 1rem 1.1rem 0.75rem;
+  margin: 0.75rem 0 1rem;
+  background: color-mix(in srgb, var(--bg-soft) 45%, var(--bg));
+}
+.tool noscript, .tool .nojs { font-size: 0.9rem; color: var(--ink-soft); font-style: italic; }
+.js .tool .nojs { display: none; }
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.6rem 1.25rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.9rem;
+}
+.ctl { display: flex; flex-direction: column; gap: 0.15rem; color: var(--ink-soft); }
+.ctl-range { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 0.5rem; }
+.ctl-range span { grid-column: 1; }
+.ctl-range output { grid-column: 2; grid-row: 1; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+.ctl-range input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.ctl-check { flex-direction: row; align-items: center; gap: 0.45rem; cursor: pointer; }
+.ctl-check input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+.ctl-button { justify-content: flex-end; }
+.ctl select {
+  font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--rule); border-radius: 0.4rem; padding: 0.25rem 0.4rem;
+}
+.plots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.plot { margin: 0; grid-column: 1 / -1; min-width: 0; }
+.plot.half { grid-column: auto; }
+.plot canvas { display: block; width: 100%; background: var(--bg); border-radius: 0.5rem; }
+.plot figcaption { font-size: 0.78rem; color: var(--ink-soft); margin-top: 0.3rem; line-height: 1.35; }
+.readout {
+  font-size: 0.88rem; color: var(--ink); margin: 0.75rem 0 0.25rem;
+  padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+.readout:empty { display: none; }
+
+.done-box { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; font-size: 0.95rem; cursor: pointer; }
+.done-box input { accent-color: var(--c2); width: 1.1rem; height: 1.1rem; }
+.week-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed var(--rule); }
+
+.sources li { margin-bottom: 0.4rem; }
+
+@media (max-width: 640px) {
+  .plots { grid-template-columns: 1fr; }
+  .plot.half { grid-column: 1 / -1; }
+  .schedule .goal-cell { display: none; }
+  .plan li { grid-template-columns: 1fr; gap: 0; }
+}
+
+@media print {
+  .nav, .tool, .toolbar, .week-nav, .done-box, .progress { display: none !important; }
+  .week[hidden] { display: block !important; }
+}
