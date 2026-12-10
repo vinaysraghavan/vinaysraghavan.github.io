@@ -109,52 +109,55 @@ export function analyzeAcoustics(x) {
   const fluxN = flux.map(v => clamp(v / f95, 0, 1));
   const { f0, cmnd } = pitchTrack(x, T, e);
   const v = Float64Array.from(cmnd, (c, t) => (e[t] < 0.08 ? 0 : clamp(1 - c, 0, 1)));
-  const formants = formantTrack(x, T, e);
-  return { T, E, e, hf, hl: hf.map(h => clamp((Math.log10(h + 1e-4) + 3) / 3, 0, 1)), lo, cen, flux: fluxN, f0, v, formants, floor, top };
+  const voiced = [...f0].filter(q => q > 0).sort((a, b) => a - b), f0med = voiced.length ? voiced[voiced.length >> 1] : 0;
+  const formants = formantTrack(x, T, e, f0med);
+  return { T, f0med, E, e, hf, hl: hf.map(h => clamp((Math.log10(h + 1e-4) + 3) / 3, 0, 1)), lo, cen, flux: fluxN, f0, v, formants, floor, top };
 }
 
-/* YIN pitch tracking on a 8 kHz copy of the signal; returns F0 (Hz, 0 = unvoiced) and the CMND minimum per frame. */
+/* YIN pitch tracking on an 8 kHz copy of the signal. Each frame offers several period candidates; dynamic programming then picks the
+   smoothest plausible path, which avoids most octave jumps. Returns F0 (Hz, 0 = unvoiced) and the best CMND value per frame. */
 function pitchTrack(x, T, e) {
   const lp = biquad('lp', 3400, 0.707), y16 = filter(filter(x, lp), lp), n8 = Math.floor(y16.length / 2), y = new Float32Array(n8);
   for (let i = 0; i < n8; i++) y[i] = y16[2 * i];
   const fs = FS / 2, W = 320, tmin = Math.floor(fs / 500), tmax = Math.ceil(fs / 60);
-  const f0 = new Float64Array(T), cmnd = new Float64Array(T).fill(1), d = new Float64Array(tmax + 2);
+  const cands = new Array(T), cmnd = new Float64Array(T).fill(1), cm = new Float64Array(tmax + 2);
   for (let t = 0; t < T; t++) {
+    cands[t] = [];
     if (e[t] < 0.06) continue;
-    const c = (t * HOP + WIN / 2) / 2, s = Math.round(c - W / 2);
-    let sum = 0; d[0] = 0;
-    let best = -1;
-    const cm = new Float64Array(tmax + 2); cm[0] = 1;
+    const s = Math.round((t * HOP + WIN / 2) / 2 - W / 2);
+    let sum = 0; cm[0] = 1;
     for (let tau = 1; tau <= tmax + 1; tau++) {
       let acc = 0;
-      for (let j = 0; j < W; j++) { const a = y[s + j] || 0, b = y[s + j + tau] || 0, df = a - b; acc += df * df; }
-      d[tau] = acc; sum += acc; cm[tau] = sum > 0 ? (acc * tau) / sum : 1;
+      for (let j = 0; j < W; j++) { const df = (y[s + j] || 0) - (y[s + j + tau] || 0); acc += df * df; }
+      sum += acc; cm[tau] = sum > 0 ? (acc * tau) / sum : 1;
     }
-    for (let tau = tmin; tau <= tmax; tau++) if (cm[tau] < 0.15) { while (tau + 1 <= tmax && cm[tau + 1] < cm[tau]) tau++; best = tau; break; }
-    if (best < 0) { let m = Infinity; for (let tau = tmin; tau <= tmax; tau++) if (cm[tau] < m) { m = cm[tau]; best = tau; } }
-    const a = cm[best - 1], b = cm[best], cc = cm[best + 1], den = a - 2 * b + cc, off = den > 0 ? clamp((0.5 * (a - cc)) / den, -0.5, 0.5) : 0;
-    cmnd[t] = b;
-    if (b < 0.3 && e[t] > 0.12) f0[t] = fs / (best + off);
+    for (let tau = tmin; tau <= tmax; tau++) {
+      if (cm[tau] < 0.5 && cm[tau] < cm[tau - 1] && cm[tau] <= cm[tau + 1]) {
+        const a = cm[tau - 1], b = cm[tau], c = cm[tau + 1], den = a - 2 * b + c, off = den > 0 ? clamp((0.5 * (a - c)) / den, -0.5, 0.5) : 0;
+        cands[t].push({ f: fs / (tau + off), c: b });
+      }
+    }
+    cands[t].sort((p, q) => p.c - q.c); cands[t] = cands[t].slice(0, 5);
+    if (cands[t].length) cmnd[t] = cands[t][0].c;
   }
-  // Fix octave errors relative to the median, smooth, and drop isolated voiced frames
-  const voiced = [...f0].filter(v => v > 0).sort((a, b) => a - b);
-  if (voiced.length > 5) {
-    const med = voiced[Math.floor(voiced.length / 2)];
-    for (let t = 0; t < T; t++) if (f0[t] > 0) { if (f0[t] > 1.75 * med) f0[t] /= 2; else if (f0[t] < 0.58 * med && f0[t] * 2 < 500) f0[t] *= 2; }
+  // Rough median from confident frames, used as a weak prior
+  const conf = []; for (let t = 0; t < T; t++) if (cands[t][0] && cands[t][0].c < 0.2) conf.push(cands[t][0].f);
+  conf.sort((a, b) => a - b); const med = conf.length ? conf[Math.floor(conf.length / 2)] : 150;
+  // Viterbi over candidates plus an "unvoiced" state (index = list length)
+  const local = (t, k) => { const L = cands[t]; if (k === L.length) return e[t] < 0.12 ? 0 : 0.32; return L[k].c + 0.12 * Math.abs(Math.log2(L[k].f / med)) + (e[t] < 0.12 ? 0.5 : 0); };
+  const trans = (t, k, j) => { const A = cands[t - 1], B = cands[t], av = j < A.length, bv = k < B.length; if (av && bv) return 1.0 * Math.abs(Math.log2(B[k].f / A[j].f)); return av !== bv ? 0.2 : 0; };
+  let cost = Array.from({ length: cands[0].length + 1 }, (_, k) => local(0, k)); const back = [null];
+  for (let t = 1; t < T; t++) {
+    const n = cands[t].length + 1, nc = new Array(n), bp = new Int16Array(n);
+    for (let k = 0; k < n; k++) { let best = Infinity, arg = 0; for (let j = 0; j < cost.length; j++) { const v = cost[j] + trans(t, k, j); if (v < best) { best = v; arg = j; } } nc[k] = best + local(t, k); bp[k] = arg; }
+    cost = nc; back.push(bp);
   }
-  const sm = new Float64Array(T);
-  for (let t = 0; t < T; t++) {
-    if (!f0[t]) continue;
-    const win = []; for (let k = -2; k <= 2; k++) if (f0[t + k] > 0) win.push(f0[t + k]);
-    win.sort((a, b) => a - b); sm[t] = win[Math.floor(win.length / 2)];
-  }
-  for (let t = 0; t < T;) {
-    if (!sm[t]) { t++; continue; }
-    let u = t; while (u < T && sm[u]) u++;
-    if (u - t < 4) for (let k = t; k < u; k++) sm[k] = 0;
-    t = u;
-  }
-  return { f0: sm, cmnd };
+  const f0 = new Float64Array(T); let k = cost.indexOf(Math.min(...cost));
+  for (let t = T - 1; t >= 0; t--) { if (k < cands[t].length && cands[t][k].c < 0.35) f0[t] = cands[t][k].f; if (t > 0) k = back[t][k]; }
+  // Drop voiced runs shorter than 40 ms, then smooth lightly
+  for (let t = 0; t < T;) { if (!f0[t]) { t++; continue; } let u = t; while (u < T && f0[u]) u++; if (u - t < 4) for (let q = t; q < u; q++) f0[q] = 0; t = u; }
+  const sm = Float64Array.from(f0, (v, t) => { if (!v) return 0; const w = [f0[t - 1], v, f0[t + 1]].filter(q => q > 0).sort((a, b) => a - b); return w[Math.floor(w.length / 2)]; });
+  return { f0: sm, cmnd, median: med };
 }
 
 /* Linear prediction (Levinson–Durbin) on one windowed frame; returns predictor coefficients a[0..p] with a[0] = 1. */
@@ -198,20 +201,59 @@ export function pickFormants(env) {
   if (F[0] > 1300) return [0, 0, 0];
   return F;
 }
-function formantTrack(x, T, e) {
+/* Roots of the monic polynomial z^p + a1 z^(p−1) + … + ap (Durand–Kerner iteration). Returns [re, im] pairs. */
+function polyRoots(a) {
+  const p = a.length - 1, zr = new Float64Array(p), zi = new Float64Array(p);
+  for (let k = 0; k < p; k++) { const ang = (2 * Math.PI * k) / p + 0.4; zr[k] = 0.9 * Math.cos(ang); zi[k] = 0.9 * Math.sin(ang); }
+  for (let it = 0; it < 300; it++) {
+    let delta = 0;
+    for (let k = 0; k < p; k++) {
+      let pr = 1, pi = 0;
+      for (let j = 1; j <= p; j++) { const r = pr * zr[k] - pi * zi[k] + a[j], i = pr * zi[k] + pi * zr[k]; pr = r; pi = i; }
+      let dr = 1, di = 0;
+      for (let j = 0; j < p; j++) if (j !== k) { const ur = zr[k] - zr[j], ui = zi[k] - zi[j], r = dr * ur - di * ui, i = dr * ui + di * ur; dr = r; di = i; }
+      const den = dr * dr + di * di || 1e-30, qr = (pr * dr + pi * di) / den, qi = (pi * dr - pr * di) / den;
+      zr[k] -= qr; zi[k] -= qi; delta = Math.max(delta, Math.abs(qr) + Math.abs(qi));
+    }
+    if (delta < 1e-12) break;
+  }
+  return Array.from(zr, (r, k) => [r, zi[k]]);
+}
+/* Resample to a lower rate (low-pass, then linear interpolation). */
+function downsample(x, fsOut) {
+  const lp = biquad('lp', fsOut * 0.45, 0.707), y = filter(filter(filter(filter(x, lp), lp).reverse(), lp), lp).reverse(), r = FS / fsOut, n = Math.floor(x.length / r), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const p = i * r, k = Math.floor(p), f = p - k; out[i] = (y[k] || 0) * (1 - f) + (y[k + 1] || 0) * f; }
+  return out;
+}
+/* Formants F1–F3 at time t from the downsampled signal y (rate fsr): poles of a 10th-order linear predictor, as in Praat. */
+function formantsAt(y, fsr, t) {
+  const len = Math.round(0.03 * fsr), s = Math.round(t * fsr - len / 2), w = hamming(len), fr = new Float64Array(len);
+  for (let i = 0; i < len; i++) { const a = y[s + i] || 0, b = y[s + i - 1] || 0; fr[i] = (a - 0.94 * b) * w[i]; }
+  const L = lpc(fr, 10); if (!L) return [0, 0, 0];
+  const poles = polyRoots(L.a).filter(([, im]) => im > 0).map(([re, im]) => ({ f: (Math.atan2(im, re) * fsr) / (2 * Math.PI), bw: (-Math.log(Math.hypot(re, im)) * fsr) / Math.PI }))
+    .filter(p => p.f > 120 && p.f < fsr / 2 - 100 && p.bw < 450).sort((a, b) => a.f - b.f);
+  const F = [0, 0, 0], lim = [[150, 1200], [500, 3400], [1400, 4600]]; let k = 0;
+  for (const p of poles) { if (k > 2) break; if (p.f >= lim[k][0] && p.f <= lim[k][1] && (k === 0 || p.f > F[k - 1] + 150)) F[k++] = p.f; else if (k > 0 && p.f > lim[k][1]) break; }
+  return F;
+}
+function formantTrack(x, T, e, f0med) {
+  const ceiling = f0med > 165 ? 5500 : 5000, fsr = 2 * ceiling, y = downsample(x, fsr);
   const F = [new Float64Array(T), new Float64Array(T), new Float64Array(T)];
   for (let t = 0; t < T; t++) {
     if (e[t] < 0.25) continue;
-    const f = pickFormants(lpcEnvelope(x, frameTime(t)));
+    const f = formantsAt(y, fsr, frameTime(t));
     for (let k = 0; k < 3; k++) F[k][t] = f[k];
   }
-  // 5-frame median smoothing over frames that have a value
-  return F.map(arr => Float64Array.from(arr, (v, t) => {
+  const smooth = F.map(arr => Float64Array.from(arr, (v, t) => {
     if (!v) return 0;
     const w = []; for (let k = -2; k <= 2; k++) if (arr[t + k] > 0) w.push(arr[t + k]);
     w.sort((a, b) => a - b); return w[Math.floor(w.length / 2)];
   }));
+  smooth.signal = { y, fsr, ceiling };
+  return smooth;
 }
+/* Formants at time t using the same method as the tracks (for the spectrum view). */
+export function formantsAtTime(feat, t) { const s = feat.formants.signal; return formantsAt(s.y, s.fsr, t); }
 
 /* ——— Spectrogram for display ——— */
 /* kind 'wide' (5 ms window) or 'narrow' (40 ms window); 5 ms hop. Returns dB values, cols × bins. */
@@ -273,12 +315,13 @@ export function vocode(bands, chosen, len, seed = 1) {
   return out;
 }
 
-/* Envelope modulation spectrum (rhythm): amplitude envelope at 100 Hz → spectrum from 0.5 to 16 Hz. */
-export function modulationSpectrum(E) {
-  const amp = Array.from(E, v => Math.pow(10, v / 20)), m = amp.reduce((a, b) => a + b, 0) / amp.length;
-  const n = 4096, w = hann(amp.length), fr = amp.map((v, i) => (v - m) * w[i]);
-  const P = powerSpectrum(fr, n), df = 100 / n, out = [];
-  for (let k = Math.ceil(0.5 / df); k <= 16 / df; k++) out.push([k * df, P[k]]);
+/* Envelope modulation spectrum (rhythm): the loudness contour (dB, compressed, slow trends removed) → smoothed spectrum from 0.5 to 16 Hz. */
+export function modulationSpectrum(E, top) {
+  const n0 = E.length, env = Array.from(E, v => clamp((v - (top - 45)) / 45, 0, 1)), half = 15;
+  const hp = env.map((v, i) => { let s = 0, c = 0; for (let k = Math.max(0, i - half); k <= Math.min(n0 - 1, i + half); k++) { s += env[k]; c++; } return v - s / c; });
+  const n = 4096, w = hann(n0), P = powerSpectrum(hp.map((v, i) => v * w[i]), n), df = 100 / n, sig = 0.15 / df;
+  const sm = (k0) => { let s = 0, ws = 0; for (let k = Math.max(0, Math.round(k0 - 3 * sig)); k <= Math.round(k0 + 3 * sig); k++) { const g = Math.exp(-0.5 * ((k - k0) / sig) ** 2); s += g * P[k]; ws += g; } return s / ws; };
+  const out = []; for (let k = Math.ceil(0.5 / df); k <= 16 / df; k += 2) out.push([k * df, sm(k)]);
   const max = Math.max(...out.map(q => q[1])) || 1;
   return out.map(([f, p]) => [f, p / max]);
 }

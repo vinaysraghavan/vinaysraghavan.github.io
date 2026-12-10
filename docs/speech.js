@@ -51,7 +51,7 @@ function setup(cv, h) {
   return { ctx, w, h: H };
 }
 const hex = c => { c = c.replace('#', ''); if (c.length === 3) c = [...c].map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
-const mix = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const alpha = (c, a) => { const [r, g, b] = hex(c); return `rgba(${r},${g},${b},${a})`; };
 function niceStep(span, n) { const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
 function timeAxis(ctx, X, a, b, y, left, right, w) {
@@ -319,7 +319,7 @@ function stats() {
   const [a, b] = speechSpan(), inner = S.pauses.filter(p => p.start > a + 0.01 && p.end < b - 0.01), pauseT = inner.reduce((s, p) => s + p.end - p.start, 0);
   const span = Math.max(0.1, b - a), speak = Math.max(0.1, span - pauseT), syl = S.phones.filter(p => p.cls === 'vowel').length;
   const f0 = [...S.feat.f0].filter(v => v > 0), speechFrames = S.feat.e.filter(v => v > 0.15).length;
-  const mod = core.modulationSpectrum(S.feat.E.slice(frameOf(a), frameOf(b) + 1)), band = mod.filter(([f]) => f >= 1.5 && f <= 9), peak = band.reduce((m, q) => (q[1] > m[1] ? q : m), [0, 0]);
+  const mod = core.modulationSpectrum(S.feat.E.slice(frameOf(a), frameOf(b) + 1), S.feat.top), band = mod.filter(([f]) => f >= 2 && f <= 9), peak = band.reduce((m, q) => (q[1] > m[1] ? q : m), [0, 0]);
   return { span, speak, pauseT, nPause: inner.length, syl, words: S.words.length, phones: S.phones.length, rate: syl / span, artic: syl / speak, wpm: (S.words.length / span) * 60,
     f0med: median(f0), f0lo: quantile(f0, 0.05), f0hi: quantile(f0, 0.95), voiced: f0.length / Math.max(1, speechFrames), mod, modPeak: peak[0] };
 }
@@ -501,7 +501,7 @@ function selectRange(a, b) { S.ex.sel = [a, b]; S.ex.cursor = a; if (a < S.ex.vi
 
 /* ——— Spectrum at one moment ——— */
 function drawSpectrum(cv, t, h, compact) {
-  const { ctx, w } = setup(cv, h), x = S.x, spec = core.spectrumAt(x, t), env = core.lpcEnvelope(x, t), F = core.pickFormants(env), fr = S.feat.f0[frameOf(t)];
+  const { ctx, w } = setup(cv, h), x = S.x, spec = core.spectrumAt(x, t), env = core.lpcEnvelope(x, t), F = core.formantsAtTime(S.feat, t), fr = S.feat.f0[frameOf(t)];
   const L = { l: compact ? 6 : 40, r: 8, t: compact ? 6 : 14, b: compact ? 6 : 26 }, fmax = 8000, X = f => L.l + (f / fmax) * (w - L.l - L.r);
   const top = Math.max(...spec) + 4, lo = top - 70, Y = v => L.t + (1 - clamp((v - lo) / (top - lo), 0, 1)) * (h - L.t - L.b);
   const hz = FS / 1024;
@@ -746,7 +746,7 @@ function renderPitch() {
   [60, 80, 100, 125, 150, 200, 250, 300, 400, 500, 600].filter(v => v >= lo && v <= hi).forEach(v => { ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(L.l, Y(v)); ctx.lineTo(w - L.r, Y(v)); ctx.stroke(); ctx.globalAlpha = 1; ctx.fillText(String(v), L.l - 6, Y(v)); });
   ctx.save(); ctx.translate(12, (L.t + h - L.b) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('pitch (Hz)', 0, 0); ctx.restore();
   ctx.fillStyle = alpha(COL.cls.sil, 0.18); S.pauses.forEach(p => ctx.fillRect(X(p.start), L.t, X(p.end) - X(p.start), h - L.t - L.b));
-  if (med) { ctx.setLineDash([4, 4]); ctx.strokeStyle = alpha(COL.f0, 0.6); ctx.beginPath(); ctx.moveTo(L.l, Y(med)); ctx.lineTo(w - L.r, Y(med)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = COL.f0; ctx.textAlign = 'left'; ctx.fillText(`median ${Math.round(med)} Hz`, L.l + 4, Y(med) - 9); }
+  if (med) { ctx.setLineDash([4, 4]); ctx.strokeStyle = alpha(COL.f0, 0.6); ctx.beginPath(); ctx.moveTo(L.l, Y(med)); ctx.lineTo(w - L.r, Y(med)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = COL.f0; ctx.textAlign = 'right'; ctx.fillText(`median ${Math.round(med)} Hz`, w - L.r - 4, Y(med) + 9); }
   ctx.strokeStyle = COL.f0; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); let pen = false;
   for (let t = 0; t < T; t++) { const v = f0[t]; if (v > 0) { const x = X(core.frameTime(t)), y = Y(clamp(v, lo, hi)); pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; } else pen = false; }
   ctx.stroke();
@@ -785,7 +785,7 @@ function renderRhythm(st) {
   ctx.font = FONT; ctx.fillStyle = COL.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.strokeStyle = COL.rule;
   [0.5, 1, 2, 4, 8, 16].forEach(f => { ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(X(f), L.t); ctx.lineTo(X(f), h - L.b); ctx.stroke(); ctx.globalAlpha = 1; ctx.fillText(String(f), X(f), h - L.b + 4); });
   ctx.fillText('modulation frequency (Hz, per second)', (L.l + w - L.r) / 2, h - 13);
-  ctx.fillStyle = COL.accent; ctx.fillText('typical syllable rates', (X(3) + X(6)) / 2, L.t + 2);
+  ctx.fillStyle = COL.accent; ctx.textBaseline = 'bottom'; ctx.fillText('typical syllable rates', (X(3) + X(6)) / 2, h - L.b - 3); ctx.textBaseline = 'top';
   ctx.beginPath(); st.mod.forEach(([f, v], i) => (i ? ctx.lineTo(X(f), Y(v)) : ctx.moveTo(X(f), Y(v)))); ctx.strokeStyle = COL.c3; ctx.lineWidth = 2.2; ctx.stroke();
   ctx.lineTo(X(16), Y(0)); ctx.lineTo(X(0.5), Y(0)); ctx.closePath(); ctx.fillStyle = alpha(COL.c3, 0.15); ctx.fill();
   if (st.modPeak) { const v = st.mod.find(q => q[0] >= st.modPeak)?.[1] ?? 1; ctx.fillStyle = COL.ink; ctx.beginPath(); ctx.arc(X(st.modPeak), Y(v), 4, 0, 6.283); ctx.fill(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(`${st.modPeak.toFixed(1)} Hz`, X(st.modPeak) + 7, Y(v)); }

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tools · Vinay Raghavan</title>
+  <meta name="description" content="Free tools by Vinay Raghavan that run in your browser: a webcam eye tracker and a speech analyzer.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/tools.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tools · Vinay Raghavan">
+  <meta property="og:description" content="Free tools by Vinay Raghavan that run in your browser: a webcam eye tracker and a speech analyzer.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/tools.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html">teaching</a></li>
+      <li><a href="tools.html" aria-current="page">tools</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <header class="page-head">
+    <h1>Tools</h1>
+    <p>Small research tools that run entirely in your browser. Nothing you record leaves your device.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 12 H60 L66 12 L70 5 L76 19 L80 12 H130 C134 12 136 6 140 6 C144 6 146 18 150 18 C154 18 156 12 160 12 H256"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <section class="tool-list">
+    <a class="tool-card" href="speech.html">
+      <svg class="tool-art" viewBox="0 0 160 100" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6">
+          <path class="acc" d="M8 30 H24 C27 30 28 18 31 18 C34 18 35 42 38 42 C41 42 42 22 45 22 C48 22 49 38 52 38 C55 38 56 30 60 30 H76 C79 30 80 24 82 24 C84 24 85 36 87 36 C89 36 90 30 94 30 H108 C111 30 112 14 115 14 C118 14 119 46 122 46 C125 46 126 20 129 20 C132 20 133 36 136 36 C139 36 140 30 152 30"/>
+        </g>
+        <g class="bars">
+          <rect x="24" y="58" width="5" height="34"/><rect x="31" y="66" width="5" height="26"/><rect x="38" y="62" width="5" height="30"/><rect x="45" y="72" width="5" height="20"/><rect x="52" y="68" width="5" height="24"/>
+          <rect x="78" y="76" width="5" height="16"/><rect x="85" y="70" width="5" height="22"/>
+          <rect x="110" y="56" width="5" height="36"/><rect x="117" y="64" width="5" height="28"/><rect x="124" y="60" width="5" height="32"/><rect x="131" y="74" width="5" height="18"/>
+        </g>
+      </svg>
+      <div>
+        <h2 class="tool-name">Speech analyzer</h2>
+        <p>Record yourself or pick an example, and see how speech breaks down: the sound into frequency bands, as the ear
+        splits it, and the words into syllables and phonemes, each lined up in time. Includes pitch, formants, the vowel space,
+        a noise vocoder, and downloads for Praat.</p>
+        <span class="more">Open the speech analyzer</span>
+      </div>
+    </a>
+    <a class="tool-card" href="eyetracking.html">
+      <svg class="tool-art" viewBox="0 0 160 100" aria-hidden="true">
+        <rect x="16" y="10" width="128" height="80" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <g class="dots">
+          <circle cx="30" cy="22" r="3"/><circle cx="80" cy="22" r="3"/><circle cx="130" cy="22" r="3"/>
+          <circle cx="30" cy="50" r="3"/><circle cx="130" cy="50" r="3"/>
+          <circle cx="30" cy="78" r="3"/><circle cx="80" cy="78" r="3"/><circle cx="130" cy="78" r="3"/>
+        </g>
+        <path class="acc" d="M44 66 C52 40 66 58 74 44 C82 30 96 36 104 52 C110 64 118 40 120 34" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+        <g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M66 50 C72 42 88 42 94 50 C88 58 72 58 66 50 Z"/></g>
+        <circle class="pupil" cx="80" cy="50" r="4.5"/>
+      </svg>
+      <div>
+        <h2 class="tool-name">Webcam eye tracker</h2>
+        <p>Calibrate an eye tracker using only your webcam, record where you look on the screen, and download your own gaze data.</p>
+        <span class="more">Open the eye tracker</span>
+      </div>
+    </a>
+  </section>
+</main>
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York ·
+  <a href="mailto:vinaysraghavan@gmail.com">vinaysraghavan@gmail.com</a>
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>
