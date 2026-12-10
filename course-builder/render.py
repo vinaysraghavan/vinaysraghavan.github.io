@@ -25,7 +25,7 @@ def li(items, indent=10):
 
 def make_head(docs, title, desc, url, script, progress_key):
     teaching = (docs / "teaching.html").read_text()
-    head = teaching[:teaching.index("<main>")]
+    head = teaching[:teaching.index("<main")]
     foot = teaching[teaching.index("</main>"):].replace("</main>\n", "", 1)
     head = re.sub(r"<title>.*?</title>", f"<title>{title} · Vinay Raghavan</title>", head)
     for prop in ['name="description"', 'property="og:description"']:
@@ -191,7 +191,7 @@ def build(docs, fname, head, foot, weeks, *, h1, sub, wave, about, meta, outcome
     read_html = "\n".join(f"      <li>{r}</li>" for r in readings)
     ideas = "\n".join(f"      <li>{x}</li>" for x in project["ideas"])
 
-    body = f"""<main>
+    body = f"""<main id="main">
   <header class="page-head">
     <h1>{h1}</h1>
     <p>{sub}</p>

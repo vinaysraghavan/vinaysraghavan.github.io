@@ -443,3 +443,17 @@ footer {
 .tool-art .dots circle { fill: var(--rule); }
 .tool-art .pupil { fill: var(--accent); }
 @media (max-width: 600px) { .tool-card { grid-template-columns: 1fr; } .tool-art { max-width: 12rem; } }
+
+/* ——— Skip link: hidden until focused ——— */
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 20;
+  padding: 0.4rem 0.9rem;
+  background: var(--bg-soft);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  text-decoration: none;
+}
+.skip:focus { top: 0.6rem; }
