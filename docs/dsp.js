@@ -168,7 +168,7 @@
       } },
     ],
     canvases: [
-      { id: 'over', label: 'x[k] (teal) and the flipped, shifted impulse response h[n − k] (terracotta)', h: 180 },
+      { id: 'over', label: 'x[k] (teal) and the flipped, shifted impulse response h[n − k] (orange)', h: 180 },
       { id: 'out', label: 'Output y[n] = Σₖ x[k]·h[n − k]; the current sample is enlarged', h: 170 },
     ],
     draw: (s, cv, T) => {
@@ -197,30 +197,35 @@
   };
 
   /* Week 5: poles and zeros */
+  /* Set pole/zero state (angles in units of π), keeping the sliders in sync, then redraw. */
+  function setPZ(T, o) { for (const [k, v] of Object.entries(o)) T.set(k, typeof v === 'number' ? Math.round(v * 100) / 100 : v); T.draw(); }
   TOOLS.polezero = {
     controls: [
       { k: 'usePole', type: 'check', label: 'Pole pair', v: true },
       { k: 'useZero', type: 'check', label: 'Zero pair', v: true },
-      { type: 'button', label: 'Resonator', click: T => { Object.assign(T.pz, { pr: 0.95, pt: Math.PI / 4 }); T.set('usePole', true); T.set('useZero', false); T.draw(); } },
-      { type: 'button', label: 'Notch', click: T => { Object.assign(T.pz, { pr: 0.9, pt: Math.PI / 3, zr: 1, zt: Math.PI / 3 }); T.set('usePole', true); T.set('useZero', true); T.draw(); } },
-      { type: 'button', label: 'Lowpass', click: T => { Object.assign(T.pz, { pr: 0.8, pt: 0.15, zr: 1, zt: Math.PI }); T.set('usePole', true); T.set('useZero', true); T.draw(); } },
-      { type: 'button', label: 'Unstable', click: T => { Object.assign(T.pz, { pr: 1.04, pt: Math.PI / 6 }); T.set('usePole', true); T.draw(); } },
+      { k: 'pr', type: 'range', label: 'Pole radius r', min: 0, max: 1.4, step: 0.01, v: 0.9 },
+      { k: 'pt', type: 'range', label: 'Pole angle θ', min: 0, max: 1, step: 0.01, v: 0.25, f: v => '±' + v + 'π' },
+      { k: 'zr', type: 'range', label: 'Zero radius', min: 0, max: 1.4, step: 0.01, v: 1 },
+      { k: 'zt', type: 'range', label: 'Zero angle', min: 0, max: 1, step: 0.01, v: 0.75, f: v => '±' + v + 'π' },
+      { type: 'button', label: 'Resonator', click: T => { setPZ(T, { pr: 0.95, pt: 0.25, usePole: true, useZero: false }); } },
+      { type: 'button', label: 'Notch', click: T => { setPZ(T, { pr: 0.9, pt: 1 / 3, zr: 1, zt: 1 / 3, usePole: true, useZero: true }); } },
+      { type: 'button', label: 'Lowpass', click: T => { setPZ(T, { pr: 0.8, pt: 0.05, zr: 1, zt: 1, usePole: true, useZero: true }); } },
+      { type: 'button', label: 'Unstable', click: T => { setPZ(T, { pr: 1.04, pt: 1 / 6, usePole: true }); } },
     ],
     canvases: [
-      { id: 'pz', label: 'z-plane: drag the poles (×) and zeros (○). Dashed circle = unit circle', half: true, square: true, h: 260 },
+      { id: 'pz', label: 'z-plane: drag the poles (×) and zeros (○), or use the sliders. Dashed circle = unit circle', half: true, square: true, h: 260 },
       { id: 'mag', label: 'Magnitude response |H(e^{jω})| (dB, normalized)', half: true, h: 260 },
       { id: 'imp', label: 'Impulse response h[n]', h: 150 },
     ],
     init: T => {
-      T.pz = { pr: 0.9, pt: Math.PI / 4, zr: 1, zt: (3 * Math.PI) / 4 };
       const cv = T.cv.pz;
       cv.style.touchAction = 'none'; cv.style.cursor = 'grab';
       const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
       cv.addEventListener('pointerdown', e => {
         if (!T.map) return;
-        const [mx, my] = pos(e), z = T.pz, cand = [];
-        if (T.state.usePole) cand.push(['p', z.pr, z.pt], ['p', z.pr, -z.pt]);
-        if (T.state.useZero) cand.push(['z', z.zr, z.zt], ['z', z.zr, -z.zt]);
+        const [mx, my] = pos(e), s = T.state, cand = [];
+        if (s.usePole) cand.push(['p', s.pr, s.pt * Math.PI], ['p', s.pr, -s.pt * Math.PI]);
+        if (s.useZero) cand.push(['z', s.zr, s.zt * Math.PI], ['z', s.zr, -s.zt * Math.PI]);
         let best = null, bd = 18;
         for (const [kind, r, t] of cand) {
           const [px, py] = T.map.P(r * Math.cos(t), r * Math.sin(t)), d = Math.hypot(px - mx, py - my);
@@ -230,15 +235,14 @@
       });
       cv.addEventListener('pointermove', e => {
         if (!T.drag) return;
-        const [re, im] = T.map.inv(...pos(e)), r = Math.min(Math.hypot(re, im), 1.4), t = Math.abs(Math.atan2(im, re));
-        if (T.drag === 'p') { T.pz.pr = r; T.pz.pt = t; } else { T.pz.zr = r; T.pz.zt = t; }
-        T.draw();
+        const [re, im] = T.map.inv(...pos(e)), r = Math.min(Math.hypot(re, im), 1.4), t = Math.abs(Math.atan2(im, re)) / Math.PI;
+        setPZ(T, T.drag === 'p' ? { pr: r, pt: t } : { zr: r, zt: t });
       });
       const end = () => { T.drag = null; cv.style.cursor = 'grab'; };
       cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
     },
     draw: (s, cv, T) => {
-      const z = T.pz;
+      const z = { pr: s.pr, pt: s.pt * Math.PI, zr: s.zr, zt: s.zt * Math.PI };
       const b = s.useZero ? [1, -2 * z.zr * Math.cos(z.zt), z.zr * z.zr] : [1];
       const a = s.usePole ? [1, -2 * z.pr * Math.cos(z.pt), z.pr * z.pr] : [1];
       const zeros = s.useZero ? [[z.zr * Math.cos(z.zt), z.zr * Math.sin(z.zt)], [z.zr * Math.cos(z.zt), -z.zr * Math.sin(z.zt)]] : [];
@@ -253,7 +257,7 @@
       const hn = Array.from(lfilter(b, a, x)), lim = Math.max(1, ...hn.map(Math.abs)) * 1.1;
       plot(cv.imp, { xlim: [-1, 50], ylim: [-lim, lim], xlabel: 'n', series: [{ y: hn, type: 'stem', color: C.c2, r: 2 }] });
       const parts = [];
-      if (s.usePole) parts.push(`poles at r = ${round(z.pr)}, θ = ±${round(z.pt / Math.PI)}π → ${z.pr < 1 ? 'stable (inside the unit circle)' : z.pr === 1 ? 'marginally stable' : 'UNSTABLE: h[n] grows without bound'}`);
+      if (s.usePole) parts.push(`poles at r = ${round(z.pr)}, θ = ±${round(z.pt / Math.PI)}π → ${z.pr < 1 ? 'stable (inside the unit circle)' : Math.abs(z.pr - 1) < 1e-9 ? 'marginally stable' : 'UNSTABLE: h[n] grows without bound'}`);
       if (s.useZero) parts.push(`zeros at r = ${round(z.zr)}, θ = ±${round(z.zt / Math.PI)}π`);
       T.out.textContent = parts.join(' · ') || 'No poles or zeros: H(z) = 1 passes everything unchanged.';
     },
@@ -836,7 +840,7 @@
     ],
     canvases: [
       { id: 'bf', label: 'Radix-2 butterfly diagram: inputs in bit-reversed order (left) become the DFT X[k] (right). Values shown at every node', h: 340 },
-      { id: 'ops', label: 'Complex multiplications vs. N (log scale): direct DFT N² (purple) vs. FFT (N/2)·log₂N (terracotta)', h: 200 },
+      { id: 'ops', label: 'Complex multiplications vs. N (log scale): direct DFT N² (purple) vs. FFT (N/2)·log₂N (orange)', h: 200 },
     ],
     draw: (s, cv, T) => {
       const x = { imp: [1, 0, 0, 0, 0, 0, 0, 0], dc: [1, 1, 1, 1, 1, 1, 1, 1], cos: range(8, n => Math.cos(TAU * n / 8)), alt: range(8, n => (n % 2 ? -1 : 1)), ramp: range(8, n => n) }[s.inp];
@@ -987,7 +991,7 @@
       { k: 'cyc', type: 'range', label: 'Wavelet cycles', min: 3, max: 20, step: 1, v: 7 },
     ],
     canvases: [
-      { id: 'w', label: 'Morlet wavelets at 20 Hz (teal) and 200 Hz (terracotta): same number of cycles, so very different durations', h: 120 },
+      { id: 'w', label: 'Morlet wavelets at 20 Hz (teal) and 200 Hz (orange): same number of cycles, so very different durations', h: 120 },
       { id: 'S', label: 'Scalogram, log frequency axis: brighter = more energy (50 dB range)', h: 260 },
     ],
     draw: (s, cv, T) => {

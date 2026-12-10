@@ -107,7 +107,7 @@
       { k: 'sens', type: 'range', label: 'Sensitivity P(+ | sick)', min: 50, max: 99.9, step: 0.1, v: 95, f: v => v + '%' },
       { k: 'spec', type: 'range', label: 'Specificity P(− | healthy)', min: 50, max: 99.9, step: 0.1, v: 95, f: v => v + '%' },
     ],
-    canvases: [{ id: 'g', label: '1,000 people tested. Terracotta = sick and test positive · outlined = sick but missed · teal = healthy but test positive · grey = healthy and negative', h: 300 }],
+    canvases: [{ id: 'g', label: '1,000 people tested. Orange = sick and test positive · outlined = sick but missed · teal = healthy but test positive · grey = healthy and negative', h: 300 }],
     draw: (s, cv, T) => {
       const N = 1000, sick = Math.round(N * s.prev / 100), tp = Math.round(sick * s.sens / 100), fn = sick - tp;
       const fp = Math.round((N - sick) * (1 - s.spec / 100)), tn = N - sick - fp;
@@ -219,7 +219,7 @@
     ],
     canvases: [
       { id: 'm', label: 'Sample mean over 3,000 repeated experiments (line = predicted spread σ/√n)', half: true, h: 220 },
-      { id: 'v', label: 'Variance estimates: divide by n (terracotta) vs. n − 1 (teal). Dashed = true variance', half: true, h: 220 },
+      { id: 'v', label: 'Variance estimates: divide by n (orange) vs. n − 1 (teal). Dashed = true variance', half: true, h: 220 },
     ],
     draw: (s, cv, T) => {
       const D = makeDist(s.d, 0, 1), r = rng(T), M = 3000, means = [], vb = [], vu = [];
@@ -308,7 +308,7 @@
       { k: 'conf', type: 'select', label: 'Confidence level', v: 95, opts: [[80, '80%'], [90, '90%'], [95, '95%'], [99, '99%']] },
       reseed,
     ],
-    canvases: [{ id: 'c', label: '50 repeated experiments, each giving an interval x̄ ± z·s/√n. Teal = covers the true mean (dashed); terracotta = misses', h: 330 }],
+    canvases: [{ id: 'c', label: '50 repeated experiments, each giving an interval x̄ ± z·s/√n. Teal = covers the true mean (dashed); orange = misses', h: 330 }],
     draw: (s, cv, T) => {
       const z = { 80: 1.2816, 90: 1.6449, 95: 1.96, 99: 2.5758 }[s.conf], r = rng(T), mu = s.d === 'bern' ? 0.1 : 0;
       const draw1 = s.d === 'bern' ? () => (r() < 0.1 ? 1 : 0) : s.d === 'exponential' ? () => -Math.log(1 - r()) - 1 : () => randn(r);
@@ -449,7 +449,7 @@
       reseed,
     ],
     canvases: [
-      { id: 'x', label: 'Sensor A (teal) and sensor B (terracotta): the same source, delayed, each with its own noise', h: 150 },
+      { id: 'x', label: 'Sensor A (teal) and sensor B (orange): the same source, delayed, each with its own noise', h: 150 },
       { id: 'c', label: 'Cross-correlation vs. lag: the peak estimates the delay (dashed = true delay)', h: 210 },
     ],
     draw: (s, cv, T) => {
@@ -641,7 +641,7 @@
       { k: 'th', type: 'range', label: 'Decision threshold', min: -3, max: 6, step: 0.05, v: 1 },
     ],
     canvases: [
-      { id: 'p', label: 'Noise only (H₀, teal) and signal + noise (H₁, terracotta). Shaded: false alarms (teal) and detections (terracotta)', half: true, h: 240 },
+      { id: 'p', label: 'Noise only (H₀, teal) and signal + noise (H₁, orange). Shaded: false alarms (teal) and detections (orange)', half: true, h: 240 },
       { id: 'r', label: 'ROC curve: detection rate vs. false-alarm rate as the threshold moves', half: true, square: true, h: 240 },
     ],
     draw: (s, cv, T) => {
@@ -704,8 +704,8 @@
       reseed,
     ],
     canvases: [
-      { id: 't', label: 'Clean signal (dashed), noisy measurement (thin), Wiener estimate (terracotta), lowpass estimate (purple)', h: 220 },
-      { id: 'f', label: 'Signal spectrum (terracotta), noise level (teal), and the Wiener gain S/(S + N) (dashed, right scale 0–1 mapped to 0 to −40 dB)', h: 200 },
+      { id: 't', label: 'Clean signal (dashed), noisy measurement (thin), Wiener estimate (orange), lowpass estimate (purple)', h: 220 },
+      { id: 'f', label: 'Signal spectrum (orange), noise level (teal), and the Wiener gain S/(S + N) (dashed, right scale 0–1 mapped to 0 to −40 dB)', h: 200 },
     ],
     draw: (s, cv, T) => {
       const r = rng(T), N = 4096, Gm = k => { const f = Math.min(k, N - k) / N; return 1 / Math.sqrt(1 + (f / s.fc) ** 4); };

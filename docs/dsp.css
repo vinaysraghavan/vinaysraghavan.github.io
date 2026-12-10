@@ -1,4 +1,4 @@
-/* Interactive DSP syllabus: page-specific styles (builds on style.css) */
+/* Interactive course pages (dsp.html, rsn.html): page-specific styles (builds on style.css) */
 :root { --c2: #2f7a87; --c3: #7a62a8; }
 @media (prefers-color-scheme: dark) {
   :root { --c2: #6cb8c4; --c3: #b39ddb; }
@@ -8,7 +8,7 @@ body.wide { --measure: 52rem; }
 
 .course-meta {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
   gap: 0.75rem 1.5rem;
   margin: 1.5rem 0 0;
   font-size: 0.95rem;
@@ -153,3 +153,66 @@ body.wide { --measure: 52rem; }
 .schedule .sched-classes a:hover { color: var(--accent); }
 .sched-classes li.done::after { content: " ✓"; color: var(--c2); }
 @media (max-width: 640px) { .class-cols { grid-template-columns: 1fr; } }
+
+/* ——— Learning design: key idea, predict-first prompts, retrieval checks ——— */
+/* Keep running prose at a comfortable line length (~70–85 characters); demos and tables use the full width. */
+body.wide :is(.page-head, #overview, #project) > :is(p, ul, ol),
+body.wide .week > :is(.week-goal),
+body.wide .class > :is(.try-note, ol.try),
+body.wide .assignment p,
+body.wide .self-study { max-width: 42rem; }
+
+.key-idea {
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+  padding: 0.75rem 1.1rem;
+  margin: 0 0 1.25rem;
+}
+.key-idea b { color: var(--c2); font-weight: 500; font-variant: small-caps; letter-spacing: 0.05em; display: block; margin-bottom: 0.15rem; }
+.key-idea p { margin: 0; max-width: 46rem; }
+
+.try-note { font-size: 0.95rem; color: var(--ink-soft); margin: 0 0 0.5rem; }
+ol.try li { margin-bottom: 0.3rem; }
+
+.check {
+  margin-top: 1.5rem;
+  background: var(--bg-soft);
+  border-left: 3px solid var(--c2);
+  border-radius: 0 0.6rem 0.6rem 0;
+  padding: 0.1rem 1.1rem 0.85rem;
+}
+.check h4 { margin-top: 0.85rem !important; }
+.check > p { margin: 0 0 0.25rem; max-width: 46rem; }
+.check details { margin-top: 0.5rem; border-top: 0; padding-top: 0; }
+.check summary { font-size: 0.95rem; }
+.check details[open] summary { margin-bottom: 0.4rem; }
+.check details p { margin: 0; max-width: 46rem; }
+
+.plan li.review { color: var(--ink-soft); }
+
+.week-head .outcomes { font-size: 0.85rem; color: var(--ink-soft); }
+.week-head .outcomes a, .sched-outcomes a { color: var(--ink-soft); }
+.schedule td.sched-outcomes { white-space: nowrap; font-size: 0.85rem; color: var(--ink-soft); text-align: right; }
+.schedule th:last-child { text-align: right; }
+.outcomes-list li { margin-bottom: 0.35rem; }
+.outcomes-list li:target { background: var(--bg-soft); border-radius: 0.3rem; }
+.note { font-size: 0.95rem; color: var(--ink-soft); }
+ol.rhythm li { margin-bottom: 0.35rem; }
+
+.rubric { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 0.5rem 0 1rem; }
+.rubric th, .rubric td { text-align: left; vertical-align: top; padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1px solid var(--rule); }
+.rubric thead th { font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); font-weight: 400; }
+.rubric tbody th { font-weight: 500; white-space: nowrap; }
+.rubric td:nth-child(2) { white-space: nowrap; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* Visible keyboard focus everywhere on the course pages */
+body.wide :is(a, button, select, input, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+}
+
+@media (max-width: 640px) {
+  .schedule td.sched-outcomes, .schedule th:last-child { display: none; }
+  .rubric tbody th { white-space: normal; }
+}
