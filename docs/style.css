@@ -178,16 +178,6 @@ h3 {
   display: block;
 }
 
-.portrait-wrap { margin: 0; }
-.portrait-wrap figcaption {
-  margin-top: 0.85rem;
-  font-size: 0.75rem;
-  font-style: italic;
-  line-height: 1.3;
-  color: var(--ink-soft);
-  text-align: center;
-}
-
 /* ——— Inner page header ——— */
 .page-head { padding-top: 4rem; }
 .page-head h1 {
@@ -227,6 +217,25 @@ h3 {
 }
 .project p { margin: 0 0 0.75rem; }
 .project .small a { white-space: nowrap; }
+
+/* ——— Figures in project cards ——— */
+.fig { margin: 0.25rem 0 1rem; }
+.fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+.fig-narrow { max-width: 24rem; margin-left: auto; margin-right: auto; }
+.fig figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
 
 /* ——— Little link pills on papers ——— */
 .extras { font-size: 0.85rem; }
@@ -349,8 +358,7 @@ footer {
 
 @media (max-width: 540px) {
   .intro { grid-template-columns: 1fr; }
-  .intro .portrait-wrap { max-width: 10rem; grid-row: 1; }
-  .portrait-wrap figcaption { text-align: left; }
+  .intro .portrait { max-width: 10rem; grid-row: 1; }
   .news li { grid-template-columns: 1fr; gap: 0; }
   body { font-size: 1.05rem; }
   .entry { grid-template-columns: 1fr; }
