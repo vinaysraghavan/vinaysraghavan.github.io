@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speech analyzer · Vinay Raghavan</title>
+  <meta name="description" content="Record your voice or pick an example, and see how speech breaks down into frequencies, pitch, formants, words, and phonemes. Everything runs in your browser.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/speech.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Speech analyzer · Vinay Raghavan">
+  <meta property="og:description" content="Record your voice or pick an example, and see how speech breaks down into frequencies, pitch, formants, words, and phonemes. Everything runs in your browser.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/speech.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="speech.css">
+  <script type="module" src="speech.js"></script>
+</head>
+<body class="sp-page">
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html">teaching</a></li>
+      <li><a href="tools.html" aria-current="page">tools</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <header class="page-head">
+    <p class="crumb"><a href="tools.html">Tools</a></p>
+    <h1>Speech analyzer</h1>
+    <p>Pick an example or record your own voice, and see how speech breaks down: from sound into frequencies, and from words into the individual sounds of language.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 12 H40 C44 12 45 4 48 4 C51 4 52 20 55 20 C58 20 59 6 62 6 C65 6 66 17 69 17 C72 17 73 9 76 9 C79 9 80 14 83 14 C86 14 86 12 90 12 H120 C123 12 124 8 126 8 C128 8 129 16 131 16 C133 16 134 10 136 10 C138 10 139 13 142 12 H170 C174 12 175 2 178 2 C181 2 182 22 185 22 C188 22 189 5 192 5 C195 5 196 18 199 18 C202 18 203 10 206 10 C209 10 210 13 214 12 H256"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <div class="callout privacy">
+    <p><b>Private by design.</b> Your recording is analyzed entirely in your browser. It is never uploaded or stored, and this site has no server to send it to.
+    If you choose automatic transcription, a speech recognition model is downloaded once from <a href="https://huggingface.co/Xenova/whisper-tiny.en">Hugging Face</a> and runs on your device.</p>
+  </div>
+
+  <section id="sp-app" class="sp-app" data-state="empty" aria-label="Speech analyzer">
+    <noscript><p>The speech analyzer needs JavaScript.</p></noscript>
+
+    <div class="sp-step" id="step-source">
+      <h2><span class="n">1</span> Choose some speech</h2>
+      <div class="sp-sources">
+        <div class="sp-card">
+          <h3>Hear an example</h3>
+          <p>The opening of the Gettysburg Address, read by two <a href="https://librivox.org/the-gettysburg-address-150th-anniversary-by-abraham-lincoln/">LibriVox</a> volunteers with very different voices.</p>
+          <div class="btn-row">
+            <button type="button" data-preset="amb">Ann Boulais</button>
+            <button type="button" data-preset="dj">Drew Johnson</button>
+          </div>
+        </div>
+        <div class="sp-card">
+          <h3>Record yourself</h3>
+          <p>Say a sentence or two, up to 30 seconds, somewhere quiet. Hold the device about a forearm’s length away.</p>
+          <div class="btn-row">
+            <button type="button" id="sp-rec" class="primary"><span class="dot" aria-hidden="true"></span><span class="label">Record</span></button>
+            <span id="sp-timer" class="sp-timer" aria-live="off"></span>
+          </div>
+          <canvas id="sp-meter" class="sp-meter" aria-hidden="true"></canvas>
+          <details class="sp-prompts">
+            <summary>Need something to say?</summary>
+            <ul id="sp-prompts"></ul>
+          </details>
+        </div>
+        <div class="sp-card">
+          <h3>Upload a file</h3>
+          <p>Any audio file your browser can play (WAV, MP3, M4A, OGG, …). The first 30 seconds are analyzed.</p>
+          <label class="sp-file"><input type="file" id="sp-file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm"><span>Choose a file</span></label>
+        </div>
+      </div>
+      <div id="sp-loaded" class="sp-loaded" hidden>
+        <button type="button" id="sp-play-src" class="quiet" aria-label="Play the sample">▶ Play</button>
+        <canvas id="sp-mini" class="sp-mini" aria-hidden="true"></canvas>
+        <span id="sp-src-name" class="sp-src-name"></span>
+      </div>
+      <p id="sp-src-status" class="sp-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="sp-step" id="step-text">
+      <h2><span class="n">2</span> What was said?</h2>
+      <p>Type the words exactly as spoken, or transcribe them automatically. The transcript lets the analyzer find each word and each speech sound in time.
+      You can also skip it and see the acoustic analysis alone.</p>
+      <label for="sp-text" class="sr-only">Transcript</label>
+      <textarea id="sp-text" rows="2" placeholder="Type what was said…" spellcheck="true"></textarea>
+      <div class="btn-row">
+        <button type="button" id="sp-asr">Transcribe automatically</button>
+        <button type="button" id="sp-analyze" class="primary">Analyze</button>
+      </div>
+      <p class="sp-note">Automatic transcription works for English. The first time, it downloads a 40 MB model (<a href="https://github.com/openai/whisper">Whisper</a> tiny) that then runs on your device.</p>
+      <p id="sp-text-status" class="sp-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div id="sp-results" class="sp-results" hidden>
+    <section class="sp-panel" id="overview" aria-labelledby="h-overview">
+      <h2 id="h-overview">At a glance</h2>
+      <div id="sp-summary" class="sp-summary"></div>
+    </section>
+
+    <section class="sp-panel" id="explore" aria-labelledby="h-explore">
+      <h2 id="h-explore">Sound and words, in time</h2>
+      <p class="lede">The waveform is the sound itself: air pressure over time. The spectrogram below it shows which frequencies are present at each moment (darker = louder),
+      with the words and speech sounds (phonemes) lined up underneath. Click anywhere to hear from that point, drag to select a stretch, or click a word or sound to hear it alone.</p>
+      <div class="sp-toolbar" role="toolbar" aria-label="Spectrogram controls">
+        <div class="grp">
+          <button type="button" id="ex-play" class="primary" aria-label="Play">▶ Play</button>
+          <button type="button" id="ex-zoom" title="Zoom to the selection">Zoom in</button>
+          <button type="button" id="ex-all">Show all</button>
+        </div>
+        <div class="grp seg" role="group" aria-label="Spectrogram type">
+          <button type="button" data-kind="wide" aria-pressed="true" title="5 ms window: sharp in time, shows formants as dark bands">Wideband</button>
+          <button type="button" data-kind="narrow" aria-pressed="false" title="40 ms window: sharp in frequency, shows individual harmonics">Narrowband</button>
+        </div>
+        <div class="grp seg" role="group" aria-label="Frequency scale">
+          <button type="button" data-scale="lin" aria-pressed="true">Linear Hz</button>
+          <button type="button" data-scale="erb" aria-pressed="false" title="Spaced the way the cochlea spaces frequencies">Auditory</button>
+        </div>
+        <div class="grp checks">
+          <label><input type="checkbox" id="ex-f0" checked> <span class="sw sw-f0"></span>Pitch</label>
+          <label><input type="checkbox" id="ex-fmt" checked> <span class="sw sw-fmt"></span>Formants</label>
+        </div>
+      </div>
+      <div class="sp-explorer" id="sp-explorer" tabindex="0" aria-label="Spectrogram explorer. Space plays or pauses; left and right arrows move the cursor.">
+        <canvas id="ex-base" role="img" aria-label="Waveform, spectrogram, words, and phonemes over time"></canvas>
+        <canvas id="ex-over" aria-hidden="true"></canvas>
+        <div id="ex-tip" class="sp-tip" hidden></div>
+      </div>
+      <div class="sp-slice-wrap">
+        <div>
+          <h3>One moment, as a spectrum</h3>
+          <p>The spectrum at the cursor (or wherever you point). In voiced sounds the thin line has evenly spaced peaks, the <b>harmonics</b> of the voice’s pitch.
+          The smooth orange curve is the <b>vocal-tract filter</b> estimated by linear prediction. Its peaks, the <b>formants</b> F1, F2, and F3, are set by the shape of your mouth and throat, and they are what make one vowel sound different from another.</p>
+          <p id="slice-read" class="sp-readout" aria-live="polite"></p>
+        </div>
+        <canvas id="sp-slice" role="img" aria-label="Spectrum at the cursor"></canvas>
+      </div>
+    </section>
+
+    <section class="sp-panel" id="frequencies" aria-labelledby="h-freq">
+      <h2 id="h-freq">From sound to frequencies</h2>
+      <p class="lede">Your inner ear does something remarkable: the cochlea splits sound into frequency bands, each sensed by hair cells at a different place along it.
+      Here the sample is split the same way, into bands spaced like the cochlea’s (narrow at low frequencies, wider at high ones). Each row shows how loud one band is over time.
+      Pick bands to hear what each contributes.</p>
+      <div class="sp-toolbar">
+        <div class="grp seg" role="group" aria-label="Number of bands">
+          <button type="button" data-bands="4" aria-pressed="false">4 bands</button>
+          <button type="button" data-bands="8" aria-pressed="true">8 bands</button>
+          <button type="button" data-bands="16" aria-pressed="false">16 bands</button>
+        </div>
+        <div class="grp">
+          <button type="button" id="bd-play" class="primary">▶ Play chosen bands</button>
+          <button type="button" id="bd-voc" title="Keep only each band’s loudness contour, with noise instead of the original sound">▶ Noise-vocoded</button>
+          <button type="button" id="bd-orig" class="quiet">▶ Original</button>
+        </div>
+      </div>
+      <div id="bd-chips" class="sp-band-chips" role="group" aria-label="Bands to play"></div>
+      <div class="sp-bands-wrap">
+        <canvas id="sp-bands" role="img" aria-label="Loudness of each frequency band over time"></canvas>
+        <canvas id="sp-fbank" role="img" aria-label="Frequency response of each band filter"></canvas>
+      </div>
+      <p class="sp-note">Try the <b>noise-vocoded</b> version with 4, then 8 or 16 bands. It keeps only how each band’s loudness rises and falls, and throws away the rest.
+      Speech stays surprisingly understandable with just a few bands (<a href="https://doi.org/10.1126/science.270.5234.303">Shannon et al., 1995</a>),
+      which is roughly what a cochlear implant delivers to the auditory nerve.</p>
+    </section>
+
+    <section class="sp-panel" id="phonemes" aria-labelledby="h-ph">
+      <h2 id="h-ph">From words to phonemes</h2>
+      <div id="ph-empty" class="sp-empty" hidden><p>Add a transcript in step 2 and press <b>Analyze</b> to break the words into phonemes.</p></div>
+      <div id="ph-body">
+        <p class="lede">Each word is a sequence of <b>phonemes</b>, the smallest sounds that distinguish one word from another (like the /k/ and /b/ that separate <i>cat</i> from <i>bat</i>).
+        Spelling hides them: <i>four</i> and <i>for</i> sound the same, and the <i>c</i> in <i>conceived</i> is an /s/.
+        The words below are shown in the International Phonetic Alphabet, split into syllables, with ˈ marking the stressed syllable. Click a word or a sound to hear it.</p>
+        <div id="ph-legend" class="sp-legend"></div>
+        <div id="ph-words" class="sp-words"></div>
+        <div id="ph-detail" class="sp-detail" aria-live="polite"></div>
+        <h3>The sounds in this sample</h3>
+        <p>Every phoneme in the sample, placed in the chart linguists use. Consonants are sorted by <b>where</b> in the mouth they are made (columns) and <b>how</b> (rows).
+        Vowels are placed by where the tongue is: high or low, and front or back. Bigger, darker marks occur more often.</p>
+        <div class="sp-charts">
+          <div id="ph-cons" class="sp-cons"></div>
+          <div class="sp-vchart-wrap"><svg id="ph-vowels" class="sp-vchart" viewBox="0 0 340 260" role="img" aria-label="Vowel chart"></svg></div>
+        </div>
+        <h3>Time spent on each kind of sound</h3>
+        <div id="ph-time" class="sp-timebar" role="img"></div>
+      </div>
+    </section>
+
+    <section class="sp-panel" id="vowels" aria-labelledby="h-vowels">
+      <h2 id="h-vowels">The vowel space</h2>
+      <div id="vs-empty" class="sp-empty" hidden><p>Vowels can be measured once there is a transcript, so the analyzer knows where each vowel is.</p></div>
+      <div id="vs-body">
+        <p class="lede">Plot each vowel by its first two formants and a picture of the mouth appears: F1 rises as the jaw opens (low vowels sit at the bottom),
+        and F2 rises as the tongue moves forward (front vowels sit on the left). Dots are the vowels in this sample; gray letters are average values from
+        <a href="https://doi.org/10.1121/1.411872">Hillenbrand et al. (1995)</a>.</p>
+        <div class="sp-toolbar">
+          <div class="grp seg" role="group" aria-label="Reference vowels">
+            <span class="grp-label">Reference:</span>
+            <button type="button" data-ref="m" aria-pressed="false">adult male talkers</button>
+            <button type="button" data-ref="f" aria-pressed="false">adult female talkers</button>
+          </div>
+        </div>
+        <div class="sp-vs-wrap">
+          <canvas id="sp-vspace" role="img" aria-label="Vowel space: first formant against second formant"></canvas>
+          <div id="vs-note" class="sp-note"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sp-panel" id="prosody" aria-labelledby="h-pros">
+      <h2 id="h-pros">Melody and rhythm</h2>
+      <p class="lede">Beyond its words, speech has a melody, the pitch of the voice rising and falling, and a rhythm, the beat of its syllables.
+      Pitch is how often the vocal folds open and close each second. It is shown on a musical (semitone) scale, because that is how we hear it.</p>
+      <canvas id="sp-pitch" role="img" aria-label="Pitch contour over time"></canvas>
+      <p id="pitch-read" class="sp-readout"></p>
+      <div class="sp-rhythm">
+        <div>
+          <h3>The beat of syllables</h3>
+          <p>The loudness of speech rises and falls with each syllable. The spectrum of that loudness contour (right) peaks at the syllable rate, typically 3 to 6 per second across languages.
+          The brain’s auditory cortex follows this rhythm, one reason it matters for understanding speech in noise.</p>
+          <p id="rhythm-read" class="sp-readout"></p>
+        </div>
+        <canvas id="sp-mod" role="img" aria-label="Modulation spectrum of the speech envelope"></canvas>
+      </div>
+    </section>
+
+    <section class="sp-panel" id="download" aria-labelledby="h-dl">
+      <h2 id="h-dl">Download the analysis</h2>
+      <p>Save the words and phonemes with their times as a <a href="https://www.fon.hum.uva.nl/praat/">Praat</a> TextGrid or a spreadsheet, the pitch and formant tracks every 10 ms, or the audio itself (16 kHz WAV).</p>
+      <div class="btn-row">
+        <button type="button" data-dl="textgrid">TextGrid</button>
+        <button type="button" data-dl="phones">Phonemes (CSV)</button>
+        <button type="button" data-dl="frames">Pitch and formants (CSV)</button>
+        <button type="button" data-dl="wav">Audio (WAV)</button>
+      </div>
+    </section>
+  </div>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Clean up the sound.</b> The audio is converted to 16,000 samples a second, the standard for speech, and low rumble is filtered out. Recordings are trimmed of leading and trailing silence.</li>
+      <li><b>Measure the sound every 10 milliseconds.</b> A short-time Fourier transform gives the spectrogram and the loudness. The pitch is found with the <a href="https://doi.org/10.1121/1.1458024">YIN</a> algorithm,
+      which looks for how often the waveform repeats. Formants come from <a href="https://en.wikipedia.org/wiki/Linear_predictive_coding">linear prediction</a>, which models the voice as a buzz passed through a filter, the vocal tract.</li>
+      <li><b>Look up each word’s phonemes.</b> The <a href="https://github.com/cmusphinx/cmudict">CMU Pronouncing Dictionary</a> lists American English pronunciations for over 125,000 words.
+      Words it doesn’t know get a rough guess from spelling rules, shown with a dashed outline.</li>
+      <li><b>Line the phonemes up with the sound.</b> A small <i>forced aligner</i> finds the most likely time for every phoneme by dynamic programming.
+      It knows what each kind of sound tends to look like (vowels are loud and voiced, /s/ is a hiss of high frequencies, stops have a silent closure, nasals hum at low frequencies)
+      and how long each tends to last, and it allows pauses between words. With automatic transcription, the recognizer’s word times also guide it.</li>
+      <li><b>Split the sound like the cochlea.</b> Band-pass filters spaced on the <a href="https://en.wikipedia.org/wiki/Equivalent_rectangular_bandwidth">ERB scale</a>, which matches the frequency resolution of human hearing, give each band’s signal and its loudness contour.</li>
+    </ol>
+    <h3>Limitations</h3>
+    <ul>
+      <li>Phoneme times are estimates. Expect boundaries within a few tens of milliseconds in clear speech, and larger errors in noise, fast speech, or with an unusual accent.
+      A research-grade aligner, such as the <a href="https://montreal-forced-aligner.readthedocs.io/">Montreal Forced Aligner</a>, uses acoustic models trained on hours of speech.</li>
+      <li>Pronunciations are standard American English, so they won’t always match how a word was actually said.</li>
+      <li>Pitch and formant tracking can make mistakes in breathy, creaky, or very high voices, and in noisy recordings.</li>
+      <li>This is a tool for learning and exploration, not for clinical or forensic use.</li>
+    </ul>
+    <h3>Credits</h3>
+    <p>Example recordings: <i>The Gettysburg Address</i>, read by Ann Boulais and Drew Johnson for <a href="https://librivox.org/the-gettysburg-address-150th-anniversary-by-abraham-lincoln/">LibriVox</a> (public domain).
+    Pronunciations: the <a href="https://github.com/cmusphinx/cmudict">CMU Pronouncing Dictionary</a> (<a href="data/CMUDICT-LICENSE.txt">BSD license</a>).
+    Transcription: OpenAI’s Whisper, run in the browser with <a href="https://huggingface.co/docs/transformers.js">Transformers.js</a>.</p>
+    <p>How the brain separates and tracks speech, especially in crowded rooms, is the subject of my <a href="research.html#hearing">research on auditory attention</a>.</p>
+  </section>
+</main>
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York ·
+  <a href="mailto:vinaysraghavan@gmail.com">vinaysraghavan@gmail.com</a>
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>
