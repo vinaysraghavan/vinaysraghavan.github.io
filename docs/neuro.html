@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive Introduction to Computational Neuroscience syllabus · Vinay Raghavan</title>
+  <meta name="description" content="A 12-week introduction to computational neuroscience with two classes per week, each built around an interactive browser demo: how neurons fire, how spike trains carry information, and how we read that information from recordings, from the Hodgkin–Huxley model through tuning curves, encoding models, and population decoding to spike sorting, calcium imaging, and EEG.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/neuro.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Interactive Introduction to Computational Neuroscience syllabus · Vinay Raghavan">
+  <meta property="og:description" content="A 12-week introduction to computational neuroscience with two classes per week, each built around an interactive browser demo: how neurons fire, how spike trains carry information, and how we read that information from recordings, from the Hodgkin–Huxley model through tuning curves, encoding models, and population decoding to spike sorting, calcium imaging, and EEG.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/neuro.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share-neuro.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dsp.css">
+  <script src="course.js" defer></script>
+  <script src="neuro.js" defer></script>
+</head>
+<body class="wide" data-progress="neuro-syllabus-classes">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html" aria-current="page">teaching</a></li>
+      <li><a href="tools.html">tools</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="page-head">
+    <h1>Introduction to computational neuroscience, interactively</h1>
+    <p>A 12-week syllabus with two classes a week. Each class has one clear goal and its own demo to explore in the browser.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 15 L22 15 L25 14 L27 3 L29 20 L32 16 L36 15 L70 15 L73 14 L75 4 L77 20 L80 16 L84 15 L94 15 L97 14 L99 5 L101 20 L104 16 L108 15 L150 15 L153 14 L155 3 L157 20 L160 16 L164 15 L200 15 L203 14 L205 4 L207 20 L210 16 L214 15 L222 15 L225 14 L227 5 L229 20 L232 16 L236 15 L256 15"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <section id="overview">
+    <h2>About the course</h2>
+    <p>Neurons compute with electrical signals. This course follows those signals from start to finish:
+    how ion channels make a neuron fire, how simple models capture what matters, how spike trains carry information about the world,
+    and how we read that information back out of recordings, from single electrodes and calcium imaging to EEG.
+    Every class is built around a hands-on demo, so you can see each idea working, and failing, before working through the math.
+    It draws on my <a href="dsp.html">DSP</a>, <a href="rsn.html">random signals and noise</a>, and <a href="ml.html">machine learning</a> courses,
+    and its last weeks lead into my own <a href="research.html">research</a> on EEG and eye movements.</p>
+
+    <div class="course-meta">
+      <div><b>Audience</b>Advanced undergraduates and first-year graduate students in biomedical or electrical engineering, neuroscience, physics, or computer science</div>
+      <div><b>Prerequisites</b>Calculus and differential equations, linear algebra, and basic probability; some Python. No neuroscience background needed</div>
+      <div><b>Format</b>Two 75-minute classes per week, each built around an interactive demo, then a two-week final project</div>
+      <div><b>Tools</b>The browser demos on this page, plus Python with NumPy, SciPy, and Matplotlib</div>
+    </div>
+
+    <h3>Learning outcomes</h3>
+    <p>By the end of the course, students will be able to:</p>
+    <ol class="outcomes-list">
+      <li id="outcome-1">Explain how ion gradients and voltage-gated channels produce the resting potential and the action potential, and simulate them.</li>
+      <li id="outcome-2">Build and analyze simplified models of neurons, synapses, dendrites, and networks, and predict how they turn input into spikes.</li>
+      <li id="outcome-3">Describe spike trains statistically, and quantify how firing rates and spike timing carry information about stimuli.</li>
+      <li id="outcome-4">Fit encoding models, from tuning curves to spike-triggered averages, GLMs, and temporal response functions, and test them on held-out data.</li>
+      <li id="outcome-5">Decode stimuli and behavior from populations of neurons and from real recordings (spikes, calcium imaging, field potentials, and EEG), and judge what each measurement can and cannot reveal.</li>
+    </ol>
+    <p class="note">Each week lists the outcomes it builds toward, and the weekly problem sets, labs, and final project assess them.</p>
+
+    <h3>How each class runs</h3>
+    <p>Every class follows the same rhythm, built on what research shows helps people learn: active engagement,
+    prediction before observation, and frequent retrieval with feedback.</p>
+    <ol class="rhythm">
+      <li><b>Warm-up (10 min).</b> A question that brings back what students already know, often a check question from an earlier class (spaced review).</li>
+      <li><b>Mini-lecture (25 min).</b> One key idea, shown in pictures before equations.</li>
+      <li><b>Demo lab (30 min).</b> Students work in pairs on the class's demo. For each prompt, they predict what will happen, test it, and explain any surprise.</li>
+      <li><b>Exit ticket (10 min).</b> The class's "Check your understanding" question, which shows whether the goal was met and shapes the next class.</li>
+    </ol>
+    <div class="callout self-study">
+      <b>Learning on your own?</b> For each class, read the goal and key idea, work through the prompts in the demo
+      (predict first), answer the check question before opening the answer, and tick the box to track your progress.
+      Your progress is saved in this browser only.
+    </div>
+
+    <h3>Assessment</h3>
+    <p>Most assessment is frequent and low-stakes, so that mistakes become feedback rather than penalties.</p>
+    <ul>
+      <li>Weekly problem sets: 30%. Each includes one problem from an earlier week. One resubmission per problem set is allowed.</li>
+      <li>Weekly labs (Python notebooks): 25%</li>
+      <li>Exit tickets and participation: 10%, graded on completion, not correctness</li>
+      <li>Final project (proposal, report, and presentation): 35%, graded with the rubric below</li>
+    </ul>
+
+    <h3>Readings</h3>
+    <ul class="sources">
+      <li>P. Dayan &amp; L. F. Abbott, <em>Theoretical Neuroscience</em> (main text)</li>
+      <li>W. Gerstner, W. M. Kistler, R. Naud &amp; L. Paninski, <a href="https://neuronaldynamics.epfl.ch/online/"><em>Neuronal Dynamics</em></a> (free online)</li>
+      <li>Neuromatch Academy, <a href="https://compneuro.neuromatch.io/"><em>Computational Neuroscience</em> course materials</a> (free online, with Python notebooks)</li>
+      <li>D. Sterratt, B. Graham, A. Gillies &amp; D. Willshaw, <em>Principles of Computational Modelling in Neuroscience</em> (neurons, synapses, and dendrites)</li>
+    </ul>
+
+    <h3>Accessibility</h3>
+    <p>Every demo can be operated from the keyboard, each plot has a text description, and a live readout states the key numbers in words.
+    The pages follow your device's light or dark setting and can be printed.
+    If anything here doesn't work for you, please <a href="mailto:vinaysraghavan@gmail.com">let me know</a>.</p>
+  </section>
+
+  <section id="schedule">
+    <h2>Schedule</h2>
+    <table class="schedule">
+      <thead><tr><th scope="col">Week</th><th scope="col">Topic and classes</th><th scope="col">Outcomes</th></tr></thead>
+      <tbody>
+        <tr data-week="week-1"><td>Week 1</td><td><a href="#week-1">The membrane as a circuit</a><ul class="sched-classes"><li data-class="w1c1"><a href="#week-1-class-1">1.1 A neuron is an RC circuit</a></li><li data-class="w1c2"><a href="#week-1-class-2">1.2 Where the resting potential comes from</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-1">1</a></td></tr>
+        <tr data-week="week-2"><td>Week 2</td><td><a href="#week-2">The action potential</a><ul class="sched-classes"><li data-class="w2c1"><a href="#week-2-class-1">2.1 Voltage-gated channels and the voltage clamp</a></li><li data-class="w2c2"><a href="#week-2-class-2">2.2 The Hodgkin–Huxley spike</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-1">1</a></td></tr>
+        <tr data-week="week-3"><td>Week 3</td><td><a href="#week-3">Simplified neurons</a><ul class="sched-classes"><li data-class="w3c1"><a href="#week-3-class-1">3.1 The integrate-and-fire neuron</a></li><li data-class="w3c2"><a href="#week-3-class-2">3.2 The phase plane</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-2">2</a>, <a href="#outcome-1">1</a></td></tr>
+        <tr data-week="week-4"><td>Week 4</td><td><a href="#week-4">Synapses and dendrites</a><ul class="sched-classes"><li data-class="w4c1"><a href="#week-4-class-1">4.1 Synaptic currents and summation</a></li><li data-class="w4c2"><a href="#week-4-class-2">4.2 Dendrites as cables</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-2">2</a></td></tr>
+        <tr data-week="week-5"><td>Week 5</td><td><a href="#week-5">Spike trains</a><ul class="sched-classes"><li data-class="w5c1"><a href="#week-5-class-1">5.1 Spikes as a Poisson process</a></li><li data-class="w5c2"><a href="#week-5-class-2">5.2 Firing rates and the PSTH</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-3">3</a></td></tr>
+        <tr data-week="week-6"><td>Week 6</td><td><a href="#week-6">Tuning and information</a><ul class="sched-classes"><li data-class="w6c1"><a href="#week-6-class-1">6.1 Tuning curves</a></li><li data-class="w6c2"><a href="#week-6-class-2">6.2 Information in spike counts</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-3">3</a></td></tr>
+        <tr data-week="week-7"><td>Week 7</td><td><a href="#week-7">Encoding models</a><ul class="sched-classes"><li data-class="w7c1"><a href="#week-7-class-1">7.1 The spike-triggered average</a></li><li data-class="w7c2"><a href="#week-7-class-2">7.2 Generalized linear models</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-4">4</a>, <a href="#outcome-3">3</a></td></tr>
+        <tr data-week="week-8"><td>Week 8</td><td><a href="#week-8">Networks and plasticity</a><ul class="sched-classes"><li data-class="w8c1"><a href="#week-8-class-1">8.1 Excitation, inhibition, and rhythms</a></li><li data-class="w8c2"><a href="#week-8-class-2">8.2 Spike-timing-dependent plasticity</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-2">2</a></td></tr>
+        <tr data-week="week-9"><td>Week 9</td><td><a href="#week-9">Population codes</a><ul class="sched-classes"><li data-class="w9c1"><a href="#week-9-class-1">9.1 The population vector</a></li><li data-class="w9c2"><a href="#week-9-class-2">9.2 Bayesian decoding and Fisher information</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-5">5</a>, <a href="#outcome-3">3</a></td></tr>
+        <tr data-week="week-10"><td>Week 10</td><td><a href="#week-10">Decoding behavior</a><ul class="sched-classes"><li data-class="w10c1"><a href="#week-10-class-1">10.1 Brain–computer interfaces</a></li><li data-class="w10c2"><a href="#week-10-class-2">10.2 Neural population dynamics</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-5">5</a>, <a href="#outcome-4">4</a></td></tr>
+        <tr data-week="week-11"><td>Week 11</td><td><a href="#week-11">From recordings to spikes</a><ul class="sched-classes"><li data-class="w11c1"><a href="#week-11-class-1">11.1 Spike detection and sorting</a></li><li data-class="w11c2"><a href="#week-11-class-2">11.2 Calcium imaging</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-5">5</a></td></tr>
+        <tr data-week="week-12"><td>Week 12</td><td><a href="#week-12">From neurons to EEG</a><ul class="sched-classes"><li data-class="w12c1"><a href="#week-12-class-1">12.1 Field potentials and synchrony</a></li><li data-class="w12c2"><a href="#week-12-class-2">12.2 Encoding models for EEG</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-5">5</a>, <a href="#outcome-4">4</a></td></tr>
+        <tr><td>Weeks 13–14</td><td><a href="#project">Final project</a><ul class="sched-classes"><li>Work sessions, then presentations</li></ul></td><td class="sched-outcomes">all</td></tr>
+      </tbody>
+    </table>
+    <div class="progress" aria-live="polite"><div class="track"><div id="progress-bar"></div></div><span id="progress-text"></span></div>
+    <div class="toolbar"><button type="button" id="show-all" aria-pressed="false">Show all weeks</button></div>
+  </section>
+
+  <div id="weeks">
+    <article class="week" id="week-1" aria-labelledby="week-1-title">
+      <div class="week-head"><span class="num">Week 1</span><span class="outcomes">Course outcome <a href="#outcome-1">1</a></span></div>
+      <h2 class="week-title" id="week-1-title">The membrane as a circuit</h2>
+      <p class="week-goal">Describe a neuron's membrane as a resistor and capacitor, and explain where its resting potential comes from.</p>
+      <ol class="week-toc">
+        <li><a href="#week-1-class-1">Class 1.1: A neuron is an RC circuit</a></li>
+        <li><a href="#week-1-class-2">Class 1.2: Where the resting potential comes from</a></li>
+      </ol>
+
+      <section class="class" id="week-1-class-1" aria-labelledby="week-1-class-1-title">
+        <div class="class-head"><span class="num">Class 1.1</span></div>
+        <h3 class="class-title" id="week-1-class-1-title">A neuron is an RC circuit</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can predict how a passive membrane responds to injected current, and measure its time constant and input resistance from the response.</p>
+        <div class="key-idea"><b>Key idea</b><p>The membrane is a capacitor (the thin lipid bilayer) in parallel with a resistor (the leak channels). Injected current charges it toward a steady change of I·R, exponentially, with time constant τ = RC. R sets how far the voltage goes; R and C together set how fast.</p></div>
+        <div class="tool" data-tool="rc">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Set the pulse to 100 ms. Double R. What happens to the steady change, and to how fast it is reached?</li>
+          <li>Now double C instead. Which of the two changed?</li>
+          <li>Shorten the pulse to 5 ms. Why does the peak fall far short of IR when the pulse is shorter than τ?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A neuron has input resistance 200 MΩ and capacitance 100 pF. You inject 50 pA. What is the steady-state voltage change, and how long until it is 63% of the way there?</p>
+          <details><summary>Show answer</summary><p>ΔV = IR = 50 pA × 200 MΩ = 10 mV. τ = RC = 200 MΩ × 100 pF = 20 ms, which is when the voltage reaches 63% of the steady change.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The lipid bilayer as a capacitor, ion channels as resistors</li>
+              <li>τ = RC and the exponential approach to steady state</li>
+              <li>Input resistance and why small neurons are easier to excite</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> You inject a steady current into a neuron. Does its voltage jump at once, or creep? Why?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Membrane capacitance and leak conductance; the RC equation C dV/dt = −(V − E<sub>L</sub>)/R + I; steady state IR and time constant RC.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs vary R and C separately and find which one sets how far the voltage goes, and which sets how fast.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A neuron has input resistance 200 MΩ and capacitance 100 pF. You inject 50 pA. What is the steady-state voltage change, and how long until it is 63% of the way there? Collect answers to plan the next warm-up.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w1c1"> I've completed class 1.1</label>
+      </section>
+      <section class="class" id="week-1-class-2" aria-labelledby="week-1-class-2-title">
+        <div class="class-head"><span class="num">Class 1.2</span></div>
+        <h3 class="class-title" id="week-1-class-2-title">Where the resting potential comes from</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can compute each ion's equilibrium potential, and predict the resting potential from the membrane's relative permeabilities.</p>
+        <div class="key-idea"><b>Key idea</b><p>Each ion has an equilibrium potential where its electrical pull balances its diffusion down the concentration gradient: E = (RT/zF) ln([out]/[in]), about 61.5 mV per tenfold ratio at body temperature. The resting potential is a compromise between them, weighted by how permeable the membrane is to each ion; at rest that is mostly K⁺.</p></div>
+        <div class="tool" data-tool="nernst">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Raise extracellular K⁺ from 5 to 20 mM. How much does the resting potential depolarize? Does it track E<sub>K</sub> exactly?</li>
+          <li>Set P<sub>Na</sub>/P<sub>K</sub> to 1. Where does the membrane sit now? This is roughly what happens at the peak of a spike, with P<sub>Na</sub> far larger.</li>
+          <li>Cool the cell to 0 °C. Which potentials change, and by how much?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>[K⁺] is 140 mM inside and 5 mM outside, at 37 °C. What is E<sub>K</sub>?</p>
+          <details><summary>Show answer</summary><p>E<sub>K</sub> = 61.5 mV × log₁₀(5/140) = 61.5 × (−1.45) ≈ −89 mV.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Diffusion vs. electrical drift; the Nernst equation</li>
+              <li>Goldman–Hodgkin–Katz: a permeability-weighted compromise</li>
+              <li>Why rest sits close to E<sub>K</sub>, and what raised extracellular K⁺ does</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Potassium leaks out of a neuron. Why doesn't it keep leaking until the concentrations are equal?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Equilibrium potentials from the balance of diffusion and drift; the GHK equation as a weighted average.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the permeability ratio that makes the membrane sit halfway between E<sub>K</sub> and E<sub>Na</sub>.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> [K⁺] is 140 mM inside and 5 mM outside, at 37 °C. What is E<sub>K</sub>? Collect answers to plan the next warm-up.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w1c2"> I've completed class 1.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 1: RC circuits, time constants, and the Nernst and Goldman–Hodgkin–Katz equations. Lab: simulate a passive membrane in Python and fit τ to a recorded voltage response. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><span></span><a href="#week-2">Week 2 →</a></nav>
+    </article>
+    <article class="week" id="week-2" aria-labelledby="week-2-title">
+      <div class="week-head"><span class="num">Week 2</span><span class="outcomes">Course outcome <a href="#outcome-1">1</a></span></div>
+      <h2 class="week-title" id="week-2-title">The action potential</h2>
+      <p class="week-goal">Explain how voltage-gated sodium and potassium channels produce the action potential, its threshold, and its refractory period.</p>
+      <ol class="week-toc">
+        <li><a href="#week-2-class-1">Class 2.1: Voltage-gated channels and the voltage clamp</a></li>
+        <li><a href="#week-2-class-2">Class 2.2: The Hodgkin–Huxley spike</a></li>
+      </ol>
+
+      <section class="class" id="week-2-class-1" aria-labelledby="week-2-class-1-title">
+        <div class="class-head"><span class="num">Class 2.1</span></div>
+        <h3 class="class-title" id="week-2-class-1-title">Voltage-gated channels and the voltage clamp</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can read gating curves and time constants, and predict the sodium and potassium currents during a voltage-clamp step.</p>
+        <div class="key-idea"><b>Key idea</b><p>Each gate relaxes toward an opening level x∞(V) that depends on voltage, with a voltage-dependent time constant τ<sub>x</sub>(V). Depolarization opens the sodium activation gate m within a fraction of a millisecond, but closes the inactivation gate h and opens the potassium gate n over milliseconds.</p></div>
+        <div class="tool" data-tool="hhgates">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Step to −40 mV, then to +40 mV. How do the peak and timing of g<sub>Na</sub> change?</li>
+          <li>At which voltage does g<sub>K</sub> become larger than g<sub>Na</sub> by the end of the step?</li>
+          <li>Compare τ<sub>m</sub> with τ<sub>h</sub> at 0 mV. Why does the gap between them matter for making a spike?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>During a voltage-clamp step to 0 mV, why does the Na⁺ conductance rise and then fall, while the K⁺ conductance rises and stays up?</p>
+          <details><summary>Show answer</summary><p>m opens within a fraction of a millisecond, so g<sub>Na</sub> = ḡm³h rises fast, but h closes over a few milliseconds and shuts it down (inactivation). The K⁺ channel has no inactivation gate: n opens over a few milliseconds and stays open as long as the step lasts.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The voltage clamp: holding V fixed to measure currents</li>
+              <li>Gates as two-state systems: x∞(V) and τ<sub>x</sub>(V)</li>
+              <li>Fast activation, slow inactivation, and delayed rectification</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Hodgkin and Huxley could not see a single ion channel. How could they still work out how the channels behave?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> First-order gate kinetics; the m, h, and n gates; g<sub>Na</sub> = ḡ m³h and g<sub>K</sub> = ḡ n⁴.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Step to different voltages, and explain the rise and fall of g<sub>Na</sub> and the slow rise of g<sub>K</sub>.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> During a voltage-clamp step to 0 mV, why does the Na⁺ conductance rise and then fall, while the K⁺ conductance rises and stays up? Collect answers to plan the next warm-up.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w2c1"> I've completed class 2.1</label>
+      </section>
+      <section class="class" id="week-2-class-2" aria-labelledby="week-2-class-2-title">
+        <div class="class-head"><span class="num">Class 2.2</span></div>
+        <h3 class="class-title" id="week-2-class-2-title">The Hodgkin–Huxley spike</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can simulate an action potential, and explain its threshold, all-or-none size, refractory period, and repetitive firing.</p>
+        <div class="key-idea"><b>Key idea</b><p>Depolarization opens sodium channels, whose current depolarizes further: this positive feedback makes the upstroke all-or-none. Sodium inactivation and the slower opening of potassium channels then bring the voltage back down, and until they recover a second spike is impossible, then merely harder (the refractory period).</p></div>
+        <div class="tool" data-tool="hh">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Find the smallest 1-ms pulse that fires a spike. Then double it: does the spike get bigger?</li>
+          <li>Use two pulses at the threshold current. Shrink the gap until the second spike fails. Then raise the current: can a stronger pulse overcome it?</li>
+          <li>Switch to the sustained step and block the K⁺ channels. What happens to the spike and why?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Why can't a second action potential start during the falling phase of the first, however strong the stimulus?</p>
+          <details><summary>Show answer</summary><p>The sodium channels are inactivated (h is near 0), so there is too little sodium conductance to regenerate a spike, and the potassium conductance is still high. This absolute refractory period lasts until h recovers; after it, a stronger-than-usual stimulus can fire a spike (the relative refractory period).</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Positive feedback from sodium, negative feedback from potassium and inactivation</li>
+              <li>Threshold and the all-or-none response</li>
+              <li>Absolute and relative refractory periods</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Why is an action potential all-or-none, instead of growing with the size of the stimulus?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The four Hodgkin–Huxley equations; the sequence of events in a spike; what TTX and TEA block.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the threshold current, then use two pulses to measure the refractory period.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why can't a second action potential start during the falling phase of the first, however strong the stimulus? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-1-class-1">class 1.1</a> (A neuron is an RC circuit).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w2c2"> I've completed class 2.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 2: gating variables, voltage clamp, and the Hodgkin–Huxley equations. Lab: implement the Hodgkin–Huxley model and measure its threshold and refractory period. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-1">← Week 1</a><a href="#week-3">Week 3 →</a></nav>
+    </article>
+    <article class="week" id="week-3" aria-labelledby="week-3-title">
+      <div class="week-head"><span class="num">Week 3</span><span class="outcomes">Course outcomes <a href="#outcome-2">2</a>, <a href="#outcome-1">1</a></span></div>
+      <h2 class="week-title" id="week-3-title">Simplified neurons</h2>
+      <p class="week-goal">Reduce a neuron to the few variables that matter, and use them to predict its firing rate and its response to input.</p>
+      <ol class="week-toc">
+        <li><a href="#week-3-class-1">Class 3.1: The integrate-and-fire neuron</a></li>
+        <li><a href="#week-3-class-2">Class 3.2: The phase plane</a></li>
+      </ol>
+
+      <section class="class" id="week-3-class-1" aria-labelledby="week-3-class-1-title">
+        <div class="class-head"><span class="num">Class 3.1</span></div>
+        <h3 class="class-title" id="week-3-class-1-title">The integrate-and-fire neuron</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can derive the firing rate of a leaky integrate-and-fire neuron, and explain how noise and refractoriness change its f–I curve.</p>
+        <div class="key-idea"><b>Key idea</b><p>Below threshold, the integrate-and-fire neuron is just the RC membrane. When the voltage reaches threshold it records a spike and resets. With constant input it fires at a rate set by how long it takes to climb from reset to threshold; below the rheobase it never gets there, unless noise pushes it.</p></div>
+        <div class="tool" data-tool="lif">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Set the current to 1.9 nA, just below the 2-nA rheobase. Does it fire? Now add 4 mV of noise.</li>
+          <li>Raise the current to 5 nA and the refractory period to 10 ms. What limits the rate now?</li>
+          <li>Halve τ. Why does the f–I curve get steeper?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>An integrate-and-fire neuron with τ = 20 ms, threshold 20 mV above rest, reset to rest, and no refractory period gets a constant input that alone would hold it 40 mV above rest. What is its firing rate?</p>
+          <details><summary>Show answer</summary><p>The time to climb from reset to threshold is τ ln(RI/(RI − 20 mV)) = 20 ms × ln 2 ≈ 13.9 ms, so it fires at about 72 Hz.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Keeping the RC membrane, replacing the spike with a threshold and reset</li>
+              <li>The f–I curve and the rheobase</li>
+              <li>Noise makes firing possible below threshold</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> The Hodgkin–Huxley model has four variables. If you only want to know when a neuron fires, how many do you need?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Integrate-and-fire dynamics; the time to reach threshold; the firing-rate formula and its limits.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Map the f–I curve with and without noise, and with different refractory periods.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> An integrate-and-fire neuron with τ = 20 ms, threshold 20 mV above rest, reset to rest, and no refractory period gets a constant input that alone would hold it 40 mV above rest. What is its firing rate? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-1-class-2">class 1.2</a> (Where the resting potential comes from).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w3c1"> I've completed class 3.1</label>
+      </section>
+      <section class="class" id="week-3-class-2" aria-labelledby="week-3-class-2-title">
+        <div class="class-head"><span class="num">Class 3.2</span></div>
+        <h3 class="class-title" id="week-3-class-2-title">The phase plane</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can use nullclines and fixed points to predict whether a two-variable neuron model rests, fires once, or fires repetitively.</p>
+        <div class="key-idea"><b>Key idea</b><p>Two variables capture excitability: a fast voltage-like variable v and a slow recovery variable w. Rest is where their nullclines cross. A stable fixed point means rest, and a large enough kick sends the trajectory on a long loop: a spike. When input moves the fixed point onto the middle branch of the cubic, it becomes unstable and the trajectory circles forever: repetitive firing.</p></div>
+        <div class="tool" data-tool="fhn">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With no input current, find the smallest kick that produces a full spike. Is the threshold sharp?</li>
+          <li>Raise I slowly. At what value does the fixed point become unstable, and what does the trajectory do then?</li>
+          <li>Keep raising I to 1.5. Why does firing stop again?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>The fixed point sits on the middle branch of the cubic v-nullcline and is unstable. What does the neuron do?</p>
+          <details><summary>Show answer</summary><p>It fires repetitively. Trajectories spiral away from the fixed point onto a limit cycle that runs along the outer branches of the cubic, and each loop is one spike.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The FitzHugh–Nagumo model: a fast voltage and a slow recovery variable</li>
+              <li>Nullclines, fixed points, and their stability</li>
+              <li>Excitability and the onset of repetitive firing (a Hopf bifurcation)</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Can you predict whether a neuron will fire without simulating it?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Phase-plane analysis: nullclines, fixed points, the Jacobian, and limit cycles.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the input current at which the resting state loses stability and firing becomes repetitive.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> The fixed point sits on the middle branch of the cubic v-nullcline and is unstable. What does the neuron do? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-2-class-1">class 2.1</a> (Voltage-gated channels and the voltage clamp).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w3c2"> I've completed class 3.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 3: integrate-and-fire firing rates, nullclines, and fixed-point stability. Lab: fit an integrate-and-fire model to recorded spike times. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-2">← Week 2</a><a href="#week-4">Week 4 →</a></nav>
+    </article>
+    <article class="week" id="week-4" aria-labelledby="week-4-title">
+      <div class="week-head"><span class="num">Week 4</span><span class="outcomes">Course outcome <a href="#outcome-2">2</a></span></div>
+      <h2 class="week-title" id="week-4-title">Synapses and dendrites</h2>
+      <p class="week-goal">Model how synaptic inputs change a neuron's voltage, and how they spread and fade along its dendrites.</p>
+      <ol class="week-toc">
+        <li><a href="#week-4-class-1">Class 4.1: Synaptic currents and summation</a></li>
+        <li><a href="#week-4-class-2">Class 4.2: Dendrites as cables</a></li>
+      </ol>
+
+      <section class="class" id="week-4-class-1" aria-labelledby="week-4-class-1-title">
+        <div class="class-head"><span class="num">Class 4.1</span></div>
+        <h3 class="class-title" id="week-4-class-1-title">Synaptic currents and summation</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can predict the size and sign of a postsynaptic potential from its conductance and reversal potential, and explain when inputs sum sublinearly.</p>
+        <div class="key-idea"><b>Key idea</b><p>A synapse opens a conductance g(t), and its current is g(t)·(V − E<sub>syn</sub>). The reversal potential sets the sign, the conductance and the driving force set the size. Because each depolarization shrinks the driving force, inputs add up less than linearly. NMDA channels are blocked by Mg²⁺ at rest and open fully only when the cell is already depolarized.</p></div>
+        <div class="tool" data-tool="synapse">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Send 5 AMPA inputs 2 ms apart with strength 1. How does the result compare with the linear sum, and why?</li>
+          <li>Switch to NMDA. Move the resting potential from −70 to −40 mV. Why does the response grow so much?</li>
+          <li>Switch to GABA-A and set the resting potential to −80 mV. What happens to the sign of the response?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A GABA-A synapse with reversal potential −75 mV opens on a neuron at −65 mV, and on another at −80 mV. What does it do to each?</p>
+          <details><summary>Show answer</summary><p>At −65 mV it hyperpolarizes the cell toward −75 mV. At −80 mV it slightly depolarizes it toward −75 mV, but it still inhibits: it holds the voltage near −75 mV, far below threshold, and its extra conductance shunts other inputs.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Conductance-based synapses: g(t) and reversal potential</li>
+              <li>AMPA, NMDA (and its Mg²⁺ block), and GABA-A</li>
+              <li>Temporal summation, and why it is not linear</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> An inhibitory synapse opens channels whose reversal potential is −65 mV, and the neuron rests at −65 mV. Does it inhibit?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Driving force E<sub>syn</sub> − V; time courses of synaptic conductances; the NMDA receptor as a coincidence detector.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare fast and slow synapses, and measure how summation depends on the interval between inputs.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A GABA-A synapse with reversal potential −75 mV opens on a neuron at −65 mV, and on another at −80 mV. What does it do to each? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-2-class-2">class 2.2</a> (The Hodgkin–Huxley spike).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w4c1"> I've completed class 4.1</label>
+      </section>
+      <section class="class" id="week-4-class-2" aria-labelledby="week-4-class-2-title">
+        <div class="class-head"><span class="num">Class 4.2</span></div>
+        <h3 class="class-title" id="week-4-class-2-title">Dendrites as cables</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can use the cable equation to predict how a synaptic potential shrinks and slows as it travels to the soma.</p>
+        <div class="key-idea"><b>Key idea</b><p>Current flowing along a dendrite leaks out through the membrane, so a steady voltage decays with distance as e<sup>−x/λ</sup>, where λ = √(R<sub>m</sub>d / 4R<sub>i</sub>). Brief synaptic potentials fare worse: the membrane capacitance filters them, so they arrive at the soma smaller, later, and broader.</p></div>
+        <div class="tool" data-tool="cable">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Move the synapse from 100 to 900 µm. How do the peak at the soma and its delay change?</li>
+          <li>Keep it at 400 µm and triple the diameter to 6 µm. Does λ grow by √3? Does the soma see a bigger response, and why not?</li>
+          <li>Lower the membrane resistivity to 2 kΩ·cm², as when many synapses are active. What happens to distant inputs?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A dendrite has λ = 800 µm. Roughly what fraction of a steady voltage at a synapse 800 µm away reaches the soma, in a long uniform cable? Would a brief synaptic potential do better or worse?</p>
+          <details><summary>Show answer</summary><p>About e<sup>−1</sup> ≈ 37%. A brief synaptic potential does worse: the capacitance absorbs its fast components, so far less of its peak survives and it arrives later and broader.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The cable equation; length constant λ and time constant τ</li>
+              <li>Attenuation and filtering along a dendrite</li>
+              <li>Why thick dendrites and high membrane resistance carry signals farther</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Where on a neuron would you place an input that you want to have a big effect at the soma?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The cable equation, λ = √(R<sub>m</sub>d / 4R<sub>i</sub>), and what a soma does to the dendrite's end.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Move the synapse along the dendrite, and change the diameter and membrane resistance.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A dendrite has λ = 800 µm. Roughly what fraction of a steady voltage at a synapse 800 µm away reaches the soma, in a long uniform cable? Would a brief synaptic potential do better or worse? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-3-class-1">class 3.1</a> (The integrate-and-fire neuron).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w4c2"> I've completed class 4.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 4: synaptic conductances, reversal potentials, and the cable equation. Lab: build a two-compartment neuron and compare inputs at the soma and on a dendrite. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-3">← Week 3</a><a href="#week-5">Week 5 →</a></nav>
+    </article>
+    <article class="week" id="week-5" aria-labelledby="week-5-title">
+      <div class="week-head"><span class="num">Week 5</span><span class="outcomes">Course outcome <a href="#outcome-3">3</a></span></div>
+      <h2 class="week-title" id="week-5-title">Spike trains</h2>
+      <p class="week-goal">Describe spike trains statistically, and estimate a neuron's time-varying firing rate from repeated trials.</p>
+      <ol class="week-toc">
+        <li><a href="#week-5-class-1">Class 5.1: Spikes as a Poisson process</a></li>
+        <li><a href="#week-5-class-2">Class 5.2: Firing rates and the PSTH</a></li>
+      </ol>
+
+      <section class="class" id="week-5-class-1" aria-labelledby="week-5-class-1-title">
+        <div class="class-head"><span class="num">Class 5.1</span></div>
+        <h3 class="class-title" id="week-5-class-1-title">Spikes as a Poisson process</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can model spike trains as Poisson processes, and test the model with interspike intervals and count variability.</p>
+        <div class="key-idea"><b>Key idea</b><p>In a Poisson process, spikes occur independently at a constant rate r. Counts in a window T are Poisson, with mean and variance both rT (Fano factor 1), and intervals are exponential (CV 1). Refractoriness removes the shortest intervals, making spike trains more regular when the refractory period is a sizable fraction of the mean interval.</p></div>
+        <div class="tool" data-tool="poisson">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With no refractory period, are the Fano factor and the ISI CV both near 1?</li>
+          <li>Add a 5-ms refractory period at 20 Hz, then at 100 Hz. When does it make the train noticeably more regular?</li>
+          <li>Shrink the counting window to 50 ms. Does the Fano factor depend on the window?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A Poisson neuron fires at 20 Hz. What is the probability that it fires no spikes in a 100-ms window?</p>
+          <details><summary>Show answer</summary><p>The expected count is 20 × 0.1 = 2, so P(0) = e<sup>−2</sup> ≈ 0.14.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The Poisson process: independent spikes at a constant rate</li>
+              <li>Exponential interspike intervals, Fano factor, and coefficient of variation</li>
+              <li>How refractoriness makes spike trains more regular</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A neuron fires 20 spikes per second on average. How many spikes will it fire in the next 100 ms?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Poisson counts and exponential intervals; Fano factor and CV; dead-time models of refractoriness.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Measure how refractoriness changes the Fano factor and CV, at low and high rates.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A Poisson neuron fires at 20 Hz. What is the probability that it fires no spikes in a 100-ms window? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-3-class-2">class 3.2</a> (The phase plane).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w5c1"> I've completed class 5.1</label>
+      </section>
+      <section class="class" id="week-5-class-2" aria-labelledby="week-5-class-2-title">
+        <div class="class-head"><span class="num">Class 5.2</span></div>
+        <h3 class="class-title" id="week-5-class-2-title">Firing rates and the PSTH</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can estimate a time-varying firing rate from repeated trials, and choose the bin or kernel width that balances bias and noise.</p>
+        <div class="key-idea"><b>Key idea</b><p>A firing rate is an average: the expected number of spikes per second at each moment, estimated by averaging over trials. Wide bins or kernels average more spikes, so they are less noisy, but they blur fast changes. The best width balances the two, and shrinks as trials accumulate.</p></div>
+        <div class="tool" data-tool="psth">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 20 trials, try widths of 2, 10, and 100 ms. Which gives the lowest error, and why do the others fail?</li>
+          <li>Raise the trials to 300. How much does the error at 2 ms improve, compared with 100 ms?</li>
+          <li>Compare bins with a Gaussian kernel at the same width. Which follows the onset transient better?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>With 20 trials and 10-ms bins, one bin holds 4 spikes. What rate does it estimate, and roughly how uncertain is it?</p>
+          <details><summary>Show answer</summary><p>4 / (20 × 0.01 s) = 20 Hz. A Poisson count of 4 has a standard deviation of 2, so the estimate is uncertain by about ±10 Hz, or 50%.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Trial averaging and the peri-stimulus time histogram</li>
+              <li>Bins vs. smoothing kernels</li>
+              <li>The bias–variance trade-off in choosing the width</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A neuron fires 3 spikes in one trial. What is its firing rate?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The firing rate as an average over trials; histogram and kernel estimates; how width trades temporal detail against noise.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the best width for 10, 50, and 300 trials.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> With 20 trials and 10-ms bins, one bin holds 4 spikes. What rate does it estimate, and roughly how uncertain is it? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-4-class-1">class 4.1</a> (Synaptic currents and summation).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w5c2"> I've completed class 5.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 5: Poisson processes, Fano factors, interspike-interval distributions, and rate estimation. Lab: compute PSTHs and spike statistics from a public recording. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-4">← Week 4</a><a href="#week-6">Week 6 →</a></nav>
+    </article>
+    <article class="week" id="week-6" aria-labelledby="week-6-title">
+      <div class="week-head"><span class="num">Week 6</span><span class="outcomes">Course outcome <a href="#outcome-3">3</a></span></div>
+      <h2 class="week-title" id="week-6-title">Tuning and information</h2>
+      <p class="week-goal">Measure how a neuron's firing depends on a stimulus, and quantify how much information its responses carry.</p>
+      <ol class="week-toc">
+        <li><a href="#week-6-class-1">Class 6.1: Tuning curves</a></li>
+        <li><a href="#week-6-class-2">Class 6.2: Information in spike counts</a></li>
+      </ol>
+
+      <section class="class" id="week-6-class-1" aria-labelledby="week-6-class-1-title">
+        <div class="class-head"><span class="num">Class 6.1</span></div>
+        <h3 class="class-title" id="week-6-class-1-title">Tuning curves</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can fit a tuning curve to spike counts, estimate a neuron's preferred stimulus, and judge when a simple model fits.</p>
+        <div class="key-idea"><b>Key idea</b><p>A tuning curve is a neuron's mean firing rate as a function of a stimulus or movement. Cosine tuning, r = b₀ + b₁cos θ + b₂sin θ, is linear in its coefficients, so it can be fitted by least squares; the preferred direction is atan2(b₂, b₁). Its precision grows with the number of trials and the counting window.</p></div>
+        <div class="tool" data-tool="tuning">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 1 trial per direction and a 100-ms window, how far off is the preferred direction? With 20 trials?</li>
+          <li>Raise κ to 8. How much variance does the cosine explain now, and why?</li>
+          <li>Keep κ at 8 and set the true preferred direction to 20°, between two tested directions. What happens to the fit?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A cosine fit gives b₀ = 20, b₁ = 0, and b₂ = 10 Hz. What are the preferred direction and the highest and lowest rates?</p>
+          <details><summary>Show answer</summary><p>Preferred direction atan2(10, 0) = 90°, with a peak of 20 + 10 = 30 Hz there and a minimum of 10 Hz at 270°.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Tuning curves for direction and orientation</li>
+              <li>Cosine tuning fitted by linear regression</li>
+              <li>How trials and counting windows set the precision</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How would you find out what a neuron cares about?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Tuning curves; cosine tuning in motor cortex (Georgopoulos); fitting by least squares; standard errors.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find how many trials are needed to pin down the preferred direction within 10°.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A cosine fit gives b₀ = 20, b₁ = 0, and b₂ = 10 Hz. What are the preferred direction and the highest and lowest rates? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-4-class-2">class 4.2</a> (Dendrites as cables).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w6c1"> I've completed class 6.1</label>
+      </section>
+      <section class="class" id="week-6-class-2" aria-labelledby="week-6-class-2-title">
+        <div class="class-head"><span class="num">Class 6.2</span></div>
+        <h3 class="class-title" id="week-6-class-2-title">Information in spike counts</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can compute the mutual information between stimulus and spike count, and recognize the upward bias of estimates from few trials.</p>
+        <div class="key-idea"><b>Key idea</b><p>Mutual information measures how much a response reduces uncertainty about the stimulus, in bits. With two equally likely stimuli, the most a response can carry is 1 bit. It depends on how much the response distributions overlap. Estimates from few trials are biased upward, because chance differences between sampled histograms look like information.</p></div>
+        <div class="tool" data-tool="info">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Set both rates equal. What is the true information? What does the estimate from 20 trials say?</li>
+          <li>Rates 10 and 30 Hz: how long must the counting window be to carry 0.8 bits?</li>
+          <li>Raise the trials from 5 to 1,000. How does the estimate approach the true value?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Two equally likely stimuli produce spike-count distributions that never overlap. How much information does one response carry? What if the distributions are identical?</p>
+          <details><summary>Show answer</summary><p>1 bit: the response tells you the stimulus for certain, removing all of its 1 bit of uncertainty. Identical distributions carry 0 bits.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Entropy and mutual information, in bits</li>
+              <li>Information from rate differences and counting windows</li>
+              <li>The limited-sampling bias</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Two stimuli make a neuron fire at 10 and 30 Hz. How well can you tell them apart from one 100-ms response?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Shannon entropy; mutual information as reduction in uncertainty; the link to discrimination accuracy.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find when one spike count carries a full bit, and how many trials an honest estimate needs.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Two equally likely stimuli produce spike-count distributions that never overlap. How much information does one response carry? What if the distributions are identical? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-5-class-1">class 5.1</a> (Spikes as a Poisson process).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w6c2"> I've completed class 6.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 6: tuning-curve fitting, entropy, and mutual information. Lab: fit tuning curves to a public motor-cortex or visual-cortex dataset. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-5">← Week 5</a><a href="#week-7">Week 7 →</a></nav>
+    </article>
+    <article class="week" id="week-7" aria-labelledby="week-7-title">
+      <div class="week-head"><span class="num">Week 7</span><span class="outcomes">Course outcomes <a href="#outcome-4">4</a>, <a href="#outcome-3">3</a></span></div>
+      <h2 class="week-title" id="week-7-title">Encoding models</h2>
+      <p class="week-goal">Fit models that predict a neuron's spikes from its stimulus and its own recent spiking.</p>
+      <ol class="week-toc">
+        <li><a href="#week-7-class-1">Class 7.1: The spike-triggered average</a></li>
+        <li><a href="#week-7-class-2">Class 7.2: Generalized linear models</a></li>
+      </ol>
+
+      <section class="class" id="week-7-class-1" aria-labelledby="week-7-class-1-title">
+        <div class="class-head"><span class="num">Class 7.1</span></div>
+        <h3 class="class-title" id="week-7-class-1-title">The spike-triggered average</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can estimate a neuron's linear filter from its responses to white noise, and correct the estimate for correlated stimuli.</p>
+        <div class="key-idea"><b>Key idea</b><p>In a linear–nonlinear–Poisson model, a neuron filters the stimulus and fires at a rate set by a nonlinear function of the result. With white noise, the average stimulus before each spike, the spike-triggered average, recovers the filter's shape. Correlated stimuli smear it, unless you correct for the stimulus correlations, which costs more data.</p></div>
+        <div class="tool" data-tool="sta">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With white noise, how short can the recording be before the estimate stops matching the true biphasic filter?</li>
+          <li>Switch to correlated noise. What happens to the estimate's shape? Now tick the correction.</li>
+          <li>With correlated noise and the correction on, shorten the recording to 20 s. What price does the correction pay?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Why can't you just record responses to natural movies and take the spike-triggered average as the receptive field?</p>
+          <details><summary>Show answer</summary><p>Natural stimuli are strongly correlated in space and time, so the spike-triggered average is the true filter blurred by those correlations. You must correct with the inverse of the stimulus covariance (whitening, or regression), which needs more data and usually regularization.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Linear–nonlinear–Poisson (LNP) models</li>
+              <li>The spike-triggered average as a filter estimate</li>
+              <li>Why correlated stimuli bias it, and whitening</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> What stimulus, on average, makes a neuron fire?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Averaging the stimulus before each spike; why it recovers the filter for white noise; estimating the nonlinearity.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare the estimate across recording lengths, filters, and stimulus types.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why can't you just record responses to natural movies and take the spike-triggered average as the receptive field? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-5-class-2">class 5.2</a> (Firing rates and the PSTH).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w7c1"> I've completed class 7.1</label>
+      </section>
+      <section class="class" id="week-7-class-2" aria-labelledby="week-7-class-2-title">
+        <div class="class-head"><span class="num">Class 7.2</span></div>
+        <h3 class="class-title" id="week-7-class-2-title">Generalized linear models</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can fit a Poisson GLM with a spike-history term, and evaluate it by its log-likelihood on held-out data.</p>
+        <div class="key-idea"><b>Key idea</b><p>A generalized linear model adds feedback from the neuron's own spikes: rate = exp(baseline + stimulus filter + spike-history filter). The history filter captures refractoriness, bursting, and adaptation. The model is fitted by maximizing the Poisson likelihood, which has a single maximum, and judged by the likelihood of held-out data, in bits per spike.</p></div>
+        <div class="tool" data-tool="glm">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>For the refractory neuron, untick the history term. What do the model's spike rasters get wrong?</li>
+          <li>Switch to bursting. Does the fitted history effect find the burst? How do the model's rasters compare?</li>
+          <li>Compare the fitted filters with 20 s and with 3 minutes of training data.</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A fitted history filter is strongly negative for 2 ms after each spike, then positive around 5–10 ms. What firing pattern does it describe?</p>
+          <details><summary>Show answer</summary><p>A refractory period followed by a rebound in excitability: bursting, with spikes in tight groups about 5–10 ms apart.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The Poisson GLM: stimulus filter, spike-history filter, exponential nonlinearity</li>
+              <li>Fitting by maximum likelihood</li>
+              <li>Evaluating models in bits per spike</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A model predicts a neuron's firing rate well but makes it fire twice within a millisecond. What is missing?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> GLMs as LNP models with feedback; basis functions; Newton's method on the log-likelihood.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Fit with and without the history term for refractory, bursting, and adapting neurons.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A fitted history filter is strongly negative for 2 ms after each spike, then positive around 5–10 ms. What firing pattern does it describe? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-6-class-1">class 6.1</a> (Tuning curves).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w7c2"> I've completed class 7.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 7: spike-triggered averages, linear–nonlinear–Poisson models, and the Poisson likelihood. Lab: estimate a receptive field from a public retina or LGN recording. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-6">← Week 6</a><a href="#week-8">Week 8 →</a></nav>
+    </article>
+    <article class="week" id="week-8" aria-labelledby="week-8-title">
+      <div class="week-head"><span class="num">Week 8</span><span class="outcomes">Course outcome <a href="#outcome-2">2</a></span></div>
+      <h2 class="week-title" id="week-8-title">Networks and plasticity</h2>
+      <p class="week-goal">Explain how interacting excitatory and inhibitory populations produce rhythms, and how spike timing reshapes synapses.</p>
+      <ol class="week-toc">
+        <li><a href="#week-8-class-1">Class 8.1: Excitation, inhibition, and rhythms</a></li>
+        <li><a href="#week-8-class-2">Class 8.2: Spike-timing-dependent plasticity</a></li>
+      </ol>
+
+      <section class="class" id="week-8-class-1" aria-labelledby="week-8-class-1-title">
+        <div class="class-head"><span class="num">Class 8.1</span></div>
+        <h3 class="class-title" id="week-8-class-1-title">Excitation, inhibition, and rhythms</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can use a two-population rate model to explain when excitatory–inhibitory networks settle and when they oscillate.</p>
+        <div class="key-idea"><b>Key idea</b><p>Excitation recruits inhibition, inhibition suppresses excitation, and that releases inhibition again. When this loop is strong and inhibition lags behind, the steady state becomes unstable and the network oscillates, at a frequency set by the loop's time constants. Many brain rhythms are thought to arise this way.</p></div>
+        <div class="tool" data-tool="ei">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Slowly raise the drive from 0 to 4. Where does the rhythm start and stop?</li>
+          <li>In the oscillating range, double the inhibitory time constant. What happens to the frequency?</li>
+          <li>Weaken E → E to 10. Can the network still oscillate?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>An E–I network oscillates. You slow down its inhibitory synapses. What happens to the rhythm's frequency, and why?</p>
+          <details><summary>Show answer</summary><p>It falls. Each cycle has to wait for inhibition to build up and decay again, so slower inhibition lengthens the period.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Population rate models (Wilson–Cowan)</li>
+              <li>Recurrent excitation and feedback inhibition</li>
+              <li>Brain rhythms from E–I loops, and what sets their frequency</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Why might a network of neurons oscillate, even if no single neuron does?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Rate models; fixed points; how delays in the inhibitory loop create oscillations.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the range of drive that produces a rhythm, and how the inhibitory time constant sets its frequency.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> An E–I network oscillates. You slow down its inhibitory synapses. What happens to the rhythm's frequency, and why? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-6-class-2">class 6.2</a> (Information in spike counts).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w8c1"> I've completed class 8.1</label>
+      </section>
+      <section class="class" id="week-8-class-2" aria-labelledby="week-8-class-2-title">
+        <div class="class-head"><span class="num">Class 8.2</span></div>
+        <h3 class="class-title" id="week-8-class-2-title">Spike-timing-dependent plasticity</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can predict how STDP changes synapses from the timing of their inputs, and explain how it selects correlated inputs.</p>
+        <div class="key-idea"><b>Key idea</b><p>In spike-timing-dependent plasticity, a synapse strengthens when its input spike comes a few milliseconds before the neuron fires, and weakens when it comes after. Inputs that fire together tend to cause the output spikes, so they land on the strengthening side more often and win the competition, while uncorrelated inputs weaken if depression slightly outweighs potentiation.</p></div>
+        <div class="tool" data-tool="stdp">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Set the correlation to 0. Do the two groups end up different?</li>
+          <li>Raise it to 0.2 and simulate 300 s. Which group wins? What happens to the output firing rate over time?</li>
+          <li>Lower A₋/A₊ to 0.9. What goes wrong?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A presynaptic spike arrives 10 ms after the postsynaptic spike. With a time constant of 20 ms, how does the synapse change, relative to the largest possible change?</p>
+          <details><summary>Show answer</summary><p>It weakens, by A₋e<sup>−10/20</sup> ≈ 0.61 A₋: 61% of the largest depression.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Hebbian learning and the STDP window</li>
+              <li>Competition among synapses</li>
+              <li>Why the balance of potentiation and depression matters</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> ‘Cells that fire together wire together.’ What does ‘together’ mean, to within how many milliseconds?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> STDP measurements; additive STDP; why correlated inputs win the competition.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the correlation needed for group 1 to take over the neuron.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A presynaptic spike arrives 10 ms after the postsynaptic spike. With a time constant of 20 ms, how does the synapse change, relative to the largest possible change? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-7-class-1">class 7.1</a> (The spike-triggered average).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w8c2"> I've completed class 8.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 8: rate models, E–I fixed points, and spike-timing-dependent plasticity. Lab: simulate a network of integrate-and-fire neurons with balanced excitation and inhibition. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-7">← Week 7</a><a href="#week-9">Week 9 →</a></nav>
+    </article>
+    <article class="week" id="week-9" aria-labelledby="week-9-title">
+      <div class="week-head"><span class="num">Week 9</span><span class="outcomes">Course outcomes <a href="#outcome-5">5</a>, <a href="#outcome-3">3</a></span></div>
+      <h2 class="week-title" id="week-9-title">Population codes</h2>
+      <p class="week-goal">Decode a stimulus from the responses of many neurons, and compare decoders with the best possible accuracy.</p>
+      <ol class="week-toc">
+        <li><a href="#week-9-class-1">Class 9.1: The population vector</a></li>
+        <li><a href="#week-9-class-2">Class 9.2: Bayesian decoding and Fisher information</a></li>
+      </ol>
+
+      <section class="class" id="week-9-class-1" aria-labelledby="week-9-class-1-title">
+        <div class="class-head"><span class="num">Class 9.1</span></div>
+        <h3 class="class-title" id="week-9-class-1-title">The population vector</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can decode a movement direction with the population vector, and explain when it is biased.</p>
+        <div class="key-idea"><b>Key idea</b><p>Each neuron votes for its preferred direction, weighted by how far its response is above baseline. The sum of the votes, the population vector, points near the true direction. With cosine tuning and evenly spread preferences it is unbiased, and its error shrinks as neurons and time accumulate. Uneven preferences bias it toward the crowded directions.</p></div>
+        <div class="tool" data-tool="popvec">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 16 evenly spaced neurons and a 200-ms window, what is the mean error? With 4 neurons?</li>
+          <li>Switch to clustered preferred directions. Where does the decoded direction go wrong?</li>
+          <li>With random preferred directions, how many neurons make the bias negligible?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Four cosine-tuned neurons prefer 0°, 90°, 180°, and 270°. The movement is at 45°. What are their votes (cos of the angle difference), and where does the population vector point?</p>
+          <details><summary>Show answer</summary><p>Votes 0.71, 0.71, −0.71, −0.71. Summing 0.71·(1, 0) + 0.71·(0, 1) − 0.71·(−1, 0) − 0.71·(0, −1) gives (1.41, 1.41), which points at 45°.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Many broadly tuned neurons, one precise estimate</li>
+              <li>The population vector (Georgopoulos)</li>
+              <li>Bias from uneven preferred directions</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Each neuron is broadly tuned, yet we move precisely. How?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Voting by preferred directions; how error falls with neurons and time; why uneven coverage biases the vote.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare error and bias across numbers of neurons, windows, and preferred-direction layouts.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Four cosine-tuned neurons prefer 0°, 90°, 180°, and 270°. The movement is at 45°. What are their votes (cos of the angle difference), and where does the population vector point? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-7-class-2">class 7.2</a> (Generalized linear models).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w9c1"> I've completed class 9.1</label>
+      </section>
+      <section class="class" id="week-9-class-2" aria-labelledby="week-9-class-2-title">
+        <div class="class-head"><span class="num">Class 9.2</span></div>
+        <h3 class="class-title" id="week-9-class-2-title">Bayesian decoding and Fisher information</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can decode a stimulus by maximum likelihood, and compare its error with the Cramér–Rao bound from Fisher information.</p>
+        <div class="key-idea"><b>Key idea</b><p>If you know each neuron's tuning curve and its noise is Poisson, you can compute the likelihood of every possible stimulus from one trial's spike counts, and pick the most likely. No unbiased decoder can beat the Cramér–Rao bound, 1/√(Fisher information), and the Fisher information comes from neurons whose tuning curves are steep at the stimulus.</p></div>
+        <div class="tool" data-tool="bayesdec">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 32 neurons, κ = 2, and 100 ms, how close does maximum likelihood come to the bound?</li>
+          <li>Sharpen the tuning to κ = 8. Which decoder benefits more?</li>
+          <li>Shrink the window to 10 ms. Why does maximum likelihood fall short of the bound now?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Which neuron carries more Fisher information about a stimulus at 90°: one that prefers 90°, or one that prefers 60°?</p>
+          <details><summary>Show answer</summary><p>The one that prefers 60°. At its own preferred stimulus a tuning curve is flat (zero slope), so small changes barely change the rate; on the flank, the rate changes most with the stimulus.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The likelihood of a stimulus given spike counts</li>
+              <li>Maximum-likelihood and Bayesian decoders</li>
+              <li>Fisher information and the Cramér–Rao bound</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> If you knew exactly how each neuron responds, what is the best you could do at decoding?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Poisson likelihoods; posteriors; Fisher information, and which neurons contribute most to it.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare maximum likelihood with the population vector as neurons, tuning width, and time change.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Which neuron carries more Fisher information about a stimulus at 90°: one that prefers 90°, or one that prefers 60°? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-8-class-1">class 8.1</a> (Excitation, inhibition, and rhythms).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w9c2"> I've completed class 9.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 9: population vectors, maximum-likelihood decoding, and Fisher information. Lab: decode reach direction from a public motor-cortex dataset. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-8">← Week 8</a><a href="#week-10">Week 10 →</a></nav>
+    </article>
+    <article class="week" id="week-10" aria-labelledby="week-10-title">
+      <div class="week-head"><span class="num">Week 10</span><span class="outcomes">Course outcomes <a href="#outcome-5">5</a>, <a href="#outcome-4">4</a></span></div>
+      <h2 class="week-title" id="week-10-title">Decoding behavior</h2>
+      <p class="week-goal">Decode continuous behavior from populations of neurons, and find the low-dimensional structure in their activity.</p>
+      <ol class="week-toc">
+        <li><a href="#week-10-class-1">Class 10.1: Brain–computer interfaces</a></li>
+        <li><a href="#week-10-class-2">Class 10.2: Neural population dynamics</a></li>
+      </ol>
+
+      <section class="class" id="week-10-class-1" aria-labelledby="week-10-class-1-title">
+        <div class="class-head"><span class="num">Class 10.1</span></div>
+        <h3 class="class-title" id="week-10-class-1-title">Brain–computer interfaces</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can train a linear decoder to predict hand velocity from population activity, and evaluate it on held-out data.</p>
+        <div class="key-idea"><b>Key idea</b><p>A linear decoder predicts behavior, such as hand velocity, as a weighted sum of recent spike counts, with weights fitted by least squares on training data. Accuracy improves with more neurons, which average out each other's noise. Too many weights for the data overfit, and the bin width trades temporal resolution against count noise.</p></div>
+        <div class="tool" data-tool="lindec">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 40 neurons, what R² do you get? How does it grow as you double the neurons?</li>
+          <li>Shorten the training to 10 s. Use 3 past bins. What happens, and why?</li>
+          <li>Try bin widths of 20 and 300 ms. What is the trade-off?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A decoder with 1 + 3 × 100 weights is trained on 200 bins. Training R² = 0.95, but held-out R² = 0.2. What happened, and what would you do?</p>
+          <details><summary>Show answer</summary><p>Overfitting: with 301 weights and only 200 samples, the decoder fits the noise. Use more training data, fewer neurons or past bins, or ridge regularization, chosen by cross-validation.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Linear decoders and how they are trained</li>
+              <li>Bin width, history, and the amount of training data</li>
+              <li>Brain–computer interfaces in practice</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How could a paralyzed person move a cursor using only recorded neurons?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Regression from binned counts to velocity; overfitting with many weights; held-out R².</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find how accuracy grows with neurons, training time, and bin width.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A decoder with 1 + 3 × 100 weights is trained on 200 bins. Training R² = 0.95, but held-out R² = 0.2. What happened, and what would you do? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-8-class-2">class 8.2</a> (Spike-timing-dependent plasticity).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w10c1"> I've completed class 10.1</label>
+      </section>
+      <section class="class" id="week-10-class-2" aria-labelledby="week-10-class-2-title">
+        <div class="class-head"><span class="num">Class 10.2</span></div>
+        <h3 class="class-title" id="week-10-class-2-title">Neural population dynamics</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can use principal component analysis to find low-dimensional dynamics in the activity of many neurons.</p>
+        <div class="key-idea"><b>Key idea</b><p>Many neurons are often driven by a few shared signals, so the population's activity moves within a low-dimensional space. PCA finds the directions of largest variance. Averaging trials removes noise that would otherwise spread variance across every dimension.</p></div>
+        <div class="tool" data-tool="pca">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 3-D dynamics and 10 trials, how many components does it take to hold 80% of the variance?</li>
+          <li>Switch to 2-D. What shape do the trajectories make in the PC1–PC2 plane?</li>
+          <li>Reduce the trials to 1. What happens to the scree plot and the trajectories?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>PCA on 100 neurons finds that 3 components explain 90% of the trial-averaged variance. Does that mean only 3 neurons matter?</p>
+          <details><summary>Show answer</summary><p>No. Each component is a weighted combination of all the neurons. It means the neurons covary, so the population's activity moves mostly within a 3-dimensional subspace.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Population activity as a trajectory in a high-dimensional space</li>
+              <li>PCA and variance explained</li>
+              <li>Rotations and ramps in motor and decision circuits</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> You record 100 neurons. Do you need 100 numbers to describe what the population is doing?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> PCA on trial-averaged activity; scree plots; how noise adds dimensions.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Recover the hidden dynamics, and see how few trials hide them.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> PCA on 100 neurons finds that 3 components explain 90% of the trial-averaged variance. Does that mean only 3 neurons matter? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-9-class-1">class 9.1</a> (The population vector).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w10c2"> I've completed class 10.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 10: linear decoders, ridge regression, and principal component analysis of population activity. Lab: decode hand velocity from a public brain–computer interface dataset. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-9">← Week 9</a><a href="#week-11">Week 11 →</a></nav>
+    </article>
+    <article class="week" id="week-11" aria-labelledby="week-11-title">
+      <div class="week-head"><span class="num">Week 11</span><span class="outcomes">Course outcome <a href="#outcome-5">5</a></span></div>
+      <h2 class="week-title" id="week-11-title">From recordings to spikes</h2>
+      <p class="week-goal">Turn raw extracellular voltage and calcium imaging into spike estimates, and judge how reliable those estimates are.</p>
+      <ol class="week-toc">
+        <li><a href="#week-11-class-1">Class 11.1: Spike detection and sorting</a></li>
+        <li><a href="#week-11-class-2">Class 11.2: Calcium imaging</a></li>
+      </ol>
+
+      <section class="class" id="week-11-class-1" aria-labelledby="week-11-class-1-title">
+        <div class="class-head"><span class="num">Class 11.1</span></div>
+        <h3 class="class-title" id="week-11-class-1-title">Spike detection and sorting</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can detect spikes in an extracellular recording, sort them into units by waveform shape, and measure the errors.</p>
+        <div class="key-idea"><b>Key idea</b><p>Spikes are detected where the voltage crosses a threshold set at a few times the noise level, estimated robustly as median(|x|)/0.6745. Each neuron's spikes have a consistent shape, so waveform features such as principal components form clusters, one per neuron. Errors are misses, false detections, and spikes assigned to the wrong unit.</p></div>
+        <div class="tool" data-tool="sorting">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Raise the threshold from 3 to 6. Which unit starts to be missed first?</li>
+          <li>Set 2 clusters, then 5. What happens to the accuracy, and to the clusters?</li>
+          <li>Raise the noise to 25 µV. Which part of the pipeline fails first: detection or sorting?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Why estimate the noise as median(|x|)/0.6745 instead of using the recording's standard deviation?</p>
+          <details><summary>Show answer</summary><p>Large spikes inflate the standard deviation, especially when neurons fire a lot, which would push the threshold too high. The median is barely affected by them, and for Gaussian noise median(|x|) = 0.6745σ.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Detection with a noise-scaled threshold</li>
+              <li>Waveform features and principal components</li>
+              <li>Clustering, and misses, false alarms, and misassignments</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> An electrode picks up several neurons at once. How can you tell their spikes apart?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Robust noise estimates; alignment; PCA features; k-means; ground-truth evaluation.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the threshold that balances misses against false detections, and the number of clusters that matches the units.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why estimate the noise as median(|x|)/0.6745 instead of using the recording's standard deviation? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-9-class-2">class 9.2</a> (Bayesian decoding and Fisher information).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w11c1"> I've completed class 11.1</label>
+      </section>
+      <section class="class" id="week-11-class-2" aria-labelledby="week-11-class-2-title">
+        <div class="class-head"><span class="num">Class 11.2</span></div>
+        <h3 class="class-title" id="week-11-class-2-title">Calcium imaging</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can explain how fluorescence relates to spikes, and infer spikes from a calcium trace by deconvolution.</p>
+        <div class="key-idea"><b>Key idea</b><p>Each spike makes the fluorescence jump and then decay slowly, so the trace is the spike train convolved with a decaying kernel, plus noise. Deconvolution undoes the convolution; for an exponential decay, s<sub>t</sub> = F<sub>t</sub> − γF<sub>t−1</sub> with γ = e<sup>−Δt/τ</sup>. It amplifies noise, so isolated spikes, exact timing, and high rates are hard to recover.</p></div>
+        <div class="tool" data-tool="calcium">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With the default settings, how well are spikes recovered? Why are more spikes inferred than really occurred?</li>
+          <li>Raise the firing rate to 8 Hz. What happens to the trace, and to the inference?</li>
+          <li>Lower the frame rate to 3 Hz with a 200-ms decay. What is lost?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>An indicator decays with τ = 1 s and you image at 10 Hz. What is γ? If F = 1.9 on one frame and 1.0 on the frame before, how many spikes occurred?</p>
+          <details><summary>Show answer</summary><p>γ = e<sup>−0.1</sup> ≈ 0.905. s = 1.9 − 0.905 × 1.0 ≈ 1.0: one spike.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Calcium indicators: a slow, noisy readout of spikes</li>
+              <li>Fluorescence as spikes convolved with a decaying kernel</li>
+              <li>Deconvolution and its limits</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Calcium imaging can record thousands of neurons at once. What does it give up compared with electrodes?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The convolution model of fluorescence; inverting it; how decay time, frame rate, and noise limit spike inference.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the conditions in which single spikes can be recovered.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> An indicator decays with τ = 1 s and you image at 10 Hz. What is γ? If F = 1.9 on one frame and 1.0 on the frame before, how many spikes occurred? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-10-class-1">class 10.1</a> (Brain–computer interfaces).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w11c2"> I've completed class 11.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 11: threshold detection, clustering, and deconvolution. Lab: sort spikes from a public tetrode recording and compare with ground truth. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-10">← Week 10</a><a href="#week-12">Week 12 →</a></nav>
+    </article>
+    <article class="week" id="week-12" aria-labelledby="week-12-title">
+      <div class="week-head"><span class="num">Week 12</span><span class="outcomes">Course outcomes <a href="#outcome-5">5</a>, <a href="#outcome-4">4</a></span></div>
+      <h2 class="week-title" id="week-12-title">From neurons to EEG</h2>
+      <p class="week-goal">Explain how field potentials and EEG arise from synchronized activity, and fit encoding models to them.</p>
+      <ol class="week-toc">
+        <li><a href="#week-12-class-1">Class 12.1: Field potentials and synchrony</a></li>
+        <li><a href="#week-12-class-2">Class 12.2: Encoding models for EEG</a></li>
+      </ol>
+
+      <section class="class" id="week-12-class-1" aria-labelledby="week-12-class-1-title">
+        <div class="class-head"><span class="num">Class 12.1</span></div>
+        <h3 class="class-title" id="week-12-class-1-title">Field potentials and synchrony</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can explain why field potentials and EEG mostly reflect synchronized synaptic activity, and read rhythms in their spectra.</p>
+        <div class="key-idea"><b>Key idea</b><p>A field potential is the sum of the synaptic currents of many neurons. Fluctuations that are independent across N neurons add up only as √N, but synchronized ones add up as N. So field potentials and EEG mostly reflect synchronized activity, seen in the spectrum as rhythmic peaks above an aperiodic background.</p></div>
+        <div class="tool" data-tool="lfp">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 1,000 neurons, find the smallest synchrony that gives a clear spectral peak. Can you see the rhythm in the spikes?</li>
+          <li>Keep that synchrony and raise the neurons to 10,000. What happens to the peak?</li>
+          <li>Move the rhythm from 10 to 40 Hz. Why does the background fall off at high frequencies?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>10,000 neurons contribute equal-sized currents. How much larger is their summed signal if they are perfectly synchronized than if they are independent?</p>
+          <details><summary>Show answer</summary><p>Synchronized: 10,000 times one neuron's signal. Independent: √10,000 = 100 times. So it is 100 times larger in amplitude (40 dB in power).</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Field potentials as summed synaptic currents</li>
+              <li>Why synchronous activity adds up and asynchronous activity cancels</li>
+              <li>Rhythms and the 1/f background in power spectra</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> An EEG electrode sits over billions of neurons. Why do we see anything at all?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Linear summation of currents; N vs. √N scaling; spectral peaks and the aperiodic background.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find how much shared rhythm is needed to see a spectral peak, and how that depends on the number of neurons.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> 10,000 neurons contribute equal-sized currents. How much larger is their summed signal if they are perfectly synchronized than if they are independent? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-10-class-2">class 10.2</a> (Neural population dynamics).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w12c1"> I've completed class 12.1</label>
+      </section>
+      <section class="class" id="week-12-class-2" aria-labelledby="week-12-class-2-title">
+        <div class="class-head"><span class="num">Class 12.2</span></div>
+        <h3 class="class-title" id="week-12-class-2-title">Encoding models for EEG</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can estimate a temporal response function from continuous stimuli and EEG, and judge it by held-out prediction.</p>
+        <div class="key-idea"><b>Key idea</b><p>A temporal response function models EEG as a continuous stimulus feature, such as the speech envelope, convolved with a response, plus noise. It is estimated by ridge regression of the EEG on time-lagged copies of the stimulus and judged by how well it predicts held-out EEG. The same regression separates overlapping responses to eye movements in my <a href="frp.html">fixation-related potentials tool</a>.</p></div>
+        <div class="tool" data-tool="trf">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>At −15 dB and 5 minutes, how close is the estimate to the true response? How does r compare with the ceiling?</li>
+          <li>Shorten the recording to 1 minute and lower the SNR to −25 dB. Raise the ridge penalty step by step. When does it help, and when does it hurt?</li>
+          <li>Set the SNR to −30 dB. How much data do you need now?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Your TRF predicts held-out EEG with r = 0.08. A model with the true response function would reach r = 0.1. Is your model good?</p>
+          <details><summary>Show answer</summary><p>Yes. It captures (0.08/0.1)² ≈ 64% of the variance that can be explained at all. The low r reflects how noisy EEG is, not a poor model.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Temporal response functions: encoding models for continuous stimuli</li>
+              <li>Ridge regression and choosing the penalty</li>
+              <li>Prediction accuracy and its noise ceiling</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How can you measure the brain's response to speech, when the words never stop coming?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Linear regression on time-lagged stimuli; ridge penalties; cross-validated prediction; the same idea as the spike-triggered average and the GLM.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find how much data you need at realistic EEG noise levels, and what the ridge penalty buys.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Your TRF predicts held-out EEG with r = 0.08. A model with the true response function would reach r = 0.1. Is your model good? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-11-class-1">class 11.1</a> (Spike detection and sorting).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w12c2"> I've completed class 12.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 12: field potentials, spectra, and temporal response functions. Project proposal due: one page with the question, dataset, methods, and how you will evaluate the result. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-11">← Week 11</a><a href="#project">Final project →</a></nav>
+    </article>
+  </div>
+
+  <section id="project">
+    <h2>Final project (weeks 13–14)</h2>
+    <p class="goal"><b>Goal</b>Use a model to explain or decode real neural data, and test it honestly.</p>
+    <p>Students pick a public dataset or a model they care about, write a one-page proposal in week 12, use the week 13 classes as supervised work sessions,
+    and present their results in week 14. The report should state the model and its assumptions, test its predictions on data it was not fitted to,
+    and say clearly what the data can and cannot tell us.</p>
+    <h3>Project ideas</h3>
+    <ul>
+      <li>Fit integrate-and-fire and GLM models to recorded spike trains from the Allen Cell Types Database, and compare how well each predicts held-out spike times.</li>
+      <li>Decode reach direction or hand velocity from a public motor-cortex dataset, and compare the population vector, a linear decoder, and a Bayesian decoder.</li>
+      <li>Sort spikes from a public recording with ground truth, and measure how detection and sorting errors change your estimates of tuning.</li>
+      <li>Infer spikes from a public calcium-imaging dataset with simultaneous electrophysiology, and test when deconvolution recovers single spikes.</li>
+      <li>Estimate temporal response functions to speech from open EEG data, or fixation-related responses with my <a href="frp.html">FRP tool</a>, and test how much data they need.</li>
+    </ul>
+
+    <h3>How projects are graded</h3>
+    <table class="rubric">
+      <thead><tr><th scope="col">Criterion</th><th scope="col">Weight</th><th scope="col">What excellent work looks like</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Model and question</th><td>25%</td><td>The question is clear, and the model's assumptions are stated and justified from what is known about the neurons or the recording.</td></tr>
+        <tr><th scope="row">Methods</th><td>25%</td><td>Simulation, fitting, or decoding is implemented correctly, with parameters and choices explained.</td></tr>
+        <tr><th scope="row">Validation</th><td>25%</td><td>Predictions are tested on held-out data or against ground truth, with uncertainty, and compared with a simple baseline.</td></tr>
+        <tr><th scope="row">Communication</th><td>25%</td><td>Figures have labeled axes and units and make one point each; the talk and report say what the data show, and what they cannot.</td></tr>
+      </tbody>
+    </table>
+    <h3>Milestones</h3>
+    <ul>
+      <li><b>Week 12:</b> one-page proposal (question, data, planned methods), with written feedback within a week.</li>
+      <li><b>Week 13:</b> in-class work sessions and a short check-in on a first result.</li>
+      <li><b>Week 14:</b> a 10-minute presentation to the class, then a written report.</li>
+    </ul>
+  </section>
+</main>
+
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>

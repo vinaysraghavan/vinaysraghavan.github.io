@@ -397,6 +397,133 @@ ML = {
 }
 
 
+NEURO = {
+  "rc": (
+    "The membrane is a capacitor (the thin lipid bilayer) in parallel with a resistor (the leak channels). "
+    "Injected current charges it toward a steady change of I·R, exponentially, with time constant τ = RC. R sets how far the voltage goes; R and C together set how fast.",
+    "A neuron has input resistance 200 MΩ and capacitance 100 pF. You inject 50 pA. What is the steady-state voltage change, and how long until it is 63% of the way there?",
+    "ΔV = IR = 50 pA × 200 MΩ = 10 mV. τ = RC = 200 MΩ × 100 pF = 20 ms, which is when the voltage reaches 63% of the steady change."),
+  "nernst": (
+    "Each ion has an equilibrium potential where its electrical pull balances its diffusion down the concentration gradient: E = (RT/zF) ln([out]/[in]), "
+    "about 61.5 mV per tenfold ratio at body temperature. The resting potential is a compromise between them, weighted by how permeable the membrane is to each ion; at rest that is mostly K⁺.",
+    "[K⁺] is 140 mM inside and 5 mM outside, at 37 °C. What is E<sub>K</sub>?",
+    "E<sub>K</sub> = 61.5 mV × log₁₀(5/140) = 61.5 × (−1.45) ≈ −89 mV."),
+  "hhgates": (
+    "Each gate relaxes toward an opening level x∞(V) that depends on voltage, with a voltage-dependent time constant τ<sub>x</sub>(V). "
+    "Depolarization opens the sodium activation gate m within a fraction of a millisecond, but closes the inactivation gate h and opens the potassium gate n over milliseconds.",
+    "During a voltage-clamp step to 0 mV, why does the Na⁺ conductance rise and then fall, while the K⁺ conductance rises and stays up?",
+    "m opens within a fraction of a millisecond, so g<sub>Na</sub> = ḡm³h rises fast, but h closes over a few milliseconds and shuts it down (inactivation). "
+    "The K⁺ channel has no inactivation gate: n opens over a few milliseconds and stays open as long as the step lasts."),
+  "hh": (
+    "Depolarization opens sodium channels, whose current depolarizes further: this positive feedback makes the upstroke all-or-none. "
+    "Sodium inactivation and the slower opening of potassium channels then bring the voltage back down, and until they recover a second spike is impossible, then merely harder (the refractory period).",
+    "Why can't a second action potential start during the falling phase of the first, however strong the stimulus?",
+    "The sodium channels are inactivated (h is near 0), so there is too little sodium conductance to regenerate a spike, and the potassium conductance is still high. "
+    "This absolute refractory period lasts until h recovers; after it, a stronger-than-usual stimulus can fire a spike (the relative refractory period)."),
+  "lif": (
+    "Below threshold, the integrate-and-fire neuron is just the RC membrane. When the voltage reaches threshold it records a spike and resets. "
+    "With constant input it fires at a rate set by how long it takes to climb from reset to threshold; below the rheobase it never gets there, unless noise pushes it.",
+    "An integrate-and-fire neuron with τ = 20 ms, threshold 20 mV above rest, reset to rest, and no refractory period gets a constant input that alone would hold it 40 mV above rest. What is its firing rate?",
+    "The time to climb from reset to threshold is τ ln(RI/(RI − 20 mV)) = 20 ms × ln 2 ≈ 13.9 ms, so it fires at about 72 Hz."),
+  "fhn": (
+    "Two variables capture excitability: a fast voltage-like variable v and a slow recovery variable w. Rest is where their nullclines cross. "
+    "A stable fixed point means rest, and a large enough kick sends the trajectory on a long loop: a spike. When input moves the fixed point onto the middle branch of the cubic, it becomes unstable and the trajectory circles forever: repetitive firing.",
+    "The fixed point sits on the middle branch of the cubic v-nullcline and is unstable. What does the neuron do?",
+    "It fires repetitively. Trajectories spiral away from the fixed point onto a limit cycle that runs along the outer branches of the cubic, and each loop is one spike."),
+  "synapse": (
+    "A synapse opens a conductance g(t), and its current is g(t)·(V − E<sub>syn</sub>). The reversal potential sets the sign, the conductance and the driving force set the size. "
+    "Because each depolarization shrinks the driving force, inputs add up less than linearly. NMDA channels are blocked by Mg²⁺ at rest and open fully only when the cell is already depolarized.",
+    "A GABA-A synapse with reversal potential −75 mV opens on a neuron at −65 mV, and on another at −80 mV. What does it do to each?",
+    "At −65 mV it hyperpolarizes the cell toward −75 mV. At −80 mV it slightly depolarizes it toward −75 mV, but it still inhibits: it holds the voltage near −75 mV, far below threshold, and its extra conductance shunts other inputs."),
+  "cable": (
+    "Current flowing along a dendrite leaks out through the membrane, so a steady voltage decays with distance as e<sup>−x/λ</sup>, where λ = √(R<sub>m</sub>d / 4R<sub>i</sub>). "
+    "Brief synaptic potentials fare worse: the membrane capacitance filters them, so they arrive at the soma smaller, later, and broader.",
+    "A dendrite has λ = 800 µm. Roughly what fraction of a steady voltage at a synapse 800 µm away reaches the soma, in a long uniform cable? Would a brief synaptic potential do better or worse?",
+    "About e<sup>−1</sup> ≈ 37%. A brief synaptic potential does worse: the capacitance absorbs its fast components, so far less of its peak survives and it arrives later and broader."),
+  "poisson": (
+    "In a Poisson process, spikes occur independently at a constant rate r. Counts in a window T are Poisson, with mean and variance both rT (Fano factor 1), and intervals are exponential (CV 1). "
+    "Refractoriness removes the shortest intervals, making spike trains more regular when the refractory period is a sizable fraction of the mean interval.",
+    "A Poisson neuron fires at 20 Hz. What is the probability that it fires no spikes in a 100-ms window?",
+    "The expected count is 20 × 0.1 = 2, so P(0) = e<sup>−2</sup> ≈ 0.14."),
+  "psth": (
+    "A firing rate is an average: the expected number of spikes per second at each moment, estimated by averaging over trials. "
+    "Wide bins or kernels average more spikes, so they are less noisy, but they blur fast changes. The best width balances the two, and shrinks as trials accumulate.",
+    "With 20 trials and 10-ms bins, one bin holds 4 spikes. What rate does it estimate, and roughly how uncertain is it?",
+    "4 / (20 × 0.01 s) = 20 Hz. A Poisson count of 4 has a standard deviation of 2, so the estimate is uncertain by about ±10 Hz, or 50%."),
+  "tuning": (
+    "A tuning curve is a neuron's mean firing rate as a function of a stimulus or movement. "
+    "Cosine tuning, r = b₀ + b₁cos θ + b₂sin θ, is linear in its coefficients, so it can be fitted by least squares; the preferred direction is atan2(b₂, b₁). Its precision grows with the number of trials and the counting window.",
+    "A cosine fit gives b₀ = 20, b₁ = 0, and b₂ = 10 Hz. What are the preferred direction and the highest and lowest rates?",
+    "Preferred direction atan2(10, 0) = 90°, with a peak of 20 + 10 = 30 Hz there and a minimum of 10 Hz at 270°."),
+  "info": (
+    "Mutual information measures how much a response reduces uncertainty about the stimulus, in bits. With two equally likely stimuli, the most a response can carry is 1 bit. "
+    "It depends on how much the response distributions overlap. Estimates from few trials are biased upward, because chance differences between sampled histograms look like information.",
+    "Two equally likely stimuli produce spike-count distributions that never overlap. How much information does one response carry? What if the distributions are identical?",
+    "1 bit: the response tells you the stimulus for certain, removing all of its 1 bit of uncertainty. Identical distributions carry 0 bits."),
+  "sta": (
+    "In a linear–nonlinear–Poisson model, a neuron filters the stimulus and fires at a rate set by a nonlinear function of the result. "
+    "With white noise, the average stimulus before each spike, the spike-triggered average, recovers the filter's shape. Correlated stimuli smear it, unless you correct for the stimulus correlations, which costs more data.",
+    "Why can't you just record responses to natural movies and take the spike-triggered average as the receptive field?",
+    "Natural stimuli are strongly correlated in space and time, so the spike-triggered average is the true filter blurred by those correlations. "
+    "You must correct with the inverse of the stimulus covariance (whitening, or regression), which needs more data and usually regularization."),
+  "glm": (
+    "A generalized linear model adds feedback from the neuron's own spikes: rate = exp(baseline + stimulus filter + spike-history filter). "
+    "The history filter captures refractoriness, bursting, and adaptation. The model is fitted by maximizing the Poisson likelihood, which has a single maximum, and judged by the likelihood of held-out data, in bits per spike.",
+    "A fitted history filter is strongly negative for 2 ms after each spike, then positive around 5–10 ms. What firing pattern does it describe?",
+    "A refractory period followed by a rebound in excitability: bursting, with spikes in tight groups about 5–10 ms apart."),
+  "ei": (
+    "Excitation recruits inhibition, inhibition suppresses excitation, and that releases inhibition again. "
+    "When this loop is strong and inhibition lags behind, the steady state becomes unstable and the network oscillates, at a frequency set by the loop's time constants. Many brain rhythms are thought to arise this way.",
+    "An E–I network oscillates. You slow down its inhibitory synapses. What happens to the rhythm's frequency, and why?",
+    "It falls. Each cycle has to wait for inhibition to build up and decay again, so slower inhibition lengthens the period."),
+  "stdp": (
+    "In spike-timing-dependent plasticity, a synapse strengthens when its input spike comes a few milliseconds before the neuron fires, and weakens when it comes after. "
+    "Inputs that fire together tend to cause the output spikes, so they land on the strengthening side more often and win the competition, while uncorrelated inputs weaken if depression slightly outweighs potentiation.",
+    "A presynaptic spike arrives 10 ms after the postsynaptic spike. With a time constant of 20 ms, how does the synapse change, relative to the largest possible change?",
+    "It weakens, by A₋e<sup>−10/20</sup> ≈ 0.61 A₋: 61% of the largest depression."),
+  "popvec": (
+    "Each neuron votes for its preferred direction, weighted by how far its response is above baseline. The sum of the votes, the population vector, points near the true direction. "
+    "With cosine tuning and evenly spread preferences it is unbiased, and its error shrinks as neurons and time accumulate. Uneven preferences bias it toward the crowded directions.",
+    "Four cosine-tuned neurons prefer 0°, 90°, 180°, and 270°. The movement is at 45°. What are their votes (cos of the angle difference), and where does the population vector point?",
+    "Votes 0.71, 0.71, −0.71, −0.71. Summing 0.71·(1, 0) + 0.71·(0, 1) − 0.71·(−1, 0) − 0.71·(0, −1) gives (1.41, 1.41), which points at 45°."),
+  "bayesdec": (
+    "If you know each neuron's tuning curve and its noise is Poisson, you can compute the likelihood of every possible stimulus from one trial's spike counts, and pick the most likely. "
+    "No unbiased decoder can beat the Cramér–Rao bound, 1/√(Fisher information), and the Fisher information comes from neurons whose tuning curves are steep at the stimulus.",
+    "Which neuron carries more Fisher information about a stimulus at 90°: one that prefers 90°, or one that prefers 60°?",
+    "The one that prefers 60°. At its own preferred stimulus a tuning curve is flat (zero slope), so small changes barely change the rate; on the flank, the rate changes most with the stimulus."),
+  "lindec": (
+    "A linear decoder predicts behavior, such as hand velocity, as a weighted sum of recent spike counts, with weights fitted by least squares on training data. "
+    "Accuracy improves with more neurons, which average out each other's noise. Too many weights for the data overfit, and the bin width trades temporal resolution against count noise.",
+    "A decoder with 1 + 3 × 100 weights is trained on 200 bins. Training R² = 0.95, but held-out R² = 0.2. What happened, and what would you do?",
+    "Overfitting: with 301 weights and only 200 samples, the decoder fits the noise. Use more training data, fewer neurons or past bins, or ridge regularization, chosen by cross-validation."),
+  "pca": (
+    "Many neurons are often driven by a few shared signals, so the population's activity moves within a low-dimensional space. "
+    "PCA finds the directions of largest variance. Averaging trials removes noise that would otherwise spread variance across every dimension.",
+    "PCA on 100 neurons finds that 3 components explain 90% of the trial-averaged variance. Does that mean only 3 neurons matter?",
+    "No. Each component is a weighted combination of all the neurons. It means the neurons covary, so the population's activity moves mostly within a 3-dimensional subspace."),
+  "sorting": (
+    "Spikes are detected where the voltage crosses a threshold set at a few times the noise level, estimated robustly as median(|x|)/0.6745. "
+    "Each neuron's spikes have a consistent shape, so waveform features such as principal components form clusters, one per neuron. Errors are misses, false detections, and spikes assigned to the wrong unit.",
+    "Why estimate the noise as median(|x|)/0.6745 instead of using the recording's standard deviation?",
+    "Large spikes inflate the standard deviation, especially when neurons fire a lot, which would push the threshold too high. The median is barely affected by them, and for Gaussian noise median(|x|) = 0.6745σ."),
+  "calcium": (
+    "Each spike makes the fluorescence jump and then decay slowly, so the trace is the spike train convolved with a decaying kernel, plus noise. "
+    "Deconvolution undoes the convolution; for an exponential decay, s<sub>t</sub> = F<sub>t</sub> − γF<sub>t−1</sub> with γ = e<sup>−Δt/τ</sup>. It amplifies noise, so isolated spikes, exact timing, and high rates are hard to recover.",
+    "An indicator decays with τ = 1 s and you image at 10 Hz. What is γ? If F = 1.9 on one frame and 1.0 on the frame before, how many spikes occurred?",
+    "γ = e<sup>−0.1</sup> ≈ 0.905. s = 1.9 − 0.905 × 1.0 ≈ 1.0: one spike."),
+  "lfp": (
+    "A field potential is the sum of the synaptic currents of many neurons. Fluctuations that are independent across N neurons add up only as √N, but synchronized ones add up as N. "
+    "So field potentials and EEG mostly reflect synchronized activity, seen in the spectrum as rhythmic peaks above an aperiodic background.",
+    "10,000 neurons contribute equal-sized currents. How much larger is their summed signal if they are perfectly synchronized than if they are independent?",
+    "Synchronized: 10,000 times one neuron's signal. Independent: √10,000 = 100 times. So it is 100 times larger in amplitude (40 dB in power)."),
+  "trf": (
+    "A temporal response function models EEG as a continuous stimulus feature, such as the speech envelope, convolved with a response, plus noise. "
+    "It is estimated by ridge regression of the EEG on time-lagged copies of the stimulus and judged by how well it predicts held-out EEG. "
+    "The same regression separates overlapping responses to eye movements in my <a href=\"frp.html\">fixation-related potentials tool</a>.",
+    "Your TRF predicts held-out EEG with r = 0.08. A model with the true response function would reach r = 0.1. Is your model good?",
+    "Yes. It captures (0.08/0.1)² ≈ 64% of the variance that can be explained at all. The low r reflects how noisy EEG is, not a poor model."),
+}
+
 def attach(weeks, table):
     used = set()
     for w in weeks:

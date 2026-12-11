@@ -94,6 +94,13 @@
   </svg>
 </template>
 
+<template id="neuro">
+  <svg viewBox="0 0 160 100"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+    <path class="acc" d="M8 40 H30 L33 38 L36 10 L39 50 L43 42 H70 L73 40 L76 12 L79 50 L83 42 H96 L99 40 L102 12 L105 50 L109 42 H152"/>
+    <path stroke="currentColor" d="M8 92 H152" opacity="0.4"/></g>
+    <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 64 V84"/><path d="M36 64 V84"/><path d="M44 64 V84"/><path d="M76 64 V84"/><path d="M84 64 V84"/><path d="M90 64 V84"/><path d="M102 64 V84"/><path d="M128 64 V84"/><path d="M142 64 V84"/></g></svg>
+</template>
+
 <script>
   const CARDS = {
     speech: ["Tool · runs in your browser", "Speech analyzer", "See how your voice breaks down into frequencies, pitch, formants, words, and phonemes.", "speech"],
@@ -105,6 +112,7 @@
     dsp: ["Interactive course · 24 demos", "Digital signal processing", "From phasors and aliasing through the FFT and filter design to cleaning EEG.", "dsp"],
     rsn: ["Interactive course · 24 demos", "Random signals and noise", "From Bayes’ rule through power spectra to matched, Wiener, and Kalman filters.", "rsn"],
     ml: ["Interactive course · 24 demos", "Machine learning for signals and data", "From least squares to neural networks that learn filters, and the mistakes that inflate results.", "ml"],
+    neuro: ["Interactive course · 24 demos", "Computational neuroscience", "How neurons fire, how spikes carry information, and how we read it from recordings.", "neuro"],
   };
   const c = CARDS[location.hash.slice(1)];
   document.getElementById('kicker').textContent = c[0];
