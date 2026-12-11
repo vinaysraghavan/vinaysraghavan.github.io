@@ -68,17 +68,13 @@
             <p class="fr-note">Shorter fixations mean more overlap: the next fixation’s response starts before this one’s has ended. Scene viewing is typically 250–300 ms.</p></div>
           <div class="fr-field"><label for="fr-s-noise">Background EEG <output for="fr-s-noise" id="fr-s-noise-o">12 µV</output></label><input type="range" id="fr-s-noise" min="1" max="40" step="1" value="12">
             <p class="fr-note">Ongoing brain activity, alpha rhythm, slow drifts, and sensor noise, all unrelated to the fixations. Real EEG is often 10–30 µV.</p></div>
-          <div class="fr-field"><label for="fr-s-nov">Novelty effect <output for="fr-s-nov" id="fr-s-nov-o">1.5 µV</output></label><input type="range" id="fr-s-nov" min="0" max="4" step="0.1" value="1.5">
-            <p class="fr-note">How much bigger the late parietal response is, per standard deviation, when the fixated thing is new and unexpected.</p></div>
-          <div class="fr-field fr-check"><label><input type="checkbox" id="fr-s-link" checked> Novel things hold the eyes longer</label>
-            <p class="fr-note">In real viewing, people linger on what surprises them. That ties fixation duration to novelty, which biases simple averages.</p></div>
         </div>
         <div class="fr-actions"><button type="button" id="fr-simulate" class="primary">Simulate</button><button type="button" id="fr-reseed" class="quiet">New random seed</button></div>
       </div>
 
       <div id="fr-real" class="fr-panel" hidden>
-        <p>Five minutes of EEG and eye tracking from one adult in the <b>EEGEyeNet</b> study. A dot jumps to a new place on the screen every 1.6–1.8 seconds, and the participant looks at it. About 235 ms after each dot appears, the eyes make a saccade and land on it; smaller corrective saccades follow. So there are two kinds of events, <b>dot</b> and <b>fixation</b>, and their responses overlap. See <a href="#real">averaging vs regression on this recording</a> below.</p>
-        <p class="fr-note">Data: Kastrati, Płomecka et al. (2021), <a href="https://doi.org/10.48550/arXiv.2111.05100">EEGEyeNet</a>, one participant as shared on <a href="https://doi.org/10.18112/openneuro.ds007338.v1.0.0">OpenNeuro ds007338</a> (CC0). This excerpt keeps 33 of the 129 channels, the ones nearest standard 10-10 positions, average-referenced, filtered 0.1–40 Hz, and resampled to 100 Hz. Fixations and saccades are the EyeLink’s own; saccade amplitudes are in degrees. Eye-movement artifacts have <em>not</em> been removed, so frontal channels carry them. Download the <a href="data/eegeyenet-dots.edf" download>EEG (EDF, 2.1 MB)</a> and <a href="data/eegeyenet-dots_events.tsv" download>events (TSV)</a>.</p>
+        <p>Five minutes of EEG and eye tracking from one adult in the <b>EEGEyeNet</b> study. A dot jumps to a new place on the screen every 1.6–1.8 seconds, and the participant looks at it. About 200 ms after each dot appears, the eyes start a <b>saccade</b>, and 20–75 ms later they land on it, starting a <b>fixation</b>; smaller corrective saccades follow. Now and then the participant <b>blinks</b>, which makes a large artifact over the front of the head. So there are four kinds of events, <b>dot</b>, <b>saccade</b>, <b>fixation</b> and <b>blink</b>, and their responses overlap. See <a href="#real">averaging vs regression on this recording</a> below.</p>
+        <p class="fr-note">Data: Kastrati, Płomecka et al. (2021), <a href="https://doi.org/10.48550/arXiv.2111.05100">EEGEyeNet</a>, one participant as shared on <a href="https://doi.org/10.18112/openneuro.ds007338.v1.0.0">OpenNeuro ds007338</a> (CC0). This excerpt keeps 33 of the 129 channels, the ones nearest standard 10-10 positions, average-referenced, filtered 0.1–40 Hz, and resampled to 100 Hz. Fixations and saccades are the EyeLink’s own, with saccade amplitude in degrees. Blink onsets are the EyeLink’s too. It also reports a “saccade” around each blink and a fixation right after it; those are left out, since neither is a real eye movement. Eye-movement artifacts have <em>not</em> been removed from the EEG, so frontal channels carry them. Download the <a href="data/eegeyenet-dots.edf" download>EEG (EDF, 2.1 MB)</a> and <a href="data/eegeyenet-dots_events.tsv" download>events (TSV)</a>.</p>
       </div>
 
       <div id="fr-own" class="fr-panel" hidden>
@@ -214,22 +210,36 @@
   <section id="why" class="fr-explain">
     <h2>Why not just average?</h2>
     <p>The classic way to see the brain’s response to an event is to cut out the EEG around every event and average: noise cancels, the response remains. That works when events are far apart. In free viewing they are not. With a fixation every quarter second and responses lasting more than half a second, each epoch also contains the tail of the previous fixation’s response and the start of the next one’s. Those leftovers don’t cancel, because the next fixation always comes soon after. They smear into the average, mostly in its later part and in the baseline.</p>
-    <p>Worse, the amount of smearing depends on fixation duration, and fixation duration depends on what people look at. If surprising things hold the eyes longer, then averaging surprising and ordinary fixations separately compares epochs with different amounts of overlap, and you can see a “novelty effect” that is really a timing effect.</p>
-    <p>Regression avoids both problems. It treats the whole recording as the sum of overlapping responses and solves for all of them at once, so each fixation’s response is credited to the right onset. This is the same idea as a <b>temporal response function</b> (TRF) for continuous stimuli like speech, applied to a train of events.</p>
+    <p>Regression avoids the problem. It treats the whole recording as the sum of overlapping responses and solves for all of them at once, so each fixation’s response is credited to the right onset. This is the same idea as a <b>temporal response function</b> (TRF) for continuous stimuli like speech, applied to a train of events.</p>
   </section>
 
   <section id="real" class="fr-explain">
     <h2>Averaging vs regression on real data</h2>
-    <p>The <a href="#fr-real">real recording</a> has a simple, fixed kind of overlap. A dot appears, and about a quarter of a second later the eyes land on it. Averaging the EEG around dot onsets also averages the saccade and the fixation that follow; averaging around fixation onsets also averages the response to the dot that came just before. Regression with both event types in the model credits each part of the EEG to the event that caused it. It can do this because the gap between dot and fixation varies from trial to trial, and because some fixations (the corrective ones) have no dot before them.</p>
-    <div class="fr-controls"><label>Channel <select id="fr-c-chan" disabled><option>Pz</option></select></label></div>
+    <p>The <a href="#fr-real">real recording</a> has a simple, fixed kind of overlap. A dot appears; about 200 ms later the eyes start a saccade; a few tens of milliseconds after that they land and a fixation begins. Blinks come at their own times, and their artifact is several times bigger than any brain response. Averaging the EEG around any one of these events also averages the responses to the others, at whatever delay they usually follow or precede it. Regression with all four event types in one model credits each part of the EEG to the event that caused it. It can do this because the delays vary from trial to trial, and because the small corrective saccades and fixations have no dot before them.</p>
+    <div class="fr-controls">
+      <label>Channel <select id="fr-c-chan" disabled><option>Oz</option></select></label>
+      <label class="fr-inline"><input type="checkbox" id="fr-c-amp" disabled> Let the saccade response grow with saccade amplitude</label>
+    </div>
     <div class="fr-two even">
       <figure class="fr-fig">
         <canvas id="fr-c-dot" role="img" aria-label="Response locked to the dot appearing: plain average compared with regression"></canvas>
-        <figcaption><b>Locked to the dot appearing.</b> The shaded band is when the eyes land on the dot (middle 80% of trials).</figcaption>
+        <figcaption><b>Dot appearing.</b> Shaded: when the eyes land on it (middle 80% of trials).</figcaption>
       </figure>
       <figure class="fr-fig">
-        <canvas id="fr-c-fix" role="img" aria-label="Response locked to fixation onset: plain average compared with regression"></canvas>
-        <figcaption><b>Locked to fixation onset.</b> Fixations that land on a new dot begin 200–290 ms after it appeared, so the dot’s response is already under way before time 0.</figcaption>
+        <canvas id="fr-c-saccade" role="img" aria-label="Response locked to saccade onset: plain average compared with regression"></canvas>
+        <figcaption><b>Saccade onset.</b> Shaded: when the fixation that ends it begins.</figcaption>
+      </figure>
+      <figure class="fr-fig">
+        <canvas id="fr-c-fixation" role="img" aria-label="Response locked to fixation onset: plain average compared with regression"></canvas>
+        <figcaption><b>Fixation onset.</b> Shaded: when the saccade into it began. For fixations on a new dot, the dot appeared 200–290 ms before time 0.</figcaption>
+      </figure>
+      <figure class="fr-fig">
+        <canvas id="fr-c-blink" role="img" aria-label="Response locked to blink onset: plain average compared with regression"></canvas>
+        <figcaption><b>Blink onset</b> (when the eye tracker loses the pupil). Its scale differs from the other plots.</figcaption>
+      </figure>
+      <figure class="fr-fig" id="fr-c-amp-fig" hidden>
+        <canvas id="fr-c-ampc" role="img" aria-label="Change in the saccade response per standard deviation of saccade amplitude"></canvas>
+        <figcaption id="fr-c-amp-cap"></figcaption>
       </figure>
     </div>
     <div class="fr-legend" id="fr-c-legend"></div>
@@ -237,11 +247,13 @@
     <p id="fr-c-sum" class="fr-note"></p>
     <p>Things to look for:</p>
     <ul>
-      <li><b>Fp1 or Oz, locked to the dot.</b> Right where the eyes move, the average has a spike: positive over the front of the head, negative over the back. That is the eye movement itself (the eyeball is electrically charged, and the eye muscles fire) and the start of the response to the new view, not the brain’s response to the dot. The regression’s dot response has almost none of it; the model credits it to the fixation.</li>
-      <li><b>Pz, locked to the dot.</b> The average’s late positive wave, 300–600 ms, is about twice the size of the regression’s. The fixation’s own response is added on top.</li>
-      <li><b>Oz or O1, locked to the fixation.</b> Here the regression’s response is the <em>larger</em> one. The average’s baseline, the 100 ms before each fixation, is when the dot’s response is rising, so subtracting it pulls the whole average down. This is the baseline problem described above, in real data.</li>
+      <li><b>Oz, saccade vs fixation.</b> The average locked to the saccade looks like a delayed copy of the one locked to the fixation. Most of it is the fixation’s visual response to the new view (the <i>lambda response</i>, about 100 ms after the eyes land), arriving 20–75 ms after the saccade starts. The regression gives that response to the fixation, where it comes out larger and sharper, and leaves the saccade with a smaller, mostly negative response.</li>
+      <li><b>Oz or Pz, locked to the dot.</b> Right when the eyes move, the average dips and then has extra positivity, up to about 450 ms. The regression’s dot response is smaller there: that part belonged to the saccade and the fixation.</li>
+      <li><b>Fp1 or Fp2, saccade vs fixation.</b> Over the front of the head the two regression responses come out large and opposite. This is the model’s weak spot. The eyes land only 20–75 ms after they start moving, and with the large eye-movement artifacts here, the model can’t tell well which of the two caused what. Their sum is reliable; the split is not. Removing eye artifacts with ICA first, as is standard, helps.</li>
+      <li><b>Fp1, blink.</b> The biggest signal in the recording, around 35 µV, and it starts just before time 0: the lid begins to close before the eye tracker loses the pupil. Blinks don’t follow other events at a fixed delay, so here the average and the regression nearly agree. Modelling them still matters: with blinks in the model it predicts about three times as much of the held-out EEG (12% instead of 4%), and their artifact stays out of the other responses.</li>
+      <li><b>Tick the saccade amplitude box.</b> Its effect at the back of the head is small, and the model predicts held-out EEG slightly worse with it (see the line under the plots): with 280 saccades, it adds more noise than signal here.</li>
     </ul>
-    <p>The model is only as good as the events in it. Leave the dot out (in the estimator, untick it) and the regression has nothing to credit the dot’s response to; its fixation response then looks almost exactly like the plain average.</p>
+    <p>The model is only as good as the events in it. Leave an event type out (in the estimator, untick it) and the regression has nothing to credit that event’s response to; the others’ responses then drift back toward their plain averages.</p>
     <div class="fr-actions"><button type="button" id="fr-c-open">Explore this recording in the estimator</button></div>
   </section>
 
@@ -252,8 +264,7 @@
       <li><b>Lengthen them to 500 ms or more.</b> Overlap shrinks, and the average and the regression agree.</li>
       <li><b>Turn the background EEG up to 40 µV</b> with one minute of data. The regression gets noisy too. Then set the ridge penalty to cross-validation: it picks a strong penalty, and the responses shrink toward zero. That is the trade-off regularization makes.</li>
       <li><b>Look at the saccade amplitude response.</b> Bigger saccades give a bigger visual response (the <i>lambda response</i>, at about 90 ms over the back of the head) and a sharp spike at the very start, over the front of the head, from the eye muscles.</li>
-      <li><b>Turn the novelty effect off</b> and check that its estimate flattens out to noise.</li>
-      <li><b>Open the real recording</b> and add saccade amplitude as a covariate for fixations. Its response is largest over the front of the head, around the saccade: bigger eye movements, bigger electrical artifacts from the eyes.</li>
+      <li><b>Open the real recording</b> and add saccade amplitude as a covariate for saccades. Look at its response over the back of the head and over the front: bigger eye movements change both the visual response and the electrical artifacts from the eyes.</li>
     </ul>
   </section>
 
@@ -270,7 +281,7 @@
       <li><b>Fit.</b> The responses are the ridge-regression solution w = (XᵀX + λI)⁻¹XᵀY, solved for all channels at once, with bad samples left out. The matrices are built directly from the event list, without ever writing down the full design matrix. Covariate responses are “per standard deviation”, and each intercept response is for an event with average covariates.</li>
       <li><b>Validate.</b> For each penalty λ, each contiguous fold of the recording is predicted from a model fit to the rest. The prediction’s correlation with the EEG and the share of variance it explains are worked out exactly from per-fold sums, without predicting sample by sample. When cross-validation chooses the penalty, it uses variance explained, because correlation ignores scale and so can’t tell when a penalty shrinks the responses. The final fit uses all the data.</li>
       <li><b>Compare.</b> The plain average uses the same cleaned data, events and window, skipping bad samples. Baseline correction subtracts the mean over the window before 0 ms (or −100 ms to 0 if the window starts earlier).</li>
-      <li><b>Simulate.</b> Fixation durations follow a gamma distribution and saccade amplitudes a log-normal one. The simulated brain response has a visual P1 and N1 over the back of the head, and a slow parietal wave. Novelty and saccade size scale parts of it. The background is pink noise from spread-out sources, alpha bursts at 10 Hz, slow drifts, and sensor noise.</li>
+      <li><b>Simulate.</b> Fixation durations follow a gamma distribution and saccade amplitudes a log-normal one. The simulated brain response has a visual P1 and N1 over the back of the head, and a slow parietal wave. Saccade size scales part of it. The background is pink noise from spread-out sources, alpha bursts at 10 Hz, slow drifts, and sensor noise.</li>
     </ol>
     <h3>Limitations</h3>
     <ul>

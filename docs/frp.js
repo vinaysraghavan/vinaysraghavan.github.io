@@ -20,7 +20,7 @@ const S = {
 function status(sel, msg, kind = '') { const el = $(sel); el.textContent = msg; el.dataset.kind = kind; }
 
 async function runSim() {
-  const opts = { minutes: +$('#fr-s-min').value, meanFix: +$('#fr-s-fix').value, noise: +$('#fr-s-noise').value, novelty: +$('#fr-s-nov').value, durationLink: $('#fr-s-link').checked, seed: S.seed };
+  const opts = { minutes: +$('#fr-s-min').value, meanFix: +$('#fr-s-fix').value, noise: +$('#fr-s-noise').value, seed: S.seed };
   status('#fr-data-status', 'Simulating…'); await new Promise(r => setTimeout(r, 20));
   const sim = simulate(opts);
   setData({ eeg: sim.eeg, events: sim.events, truth: sim.truth, label: `Simulated free viewing (${opts.minutes} min, ${opts.meanFix} ms fixations, seed ${S.seed})` });
@@ -49,7 +49,7 @@ async function runReal() {
     if (S.src !== 'real') return;
     setData({ eeg, events, truth: null, label: REAL_LABEL });
     const k = t => events.filter(e => e.type === t).length;
-    status('#fr-data-status', `Loaded ${eeg.chans.length} channels at ${fmt(eeg.fs)} Hz, ${k('dot')} dot onsets and ${k('fixation')} fixations. Both event types are in the model below.`);
+    status('#fr-data-status', `Loaded ${eeg.chans.length} channels at ${fmt(eeg.fs)} Hz, ${k('dot')} dot onsets, ${k('saccade')} saccades, ${k('fixation')} fixations and ${k('blink')} blinks. All four are in the model below; saccade amplitude is an optional covariate.`);
     await estimate();
   } catch (e) { status('#fr-data-status', `Couldn’t load the recording: ${e.message}.`, 'bad'); }
 }
@@ -162,7 +162,7 @@ function buildPredUI() {
     const ev = events.filter(e => e.type === t), covs = [...new Set(ev.flatMap(e => Object.keys(e.cov || {})))].filter(c => {
       const v = ev.map(e => e.cov[c]).filter(Number.isFinite); return v.length > 2 && Math.max(...v) > Math.min(...v);
     });
-    const use = types.length === 1 || /fix/i.test(t) || i === 0;
+    const use = types.length <= 4 || /fix/i.test(t) || i === 0;
     return `<div class="fr-pred" data-type="${esc(t)}"><label class="t"><input type="checkbox" data-use ${use ? 'checked' : ''}> ${esc(t)} <span class="fr-note">(${ev.length} events)</span></label>
       ${covs.length ? `<div class="covs"><span>Covariates:</span>${covs.map(c => `<label><input type="checkbox" data-cov="${esc(c)}" ${truth && c !== 'duration_ms' ? 'checked' : ''}> ${esc(c)}</label>`).join('')}</div>` : ''}</div>`;
   }).join('');
@@ -354,51 +354,69 @@ function drawCV() {
 }
 
 /* ——— Real data: averaging vs regression ——— */
-const C = { res: null, c: 0 };
+const C = { fits: {}, c: null, amp: false };
+const C_TYPES = ['dot', 'saccade', 'fixation', 'blink'];
+// Latencies (ms) from each `from` event to the next `to` event, as [10th, 50th, 90th] percentiles.
+function latency(events, from, to, max = 600) {
+  const a = events.filter(e => e.type === from).map(e => e.t), b = events.filter(e => e.type === to).map(e => e.t).sort((x, y) => x - y);
+  const d = a.map(t => { const n = b.find(u => u > t); return n == null ? NaN : (n - t) * 1000; }).filter(v => v > 0 && v < max).sort((x, y) => x - y);
+  return [0.1, 0.5, 0.9].map(f => d[Math.min(d.length - 1, Math.floor(f * d.length))]);
+}
 async function runCompare() {
-  if (C.res || C.busy) return; C.busy = true;
+  const key = C.amp ? 'amp' : 'plain';
+  if (C.fits[key]) { drawCompare(); return; }
+  if (C.busy) return; C.busy = true;
   try {
     status('#fr-c-status', 'Downloading the recording (2 MB)…');
     const { eeg, events } = await getReal();
     status('#fr-c-status', 'Fitting…'); await new Promise(r => setTimeout(r, 20));
     // Fixed settings, the same as the estimator's defaults.
-    const pp = preprocess(eeg, { hp: 0.5, lp: 40, fsOut: 100 }), bad = badSamples(pp, 150), fs = pp.fs, lmin = Math.round(-0.2 * fs), lmax = Math.round(0.8 * fs);
-    const preds = makePredictors(events, fs, pp.data[0].length, { dot: { use: true, covs: [] }, fixation: { use: true, covs: [] } });
+    C.pp ??= preprocess(eeg, { hp: 0.5, lp: 40, fsOut: 100 });
+    const pp = C.pp, bad = (C.bad ??= badSamples(pp, 150)), fs = pp.fs, lmin = Math.round(-0.2 * fs), lmax = Math.round(0.8 * fs);
+    const spec = Object.fromEntries(C_TYPES.map(t => [t, { use: true, covs: t === 'saccade' && C.amp ? ['saccade_amp_deg'] : [] }]));
+    const preds = makePredictors(events, fs, pp.data[0].length, spec);
     const fit = await fitTRF(pp.data, bad, preds, { lmin, lmax, fixed: 0.01, folds: 5 });
-    const avgs = preds.map(p => epochAverage(pp.data, bad, p.idx, lmin, lmax));
+    const avgs = preds.map(p => (p.cov ? null : epochAverage(pp.data, bad, p.idx, lmin, lmax)));
     const times = Array.from({ length: lmax - lmin + 1 }, (_, l) => ((lmin + l) / fs) * 1000);
-    // Latency from each dot to the next fixation, for the shaded bands.
-    const dots = events.filter(e => e.type === 'dot').map(e => e.t), fix = events.filter(e => e.type === 'fixation').map(e => e.t).sort((a, b) => a - b);
-    const lat = dots.map(d => { const f = fix.find(t => t > d); return f == null ? NaN : (f - d) * 1000; }).filter(v => v > 50 && v < 600).sort((a, b) => a - b);
-    const q = f => lat[Math.min(lat.length - 1, Math.floor(f * lat.length))];
-    C.res = { pp, preds, fit, avgs, times, band: [q(0.1), q(0.5), q(0.9)], nLat: lat.length };
-    const sel = $('#fr-c-chan'); sel.innerHTML = pp.chans.map((ch, i) => `<option value="${i}">${esc(ch)}</option>`).join(''); sel.disabled = false;
-    C.c = Math.max(0, pp.chans.indexOf('Pz')); sel.value = C.c;
-    status('#fr-c-status', `${preds.map(p => `${p.idx.length} ${p.type}${p.idx.length === 1 ? '' : 's'}`).join(', ')}; plain averages and regression from the same cleaned data (high-pass 0.5 Hz, low-pass 40 Hz, ridge 0.01, window −200 to 800 ms, baseline −100 to 0 ms).`);
+    C.lat ??= { dotFix: latency(events, 'dot', 'fixation'), sacFix: latency(events, 'saccade', 'fixation', 150) };
+    const msg = `${preds.filter(p => !p.cov).map(p => `${p.idx.length} ${p.type}s`).join(', ')}; plain averages and one regression for all of them, from the same cleaned data (high-pass 0.5 Hz, low-pass 40 Hz, ridge 0.01, window −200 to 800 ms, baseline −100 to 0 ms). The model explains ${fmt(100 * fit.best.ev, 1)}% of held-out EEG.`;
+    C.fits[key] = { preds, fit, avgs, times, msg };
+    const sel = $('#fr-c-chan');
+    if (sel.disabled) { sel.innerHTML = pp.chans.map((ch, i) => `<option value="${i}">${esc(ch)}</option>`).join(''); sel.disabled = false; C.c = Math.max(0, pp.chans.indexOf('Oz')); sel.value = C.c; }
+    $('#fr-c-amp').disabled = false;
     drawCompare();
   } catch (e) { console.warn(e); status('#fr-c-status', `Couldn’t run the comparison: ${e.message}.`, 'bad'); }
   finally { C.busy = false; }
+  // The checkbox may have changed while fitting; catch up if it did.
+  if (C.fits[key] && !C.fits[C.amp ? 'amp' : 'plain']) runCompare();
 }
 function baseline(y, times) { let s = 0, k = 0; times.forEach((t, l) => { if (t < 0 && t >= -100 && Number.isFinite(y[l])) { s += y[l]; k++; } }); const m = k ? s / k : 0; return Float64Array.from(y, v => v - m); }
 function drawCompare() {
-  if (!C.res) return;
-  const { pp, preds, fit, avgs, times, band } = C.res, c = C.c, small = innerWidth < 600;
-  const curves = preds.map((p, q) => ({ p, est: baseline(fit.trf[q][c], times), avg: baseline(avgs[q][c], times) }));
-  const all = curves.flatMap(o => [...o.est, ...o.avg]).filter(Number.isFinite), lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.1 || 1;
+  const F = C.fits[C.amp ? 'amp' : 'plain']; if (!F) return;
+  status('#fr-c-status', F.msg);
+  const { preds, fit, avgs, times } = F, pp = C.pp, c = C.c, small = innerWidth < 600, { dotFix, sacFix } = C.lat;
+  const curves = preds.map((p, q) => ({ p, est: baseline(fit.trf[q][c], times), avg: avgs[q] ? baseline(avgs[q][c], times) : null }));
   const rms = (a, b) => Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / a.length);
+  const bands = { dot: [dotFix[0], dotFix[2]], saccade: [sacFix[0], sacFix[2]], fixation: [-sacFix[2], -sacFix[0]] };
+  $('#fr-c-amp-fig').hidden = !C.amp;
   const sum = [];
   for (const o of curves) {
-    const id = o.p.type === 'dot' ? '#fr-c-dot' : '#fr-c-fix', { ctx, w, h } = setup($(id), small ? 210 : 250), L = 44, R = 16, T = 10, B = 38;
+    const id = o.p.cov ? '#fr-c-ampc' : `#fr-c-${o.p.type}`, { ctx, w, h } = setup($(id), small ? 210 : 240), L = 44, R = 16, T = 10, B = 38;
+    // Each panel gets its own scale: blinks are many times bigger than the rest.
+    const all = [...o.est, ...(o.avg || [])].filter(Number.isFinite), lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.1 || 1;
     const { X, Y } = axes(ctx, w, h, L, R, T, B, times[0], times.at(-1), lo - pad, hi + pad, 'µV', `time from ${o.p.type} onset (ms)`);
-    if (o.p.type === 'dot') { ctx.fillStyle = css('--bg-soft'); ctx.fillRect(X(band[0]), T, X(band[2]) - X(band[0]), h - T - B); }
-    line(ctx, X, Y, times, o.avg, css('--ink-soft'), 1.6, [6, 4]);
+    const bd = !o.p.cov && bands[o.p.type];
+    if (bd) { ctx.fillStyle = css('--bg-soft'); ctx.fillRect(X(bd[0]), T, X(bd[1]) - X(bd[0]), h - T - B); }
+    if (o.avg) line(ctx, X, Y, times, o.avg, css('--ink-soft'), 1.6, [6, 4]);
     line(ctx, X, Y, times, o.est, css('--accent'), 2.2);
-    // the biggest disagreement
+    if (!o.avg) continue;
     let li = 0; o.est.forEach((v, l) => { if (Math.abs(v - o.avg[l]) > Math.abs(o.est[li] - o.avg[li])) li = l; });
-    sum.push(`locked to the ${o.p.type}, they differ by ${fmt(rms(o.est, o.avg), 1)} µV on average (root-mean-square), most at ${fmt(times[li])} ms (average ${fmt(o.avg[li], 1)} µV, regression ${fmt(o.est[li], 1)} µV)`);
+    sum.push(`locked to the ${o.p.type}, they differ by ${fmt(rms(o.est, o.avg), 1)} µV on average (root-mean-square), most at ${fmt(times[li])} ms (average ${fmt(o.avg[li], 1)}, regression ${fmt(o.est[li], 1)} µV)`);
   }
-  $('#fr-c-legend').innerHTML = `<span style="--sw:${css('--accent')}">Regression (TRF), dot and fixation together</span><span class="dash" style="--sw:${css('--ink-soft')}">Plain average</span>`;
-  $('#fr-c-sum').textContent = `At ${pp.chans[c]}: ${sum.join('; ')}. The eyes land on the dot a median ${fmt(band[1])} ms after it appears.`;
+  const ap = preds.find(p => p.cov);
+  if (ap) $('#fr-c-amp-cap').innerHTML = `<b>Saccade amplitude.</b> How the saccade response changes for a saccade one standard deviation (${fmt(ap.sd, 1)}°) bigger than average (${fmt(ap.mean, 1)}°). There is no plain average for this.`;
+  $('#fr-c-legend').innerHTML = `<span style="--sw:${css('--accent')}">Regression (TRF), all events together</span><span class="dash" style="--sw:${css('--ink-soft')}">Plain average</span>`;
+  $('#fr-c-sum').textContent = `At ${pp.chans[c]}: ${sum.join('; ')}. The eyes start moving a median ${fmt(dotFix[1] - sacFix[1])} ms after the dot appears and land ${fmt(sacFix[1])} ms later.`;
 }
 
 /* ——— Downloads ——— */
@@ -420,7 +438,7 @@ function exportAvg() {
 
 /* ——— Wiring ——— */
 function init() {
-  const outs = { 'fr-s-min': v => v, 'fr-s-fix': v => `${v} ms`, 'fr-s-noise': v => `${v} µV`, 'fr-s-nov': v => `${(+v).toFixed(1)} µV` };
+  const outs = { 'fr-s-min': v => v, 'fr-s-fix': v => `${v} ms`, 'fr-s-noise': v => `${v} µV` };
   for (const [id, f] of Object.entries(outs)) { const el = $('#' + id), o = $(`#${id}-o`); const set = () => { o.textContent = f(el.value); el.setAttribute('aria-valuetext', o.textContent); }; el.addEventListener('input', set); set(); }
   $$('[data-src]').forEach(b => b.addEventListener('click', () => {
     S.src = b.dataset.src; $$('[data-src]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -430,6 +448,7 @@ function init() {
     if (S.src === 'sim' && S.data?.truth == null) runSim();
   }));
   $('#fr-c-chan').addEventListener('change', e => { C.c = +e.target.value; drawCompare(); });
+  $('#fr-c-amp').addEventListener('change', e => { C.amp = e.target.checked; runCompare(); });
   $('#fr-c-open').addEventListener('click', () => { $('[data-src="real"]').click(); $('#step-data').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   const sec = $('#real');
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); runCompare(); } }, { rootMargin: '400px' }); io.observe(sec); } else runCompare();

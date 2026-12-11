@@ -14,9 +14,11 @@ and the original electrode is in each channel's transducer field). Average refer
 129 channels, zero-phase 0.1 Hz high-pass, 40 Hz low-pass, resampled from 500 to 100 Hz, 16-bit.
 No artifact correction: eye-movement and blink artifacts remain.
 
-eegeyenet-dots_events.tsv: onset (s, from the start of the EEG), type (dot = target onset
-trigger; fixation = EyeLink parser fixation), saccade_amp_deg (amplitude of the saccade ending
-at that fixation, degrees, from gaze positions with the published screen geometry),
-fixation_ms (fixation duration).
+eegeyenet-dots_events.tsv: onset (s, from the start of the EEG), type, saccade_amp_deg.
+  dot = target onset trigger. saccade = EyeLink parser saccade onset, with its amplitude in degrees
+  (from gaze positions and the published screen geometry). fixation = EyeLink parser fixation onset.
+  blink = EyeLink parser blink onset (when the pupil is lost).
+  Left out: the parser's blink-related "saccades" (overlapping a blink or with missing gaze)
+  and the fixations that do not follow a kept saccade within 150 ms (i.e. that start after a blink).
 
 Made with course-builder/make_frp_sample.py.

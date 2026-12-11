@@ -43,25 +43,23 @@ function topo(chans, cx, cy, spread) {
   return chans.map(c => { const p = electrodePos(c) || [0, 0]; return Math.exp(-((p[0] - cx) ** 2 + (p[1] - cy) ** 2) / (2 * spread * spread)); });
 }
 // The true responses, as functions of (channel index, time in ms after fixation onset), per SD of each covariate.
-function simKernels(chans, novelty) {
+function simKernels(chans) {
   const occ = topo(chans, 0, -0.42, 0.15), occPar = topo(chans, 0, -0.32, 0.17), par = topo(chans, 0, -0.2, 0.18);
   const front = chans.map(c => { const p = electrodePos(c) || [0, 0]; return Math.max(0, p[1] / 0.4) ** 2 * (0.4 + Math.abs(p[0]) * 1.6); });
   return {
     fixation: (c, t) => 6.5 * occ[c] * g(t, 95, 18) - 4.5 * occPar[c] * g(t, 175, 26) + 1.8 * par[c] * g(t, 330, 70),
-    'fixation:novelty': (c, t) => novelty * (par[c] * g(t, 400, 85) - 0.5 * occ[c] * g(t, 220, 35)),
     'fixation:saccade_amp': (c, t) => 1.6 * occ[c] * g(t, 90, 16) + 2.5 * front[c] * g(t, -6, 7),
   };
 }
-export function simulate({ minutes = 5, fs = 200, meanFix = 250, noise = 12, novelty = 1.5, durationLink = true, seed = 1 } = {}) {
+export function simulate({ minutes = 5, fs = 200, meanFix = 250, noise = 12, seed = 1 } = {}) {
   const rand = mulberry32(seed), gauss = gaussian(rand), chans = SIM_CHANS, C = chans.length;
-  const n = Math.round(minutes * 60 * fs), K = simKernels(chans, novelty);
+  const n = Math.round(minutes * 60 * fs), K = simKernels(chans);
   // Fixation sequence: gamma-distributed durations (shape 4), log-normal saccade amplitudes.
   const gamma4 = mean => { let s = 0; for (let i = 0; i < 4; i++) s -= Math.log(1 - rand()); return (s / 4) * mean; };
   const events = []; let t = 0.5;
   while (t < minutes * 60 - 1.2) {
-    const nov = gauss(), amp = Math.exp(Math.log(4) + 0.6 * gauss());
-    const dur = Math.max(80, gamma4(meanFix) * (durationLink ? Math.exp(0.18 * nov) : 1));
-    events.push({ t, type: 'fixation', cov: { novelty: nov, saccade_amp: amp, duration_ms: dur } });
+    const amp = Math.exp(Math.log(4) + 0.6 * gauss()), dur = Math.max(80, gamma4(meanFix));
+    events.push({ t, type: 'fixation', cov: { saccade_amp: amp, duration_ms: dur } });
     t += dur / 1000 + (20 + 2.2 * amp) / 1000;
   }
   // z-score saccade amplitude, so the model's "per SD" estimate matches the truth exactly
@@ -70,13 +68,13 @@ export function simulate({ minutes = 5, fs = 200, meanFix = 250, noise = 12, nov
   // Kernels sampled from -50 to 800 ms
   const k0 = Math.round(-0.05 * fs), k1 = Math.round(0.8 * fs), KL = k1 - k0 + 1;
   const kern = name => chans.map((_, c) => Float64Array.from({ length: KL }, (_, i) => K[name](c, ((k0 + i) / fs) * 1000)));
-  const kF = kern('fixation'), kN = kern('fixation:novelty'), kA = kern('fixation:saccade_amp');
+  const kF = kern('fixation'), kA = kern('fixation:saccade_amp');
   const data = chans.map(() => new Float64Array(n));
   for (const e of events) {
-    const s0 = Math.round(e.t * fs) + k0, zA = (e.cov.saccade_amp - am) / asd, zN = e.cov.novelty;
+    const s0 = Math.round(e.t * fs) + k0, zA = (e.cov.saccade_amp - am) / asd;
     for (let c = 0; c < C; c++) {
-      const y = data[c], f = kF[c], nv = kN[c], a = kA[c];
-      for (let i = 0; i < KL; i++) { const s = s0 + i; if (s >= 0 && s < n) y[s] += f[i] + zN * nv[i] + zA * a[i]; }
+      const y = data[c], f = kF[c], a = kA[c];
+      for (let i = 0; i < KL; i++) { const s = s0 + i; if (s >= 0 && s < n) y[s] += f[i] + zA * a[i]; }
     }
   }
   // Noise: spatially smooth pink-noise sources, posterior alpha bursts, slow drifts, and sensor noise.

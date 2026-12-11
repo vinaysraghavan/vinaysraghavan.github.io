@@ -2,7 +2,7 @@
 Pure Python (no numpy). Usage: python3 -I make_sample.py <dataset_dir> <out_dir>
 Steps: read EDF -> average reference over all channels -> pick 33 channels nearest 10-10 positions (CapTrak coords)
 -> zero-phase 0.1 Hz high-pass -> 40 Hz windowed-sinc low-pass + decimate 500 -> 100 Hz -> 16-bit EDF.
-Events: dot onsets (from events.tsv), and fixation and saccade onsets (EyeLink parser, physioevents.tsv), with saccade amplitude."""
+Events: dot onsets (from events.tsv), and fixation, saccade and blink onsets (EyeLink parser, physioevents.tsv), with saccade amplitude."""
 import sys, os, csv, math, array, bisect, json
 
 src, out = sys.argv[1], sys.argv[2]
@@ -154,22 +154,26 @@ for r in csv.reader(open(F('_physio.tsv')), delimiter='\t'):
 desc = json.load(open(F('_events.json')))['StimulusPresentation']
 mm_per_px = desc['ScreenSize'][0] / desc['ScreenResolution'][0]; dist = desc['ScreenDistance']
 deg = lambda px: math.degrees(math.atan(px * mm_per_px / dist))
-rows, dur_s, skipped = [], nrec_o, 0
+rows, dur_s, skipped, post_blink, last_sacc = [], nrec_o, 0, 0, None
 blinks = [(float(r[0]), float(r[0]) + float(r[1])) for r in pe if r[2] == 'blink']
 for r in pe:
     on, du, ty = float(r[0]), float(r[1]), r[2]
     if on >= dur_s: continue
-    if ty == 'fixation': rows.append((on, 'fixation', ''))
+    if ty == 'fixation':
+        # Keep only fixations that end a real saccade; the others start right after a blink.
+        if last_sacc is not None and 0 < on - last_sacc < 0.15: rows.append((on, 'fixation', ''))
+        else: post_blink += 1
     if ty == 'saccade':
         # EyeLink reports a "saccade" around every blink; leave those out, they are blinks, not eye movements.
         i0, i1 = round(on * fs), min(len(gx) - 1, round((on + du) * fs))
         if any(b0 < on + du and b1 > on for b0, b1 in blinks) or not (gx[i0] > 0 and gx[i1] > 0): skipped += 1; continue
-        rows.append((on, 'saccade', f'{deg(math.hypot(gx[i1] - gx[i0], gy[i1] - gy[i0])):.2f}'))
+        rows.append((on, 'saccade', f'{deg(math.hypot(gx[i1] - gx[i0], gy[i1] - gy[i0])):.2f}')); last_sacc = on
 rows += [(d, 'dot', '') for d in dots if d < dur_s]
+rows += [(b0, 'blink', '') for b0, _ in blinks if b0 < dur_s]
 rows.sort()
 with open(os.path.join(out, 'eegeyenet-dots_events.tsv'), 'w') as f:
     f.write('onset\ttype\tsaccade_amp_deg\n')
     for on, ty, amp in rows: f.write(f'{on:.3f}\t{ty}\t{amp or "n/a"}\n')
 from collections import Counter
-print('wrote', Counter(r[1] for r in rows), f'({skipped} blink-related saccades left out)', flush=True)
+print('wrote', Counter(r[1] for r in rows), f'({skipped} blink-related saccades and {post_blink} post-blink fixations left out)', flush=True)
 print('EDF bytes', os.path.getsize(os.path.join(out, 'eegeyenet-dots.edf')))
