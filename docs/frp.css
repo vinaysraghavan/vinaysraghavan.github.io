@@ -62,7 +62,9 @@ body.fr-page { --measure: 62rem; --c2: #2f7a87; }
 .fr-legend .dash::before { border-top-style: dashed; }
 .fr-legend .dot::before { border-top-style: dotted; border-top-width: 3px; }
 .fr-two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
-@media (max-width: 760px) { .fr-two { grid-template-columns: 1fr; } }
+.fr-two.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#real .fr-controls { margin: 1rem 0 0.6rem; }
+@media (max-width: 760px) { .fr-two, .fr-two.even { grid-template-columns: 1fr; } }
 .fr-topo-fig canvas { max-width: 20rem; margin: 0 auto; }
 .fr-time { display: grid; gap: 0.3rem; margin: 0.8rem 0 0; font-size: 0.95rem; }
 .fr-time output { color: var(--accent); font-variant-numeric: tabular-nums; }

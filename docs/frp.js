@@ -28,6 +28,32 @@ async function runSim() {
   await estimate();
 }
 
+/* The bundled real recording (EEGEyeNet dots task, OpenNeuro ds007338) */
+const REAL_LABEL = 'EEGEyeNet dots task, one participant (OpenNeuro ds007338)';
+let realP = null;
+function getReal() {
+  realP ??= (async () => {
+    const [eb, et] = await Promise.all(['data/eegeyenet-dots.edf', 'data/eegeyenet-dots_events.tsv'].map(async u => {
+      const r = await fetch(u); if (!r.ok) throw new Error(`couldn’t download ${u} (${r.status})`); return u.endsWith('.edf') ? r.arrayBuffer() : r.text();
+    }));
+    const eeg = readEDF(eb), ev = eventsFromTable(parseTable(et));
+    return { eeg, events: ev.events.map(e => ({ t: e.raw, type: e.type, cov: e.cov })) };
+  })();
+  realP.catch(() => { realP = null; });
+  return realP;
+}
+async function runReal() {
+  status('#fr-data-status', 'Downloading the recording (2 MB)…');
+  try {
+    const { eeg, events } = await getReal();
+    if (S.src !== 'real') return;
+    setData({ eeg, events, truth: null, label: REAL_LABEL });
+    const k = t => events.filter(e => e.type === t).length;
+    status('#fr-data-status', `Loaded ${eeg.chans.length} channels at ${fmt(eeg.fs)} Hz, ${k('dot')} dot onsets and ${k('fixation')} fixations. Both event types are in the model below.`);
+    await estimate();
+  } catch (e) { status('#fr-data-status', `Couldn’t load the recording: ${e.message}.`, 'bad'); }
+}
+
 function ownEvents() {
   const { eeg, ev } = S.own; if (!eeg || !ev) return null;
   const dur = eeg.data[0].length / eeg.fs, off = +$('#fr-offset').value || 0;
@@ -154,7 +180,7 @@ async function estimate() {
   if (!S.data) return;
   const btn = $('#fr-fit'); btn.disabled = true;
   try {
-    const { eeg, events, truth } = S.data;
+    const D = S.data, { eeg, events, truth } = D;
     const from = +$('#fr-from').value, to = +$('#fr-to').value;
     if (!(to > from)) throw new Error('the window must end after it starts');
     status('#fr-fit-status', 'Cleaning the EEG…'); await new Promise(r => setTimeout(r, 20));
@@ -177,6 +203,7 @@ async function estimate() {
     if (truth) {
       tru = preds.map(p => { const m = pp.chans.map((_, c) => Float64Array.from(times, t => truth(p.name, c, t))); if ($('#fr-reref').checked) for (let l = 0; l < times.length; l++) { const mu = m.reduce((a, y) => a + y[l], 0) / m.length; m.forEach(y => { y[l] -= mu; }); } return m; });
     }
+    if (S.data !== D) return; // the data changed while this was fitting
     const badPct = (100 * bad.reduce((a, b) => a + b, 0)) / n;
     S.res = { pp, preds, fit, avgs, times, truth: tru, lmin, lmax, badPct };
     S.stale = false;
@@ -224,14 +251,14 @@ function drawResults() {
 const tIndex = () => { const t = S.res.times; let best = 0; t.forEach((v, i) => { if (Math.abs(v - S.view.t) < Math.abs(t[best] - S.view.t)) best = i; }); return best; };
 function maxAbs(q) { let m = 0; for (const y of S.res.fit.trf[q]) for (const v of baselined(y)) if (Math.abs(v) > m) m = Math.abs(v); return m || 1; }
 
-function axes(ctx, w, h, L, R, T, B, tmin, tmax, ymin, ymax, unit) {
+function axes(ctx, w, h, L, R, T, B, tmin, tmax, ymin, ymax, unit, xlab = 'time from fixation onset (ms)') {
   const X = t => L + ((w - L - R) * (t - tmin)) / (tmax - tmin), Y = v => T + ((h - T - B) * (ymax - v)) / (ymax - ymin);
   ctx.strokeStyle = css('--rule'); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(w - R, Y(0)); ctx.moveTo(X(0), T); ctx.lineTo(X(0), h - B); ctx.stroke();
   ctx.fillStyle = css('--ink-soft'); ctx.textAlign = 'center';
   const step = (tmax - tmin) > 1200 ? 400 : 200;
   for (let t = Math.ceil(tmin / step) * step; t <= tmax; t += step) ctx.fillText(`${t}`, X(t), h - B + 15);
-  ctx.fillText('time from fixation onset (ms)', L + (w - L - R) / 2, h - 4);
+  ctx.fillText(xlab, L + (w - L - R) / 2, h - 4);
   ctx.textAlign = 'right';
   const ys = niceTicks(ymin, ymax); ys.forEach(v => { ctx.fillText(`${fmt(v, Math.abs(ys[1] - ys[0]) < 1 ? 1 : 0)}`, L - 6, Y(v) + 4); });
   ctx.save(); ctx.translate(11, T + (h - T - B) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText(unit, 0, 0); ctx.restore();
@@ -247,7 +274,7 @@ function drawWave() {
   const est = baselined(fit.trf[q][c]), avg = avgs[q] ? baselined(avgs[q][c]) : null, tru = truth ? baselined(truth[q][c]) : null;
   const all = [...est, ...(avg || []), ...(tru || [])].filter(Number.isFinite), lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.1 || 1;
   const { ctx, w, h } = setup($('#fr-wave'), small ? 230 : 290), L = 48, R = 12, T = 12, B = 38;
-  const { X, Y } = axes(ctx, w, h, L, R, T, B, times[0], times.at(-1), lo - pad, hi + pad, 'µV');
+  const { X, Y } = axes(ctx, w, h, L, R, T, B, times[0], times.at(-1), lo - pad, hi + pad, 'µV', `time from ${preds[q].type} onset (ms)`);
   ctx.strokeStyle = css('--ink-soft'); ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.moveTo(X(S.view.t), T); ctx.lineTo(X(S.view.t), h - B); ctx.stroke(); ctx.globalAlpha = 1;
   if (tru) line(ctx, X, Y, times, tru, css('--c2') || '#2f7a87', 3, [2, 4]);
   if (avg) line(ctx, X, Y, times, avg, css('--ink-soft'), 1.6, [6, 4]);
@@ -260,13 +287,13 @@ function drawWave() {
   if (tru) {
     const err = y => y ? Math.sqrt(y.reduce((s, v, i) => s + (v - tru[i]) ** 2, 0) / y.length) : NaN;
     cap += ` Distance from the true response (root-mean-square): regression ${fmt(err(est), 2)} µV${avg ? `, plain average ${fmt(err(avg), 2)} µV` : ''}.`;
-  } else if (avg) cap += ' Where the two lines differ, overlap with neighboring fixations is distorting the average.';
+  } else if (avg) cap += ' Where the two lines differ, overlap with neighboring events is distorting the average.';
   $('#fr-wave-cap').textContent = cap;
 }
 function drawButterfly() {
-  const { q, c } = S.view, { fit, times } = S.res, m = maxAbs(q);
+  const { q, c } = S.view, { fit, times, preds } = S.res, m = maxAbs(q);
   const { ctx, w, h } = setup($('#fr-butterfly'), 230), L = 48, R = 12, T = 12, B = 38;
-  const { X, Y } = axes(ctx, w, h, L, R, T, B, times[0], times.at(-1), -m * 1.1, m * 1.1, 'µV');
+  const { X, Y } = axes(ctx, w, h, L, R, T, B, times[0], times.at(-1), -m * 1.1, m * 1.1, 'µV', `time from ${preds[q].type} onset (ms)`);
   ctx.globalAlpha = 0.35; fit.trf[q].forEach((y, k) => { if (k !== c) line(ctx, X, Y, times, baselined(y), css('--ink-soft'), 1); });
   ctx.globalAlpha = 1; line(ctx, X, Y, times, baselined(fit.trf[q][c]), css('--accent'), 2);
   ctx.strokeStyle = css('--ink'); ctx.beginPath(); ctx.moveTo(X(S.view.t), T); ctx.lineTo(X(S.view.t), h - B); ctx.stroke();
@@ -326,6 +353,54 @@ function drawCV() {
   $('#fr-cv-cap').textContent = `Share of the held-out EEG’s variance that the model predicts, for each ridge penalty. The filled point (${best.lambda}) is ${chosen}. Fixations explain only a few percent of EEG, so small numbers are normal. Mean correlation over channels: r = ${fmt(best.mean, 3)}; best channel ${bestCh}, r = ${fmt(Math.max(...best.r), 2)}.`;
 }
 
+/* ——— Real data: averaging vs regression ——— */
+const C = { res: null, c: 0 };
+async function runCompare() {
+  if (C.res || C.busy) return; C.busy = true;
+  try {
+    status('#fr-c-status', 'Downloading the recording (2 MB)…');
+    const { eeg, events } = await getReal();
+    status('#fr-c-status', 'Fitting…'); await new Promise(r => setTimeout(r, 20));
+    // Fixed settings, the same as the estimator's defaults.
+    const pp = preprocess(eeg, { hp: 0.5, lp: 40, fsOut: 100 }), bad = badSamples(pp, 150), fs = pp.fs, lmin = Math.round(-0.2 * fs), lmax = Math.round(0.8 * fs);
+    const preds = makePredictors(events, fs, pp.data[0].length, { dot: { use: true, covs: [] }, fixation: { use: true, covs: [] } });
+    const fit = await fitTRF(pp.data, bad, preds, { lmin, lmax, fixed: 0.01, folds: 5 });
+    const avgs = preds.map(p => epochAverage(pp.data, bad, p.idx, lmin, lmax));
+    const times = Array.from({ length: lmax - lmin + 1 }, (_, l) => ((lmin + l) / fs) * 1000);
+    // Latency from each dot to the next fixation, for the shaded bands.
+    const dots = events.filter(e => e.type === 'dot').map(e => e.t), fix = events.filter(e => e.type === 'fixation').map(e => e.t).sort((a, b) => a - b);
+    const lat = dots.map(d => { const f = fix.find(t => t > d); return f == null ? NaN : (f - d) * 1000; }).filter(v => v > 50 && v < 600).sort((a, b) => a - b);
+    const q = f => lat[Math.min(lat.length - 1, Math.floor(f * lat.length))];
+    C.res = { pp, preds, fit, avgs, times, band: [q(0.1), q(0.5), q(0.9)], nLat: lat.length };
+    const sel = $('#fr-c-chan'); sel.innerHTML = pp.chans.map((ch, i) => `<option value="${i}">${esc(ch)}</option>`).join(''); sel.disabled = false;
+    C.c = Math.max(0, pp.chans.indexOf('Pz')); sel.value = C.c;
+    status('#fr-c-status', `${preds.map(p => `${p.idx.length} ${p.type}${p.idx.length === 1 ? '' : 's'}`).join(', ')}; plain averages and regression from the same cleaned data (high-pass 0.5 Hz, low-pass 40 Hz, ridge 0.01, window −200 to 800 ms, baseline −100 to 0 ms).`);
+    drawCompare();
+  } catch (e) { console.warn(e); status('#fr-c-status', `Couldn’t run the comparison: ${e.message}.`, 'bad'); }
+  finally { C.busy = false; }
+}
+function baseline(y, times) { let s = 0, k = 0; times.forEach((t, l) => { if (t < 0 && t >= -100 && Number.isFinite(y[l])) { s += y[l]; k++; } }); const m = k ? s / k : 0; return Float64Array.from(y, v => v - m); }
+function drawCompare() {
+  if (!C.res) return;
+  const { pp, preds, fit, avgs, times, band } = C.res, c = C.c, small = innerWidth < 600;
+  const curves = preds.map((p, q) => ({ p, est: baseline(fit.trf[q][c], times), avg: baseline(avgs[q][c], times) }));
+  const all = curves.flatMap(o => [...o.est, ...o.avg]).filter(Number.isFinite), lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.1 || 1;
+  const rms = (a, b) => Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / a.length);
+  const sum = [];
+  for (const o of curves) {
+    const id = o.p.type === 'dot' ? '#fr-c-dot' : '#fr-c-fix', { ctx, w, h } = setup($(id), small ? 210 : 250), L = 44, R = 16, T = 10, B = 38;
+    const { X, Y } = axes(ctx, w, h, L, R, T, B, times[0], times.at(-1), lo - pad, hi + pad, 'µV', `time from ${o.p.type} onset (ms)`);
+    if (o.p.type === 'dot') { ctx.fillStyle = css('--bg-soft'); ctx.fillRect(X(band[0]), T, X(band[2]) - X(band[0]), h - T - B); }
+    line(ctx, X, Y, times, o.avg, css('--ink-soft'), 1.6, [6, 4]);
+    line(ctx, X, Y, times, o.est, css('--accent'), 2.2);
+    // the biggest disagreement
+    let li = 0; o.est.forEach((v, l) => { if (Math.abs(v - o.avg[l]) > Math.abs(o.est[li] - o.avg[li])) li = l; });
+    sum.push(`locked to the ${o.p.type}, they differ by ${fmt(rms(o.est, o.avg), 1)} µV on average (root-mean-square), most at ${fmt(times[li])} ms (average ${fmt(o.avg[li], 1)} µV, regression ${fmt(o.est[li], 1)} µV)`);
+  }
+  $('#fr-c-legend').innerHTML = `<span style="--sw:${css('--accent')}">Regression (TRF), dot and fixation together</span><span class="dash" style="--sw:${css('--ink-soft')}">Plain average</span>`;
+  $('#fr-c-sum').textContent = `At ${pp.chans[c]}: ${sum.join('; ')}. The eyes land on the dot a median ${fmt(band[1])} ms after it appears.`;
+}
+
 /* ——— Downloads ——— */
 function download(name, text, type = 'text/csv') {
   const url = URL.createObjectURL(new Blob([text], { type })), a = Object.assign(document.createElement('a'), { href: url, download: name });
@@ -349,9 +424,15 @@ function init() {
   for (const [id, f] of Object.entries(outs)) { const el = $('#' + id), o = $(`#${id}-o`); const set = () => { o.textContent = f(el.value); el.setAttribute('aria-valuetext', o.textContent); }; el.addEventListener('input', set); set(); }
   $$('[data-src]').forEach(b => b.addEventListener('click', () => {
     S.src = b.dataset.src; $$('[data-src]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    $('#fr-sim').hidden = S.src !== 'sim'; $('#fr-own').hidden = S.src !== 'own';
+    $('#fr-sim').hidden = S.src !== 'sim'; $('#fr-own').hidden = S.src !== 'own'; $('#fr-real').hidden = S.src !== 'real';
     if (S.src === 'own') { status('#fr-data-status', 'Open an EEG recording and its fixation events.'); if (S.own.eeg && S.own.ev) tryOwn(); }
+    if (S.src === 'real' && S.data?.label !== REAL_LABEL) runReal();
+    if (S.src === 'sim' && S.data?.truth == null) runSim();
   }));
+  $('#fr-c-chan').addEventListener('change', e => { C.c = +e.target.value; drawCompare(); });
+  $('#fr-c-open').addEventListener('click', () => { $('[data-src="real"]').click(); $('#step-data').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  const sec = $('#real');
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); runCompare(); } }, { rootMargin: '400px' }); io.observe(sec); } else runCompare();
   $('#fr-simulate').addEventListener('click', runSim);
   $('#fr-reseed').addEventListener('click', () => { S.seed = 1 + Math.floor(Math.random() * 9999); runSim(); });
   $('#fr-eeg').addEventListener('change', async e => {
@@ -382,7 +463,7 @@ function init() {
   bf.addEventListener('pointerup', () => { bf.onpointermove = null; });
   $('#fr-x-trf').addEventListener('click', exportTRF); $('#fr-x-avg').addEventListener('click', exportAvg);
   $('#fr-x-png').addEventListener('click', () => $('#fr-wave').toBlob(b => { const url = URL.createObjectURL(b); const a = Object.assign(document.createElement('a'), { href: url, download: 'frp-response.png' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000); }));
-  let rt = 0; const redraw = () => { clearTimeout(rt); rt = setTimeout(() => { if (S.data) { drawStrip(); drawGaps(); } if (S.res && !$('#step-results').hidden) drawResults(); }, 120); };
+  let rt = 0; const redraw = () => { clearTimeout(rt); rt = setTimeout(() => { if (S.data) { drawStrip(); drawGaps(); } if (S.res && !$('#step-results').hidden) drawResults(); drawCompare(); }, 120); };
   addEventListener('resize', redraw); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
   runSim();
 }
