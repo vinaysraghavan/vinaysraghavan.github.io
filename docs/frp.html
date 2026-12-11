@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixation-related potentials · Vinay Raghavan</title>
+  <meta name="description" content="Estimate the brain’s response to each fixation during free viewing. Regression separates the overlapping responses that plain averaging blurs together. Try it on simulated data or your own EEG. Everything runs in your browser.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/frp.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fixation-related potentials · Vinay Raghavan">
+  <meta property="og:description" content="Estimate the brain’s response to each fixation during free viewing. Regression separates the overlapping responses that plain averaging blurs together. Try it on simulated data or your own EEG. Everything runs in your browser.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/frp.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share-frp.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="frp.css">
+  <script type="module" src="frp.js"></script>
+</head>
+<body class="fr-page">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html">teaching</a></li>
+      <li><a href="tools.html" aria-current="page">tools</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="page-head">
+    <p class="crumb"><a href="tools.html">Tools</a></p>
+    <h1>Fixation-related potentials</h1>
+    <p>Every time your eyes land somewhere new, your brain responds. During free viewing these responses come three or four times a second and pile on top of each other. This tool pulls them apart with regression, and shows how much plain averaging gets wrong.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 12.0 L2 12.0 L4 12.0 L6 12.0 L8 12.0 L10 12 L12 12 L14 12 L16 12.0 L18 11.8 L20 10.5 L22 7.3 L24 5.2 L26 8.3 L28 13.4 L30 16.5 L32 16.6 L34 14.7 L36 12.8 L38 11.8 L40 11.3 L42 11.0 L44 10.7 L46 10.5 L48 10.4 L50 10.5 L52 10.7 L54 11.0 L56 11.3 L58 11.3 L60 10.3 L62 7.2 L64 5.2 L66 8.3 L68 13.4 L70 16.5 L72 16.6 L74 14.7 L76 12.8 L78 11.8 L80 11.3 L82 11.0 L84 10.5 L86 9.0 L88 5.7 L90 3.7 L92 7.0 L94 12.3 L96 15.7 L98 16.2 L100 14.4 L102 12.6 L104 11.7 L106 11.3 L108 11.0 L110 10.7 L112 10.5 L114 10.4 L116 10.5 L118 10.7 L120 11.0 L122 11.3 L124 11.5 L126 11.5 L128 10.4 L130 7.2 L132 5.2 L134 8.3 L136 13.4 L138 16.5 L140 16.6 L142 14.7 L144 12.8 L146 11.8 L148 11.3 L150 10.8 L152 9.2 L154 5.8 L156 3.6 L158 6.8 L160 12.1 L162 15.4 L164 15.9 L166 14.2 L168 12.5 L170 11.6 L172 11.2 L174 10.9 L176 10.7 L178 10.5 L180 10.4 L182 10.5 L184 10.7 L186 11.0 L188 11.3 L190 11.5 L192 11.7 L194 11.8 L196 11.7 L198 10.5 L200 7.3 L202 5.2 L204 8.3 L206 13.4 L208 16.5 L210 16.6 L212 14.7 L214 12.8 L216 11.8 L218 11.3 L220 11.0 L222 10.5 L224 9.0 L226 5.7 L228 3.7 L230 7.0 L232 12.3 L234 15.7 L236 16.2 L238 14.4 L240 12.6 L242 11.7 L244 11.3 L246 11.0 L248 10.9 L250 11.1 L252 11.4 L254 11.7 L256 12.0"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <div class="callout privacy">
+    <p><b>Private by design.</b> Everything runs in your browser. Files you open are analyzed on your device; they are never uploaded or stored, and this site has no server to send them to.</p>
+  </div>
+
+  <section id="fr-app" class="fr-app" aria-label="Fixation-related potential estimator">
+    <noscript><p>This tool needs JavaScript.</p></noscript>
+
+    <div class="fr-step" id="step-data">
+      <h2><span class="n">1</span> Get some data</h2>
+      <p>Start with the <b>simulation</b>: it builds EEG from responses you know, so you can check how well each method gets them back. Or open your own <b>EEG</b> and a table of <b>fixation onsets</b>.</p>
+      <div class="fr-tabs" role="group" aria-label="Data source">
+        <button type="button" data-src="sim" aria-pressed="true">Simulated free viewing</button><button type="button" data-src="own" aria-pressed="false">Your own files</button>
+      </div>
+
+      <div id="fr-sim" class="fr-panel">
+        <div class="fr-grid">
+          <div class="fr-field"><label for="fr-s-min">Minutes of viewing <output for="fr-s-min" id="fr-s-min-o">5</output></label><input type="range" id="fr-s-min" min="1" max="15" step="1" value="5">
+            <p class="fr-note">More data means cleaner estimates. Five minutes gives about a thousand fixations.</p></div>
+          <div class="fr-field"><label for="fr-s-fix">Mean fixation duration <output for="fr-s-fix" id="fr-s-fix-o">250 ms</output></label><input type="range" id="fr-s-fix" min="150" max="600" step="10" value="250">
+            <p class="fr-note">Shorter fixations mean more overlap: the next fixation’s response starts before this one’s has ended. Scene viewing is typically 250–300 ms.</p></div>
+          <div class="fr-field"><label for="fr-s-noise">Background EEG <output for="fr-s-noise" id="fr-s-noise-o">12 µV</output></label><input type="range" id="fr-s-noise" min="1" max="40" step="1" value="12">
+            <p class="fr-note">Ongoing brain activity, alpha rhythm, slow drifts, and sensor noise, all unrelated to the fixations. Real EEG is often 10–30 µV.</p></div>
+          <div class="fr-field"><label for="fr-s-nov">Novelty effect <output for="fr-s-nov" id="fr-s-nov-o">1.5 µV</output></label><input type="range" id="fr-s-nov" min="0" max="4" step="0.1" value="1.5">
+            <p class="fr-note">How much bigger the late parietal response is, per standard deviation, when the fixated thing is new and unexpected.</p></div>
+          <div class="fr-field fr-check"><label><input type="checkbox" id="fr-s-link" checked> Novel things hold the eyes longer</label>
+            <p class="fr-note">In real viewing, people linger on what surprises them. That ties fixation duration to novelty, which biases simple averages.</p></div>
+        </div>
+        <div class="fr-actions"><button type="button" id="fr-simulate" class="primary">Simulate</button><button type="button" id="fr-reseed" class="quiet">New random seed</button></div>
+      </div>
+
+      <div id="fr-own" class="fr-panel" hidden>
+        <div class="fr-grid">
+          <div class="fr-field">
+            <label for="fr-eeg">EEG recording</label>
+            <input type="file" id="fr-eeg" accept=".edf,.bdf,.csv,.tsv,.txt">
+            <p class="fr-note"><b>EDF</b> or <b>BDF</b>, or a <b>CSV</b> with one column per channel, in microvolts. Name the columns with 10-10 labels (Fz, Pz, O1…) to get scalp maps. Annotation and status channels are skipped.</p>
+          </div>
+          <div class="fr-field">
+            <label for="fr-fs">Sampling rate (Hz)</label>
+            <input type="number" id="fr-fs" min="1" step="any" placeholder="from the file">
+            <p class="fr-note">Only needed for a CSV with no time column.</p>
+          </div>
+          <div class="fr-field">
+            <label for="fr-ev">Fixation events</label>
+            <input type="file" id="fr-ev" accept=".csv,.tsv,.txt">
+            <p class="fr-note">A table with an <b>onset</b> column (or latency, time, start_ms), optionally a <b>type</b> column, and any numeric columns to use as covariates, such as saccade amplitude. BIDS <code>events.tsv</code> files work, and so do fixation tables from the <a href="eyetracking.html#step-analyze">eye tracker’s analyzer</a>.</p>
+          </div>
+          <div class="fr-field">
+            <label for="fr-unit">Onset times are in</label>
+            <select id="fr-unit"><option value="auto" selected>Work it out</option><option value="s">Seconds</option><option value="ms">Milliseconds</option><option value="samples">Samples</option></select>
+            <label for="fr-offset">Seconds to add to every onset</label>
+            <input type="number" id="fr-offset" step="any" value="0">
+            <p class="fr-note">Onsets must be measured from the start of the EEG. If your eye tracker’s clock started earlier or later, enter the difference here.</p>
+          </div>
+        </div>
+      </div>
+
+      <p id="fr-data-status" class="fr-status" role="status" aria-live="polite"></p>
+      <div id="fr-overview" hidden>
+        <table class="fr-table"><tbody id="fr-summary"></tbody></table>
+        <figure class="fr-fig">
+          <canvas id="fr-strip" role="img" aria-label="A few seconds of EEG with fixation onsets marked"></canvas>
+          <figcaption>Six seconds of the data, a few channels, with each fixation onset marked. Notice how little time passes between them.</figcaption>
+        </figure>
+        <figure class="fr-fig">
+          <canvas id="fr-gaps" role="img" aria-label="Histogram of time between consecutive fixation onsets"></canvas>
+          <figcaption id="fr-gaps-cap"></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="fr-step" id="step-model">
+      <h2><span class="n">2</span> Set up the model</h2>
+      <p>The model says that the EEG is a sum of copies of one response, started at every fixation onset, plus noise. Covariates let each copy grow or shrink with something about that fixation, like how big the saccade into it was. Regression then finds the response shapes that best explain the whole recording at once.</p>
+      <details class="fr-params" open>
+        <summary>Cleaning the EEG</summary>
+        <div class="fr-grid">
+          <div class="fr-field"><label for="fr-hp">High-pass (Hz)</label><input type="number" id="fr-hp" value="0.5" min="0" max="5" step="0.1">
+            <p class="fr-note">Removes slow drifts. 0.1–0.5 Hz is typical; too high distorts slow late responses.</p></div>
+          <div class="fr-field"><label for="fr-lp">Low-pass (Hz)</label><input type="number" id="fr-lp" value="40" min="5" max="200" step="1">
+            <p class="fr-note">Removes fast noise and muscle activity. Responses to fixations are mostly below 30–40 Hz.</p></div>
+          <div class="fr-field"><label for="fr-rs">Resample to (Hz)</label><input type="number" id="fr-rs" value="100" min="50" max="500" step="10">
+            <p class="fr-note">The model has one unknown per channel per time step, so fewer samples make it faster. 100 Hz is plenty for these responses.</p></div>
+          <div class="fr-field"><label for="fr-rej">Leave out data beyond (µV)</label><input type="number" id="fr-rej" value="150" min="0" step="10">
+            <p class="fr-note">Stretches where any channel goes past this (blinks, movement) are dropped from the fit, with 100 ms either side. 0 keeps everything.</p></div>
+          <div class="fr-field fr-check"><label><input type="checkbox" id="fr-reref"> Average reference</label>
+            <p class="fr-note">Subtracts the mean of all channels at each moment. Useful when you have many channels spread over the head.</p></div>
+        </div>
+      </details>
+      <details class="fr-params" open>
+        <summary>What to estimate</summary>
+        <div class="fr-grid">
+          <div class="fr-field"><label for="fr-from">From (ms)</label><input type="number" id="fr-from" value="-200" min="-1000" max="0" step="10">
+            <p class="fr-note">Starting before the fixation captures activity from the saccade into it, and gives a baseline.</p></div>
+          <div class="fr-field"><label for="fr-to">To (ms)</label><input type="number" id="fr-to" value="800" min="100" max="2000" step="10">
+            <p class="fr-note">Long enough for the slowest response you expect. Longer windows mean more unknowns to estimate.</p></div>
+        </div>
+        <div id="fr-preds"></div>
+        <p class="fr-note">Covariates are converted to z-scores, so each covariate’s response is the change for one standard deviation, and each event type’s own response is for an average event.</p>
+      </details>
+      <details class="fr-params">
+        <summary>Regularization</summary>
+        <div class="fr-grid">
+          <div class="fr-field"><label for="fr-lambda">Ridge penalty</label>
+            <select id="fr-lambda"><option value="0.0001">0.0001 (almost none)</option><option value="0.001">0.001</option><option value="0.01" selected>0.01 (light)</option><option value="0.1">0.1</option><option value="1">1 (strong)</option><option value="10">10</option><option value="cv">Choose by cross-validation</option></select>
+            <p class="fr-note">Ridge regression pulls estimates toward zero. A little keeps the fit stable; a lot tames noise but shrinks the responses. The penalty is relative to the number of events, so the same value means the same amount whatever the recording length. <b>Cross-validation</b> picks the penalty that best predicts held-out EEG. With noisy data that is often a strong one: better predictions, but responses that look smaller than they are.</p></div>
+          <div class="fr-field"><label for="fr-folds">Cross-validation folds</label><input type="number" id="fr-folds" value="5" min="2" max="10" step="1">
+            <p class="fr-note">The recording is cut into this many stretches, and each is predicted by a model fit to the others. This measures how well the model generalizes, for every penalty, whichever one you use.</p></div>
+        </div>
+      </details>
+      <div class="fr-actions"><button type="button" id="fr-fit" class="primary" disabled>Estimate the responses</button></div>
+      <p id="fr-fit-status" class="fr-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="fr-step" id="step-results" hidden>
+      <h2><span class="n">3</span> Results</h2>
+      <div class="fr-controls">
+        <label>Response <select id="fr-r-pred"></select></label>
+        <label>Channel <select id="fr-r-chan"></select></label>
+        <label class="fr-inline"><input type="checkbox" id="fr-r-base" checked> Baseline-correct</label>
+      </div>
+      <p class="fr-note" id="fr-pred-desc"></p>
+
+      <figure class="fr-fig">
+        <canvas id="fr-wave" role="img" aria-label="Estimated response at one channel, compared with the plain average"></canvas>
+        <figcaption id="fr-wave-cap"></figcaption>
+      </figure>
+      <div class="fr-legend" id="fr-legend"></div>
+
+      <div class="fr-two">
+        <figure class="fr-fig">
+          <canvas id="fr-butterfly" role="img" aria-label="Estimated response at every channel"></canvas>
+          <figcaption>Every channel at once (a “butterfly plot”), with the selected channel in color. Click or drag to pick a moment for the scalp map.</figcaption>
+        </figure>
+        <figure class="fr-fig fr-topo-fig">
+          <canvas id="fr-topo" role="img" aria-label="Scalp map of the response at the chosen moment"></canvas>
+          <figcaption id="fr-topo-cap"></figcaption>
+        </figure>
+      </div>
+      <label class="fr-time"><span>Moment for the scalp map: <output id="fr-t-o">100 ms</output></span><input type="range" id="fr-t" min="-200" max="800" step="10" value="100"></label>
+
+      <h3>How well does the model predict the EEG?</h3>
+      <div class="fr-two">
+        <figure class="fr-fig">
+          <canvas id="fr-cv" role="img" aria-label="Cross-validated prediction accuracy for each ridge penalty"></canvas>
+          <figcaption id="fr-cv-cap"></figcaption>
+        </figure>
+        <figure class="fr-fig fr-topo-fig">
+          <canvas id="fr-rtopo" role="img" aria-label="Prediction accuracy at each channel"></canvas>
+          <figcaption>Prediction accuracy at each channel. Fixations explain only a small part of the EEG, so correlations of 0.05–0.3 are normal.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Download</h3>
+      <div class="fr-actions">
+        <button type="button" id="fr-x-trf">Responses (CSV)</button><button type="button" id="fr-x-avg">Plain averages (CSV)</button><button type="button" id="fr-x-png">Plot (PNG)</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="why" class="fr-explain">
+    <h2>Why not just average?</h2>
+    <p>The classic way to see the brain’s response to an event is to cut out the EEG around every event and average: noise cancels, the response remains. That works when events are far apart. In free viewing they are not. With a fixation every quarter second and responses lasting more than half a second, each epoch also contains the tail of the previous fixation’s response and the start of the next one’s. Those leftovers don’t cancel, because the next fixation always comes soon after. They smear into the average, mostly in its later part and in the baseline.</p>
+    <p>Worse, the amount of smearing depends on fixation duration, and fixation duration depends on what people look at. If surprising things hold the eyes longer, then averaging surprising and ordinary fixations separately compares epochs with different amounts of overlap, and you can see a “novelty effect” that is really a timing effect.</p>
+    <p>Regression avoids both problems. It treats the whole recording as the sum of overlapping responses and solves for all of them at once, so each fixation’s response is credited to the right onset. This is the same idea as a <b>temporal response function</b> (TRF) for continuous stimuli like speech, applied to a train of events.</p>
+  </section>
+
+  <section id="try" class="fr-explain">
+    <h2>Things to try</h2>
+    <ul>
+      <li><b>Shorten fixations to 150–180 ms.</b> The gray average drifts away from the true response, especially after 200 ms, while the regression stays on it.</li>
+      <li><b>Lengthen them to 500 ms or more.</b> Overlap shrinks, and the average and the regression agree.</li>
+      <li><b>Turn the background EEG up to 40 µV</b> with one minute of data. The regression gets noisy too. Then set the ridge penalty to cross-validation: it picks a strong penalty, and the responses shrink toward zero. That is the trade-off regularization makes.</li>
+      <li><b>Look at the saccade amplitude response.</b> Bigger saccades give a bigger visual response (the <i>lambda response</i>, at about 90 ms over the back of the head) and a sharp spike at the very start, over the front of the head, from the eye muscles.</li>
+      <li><b>Turn the novelty effect off</b> and check that its estimate flattens out to noise.</li>
+    </ul>
+  </section>
+
+  <section id="research" class="fr-explain">
+    <h2>Where this comes from</h2>
+    <p>This is the approach I used to study <a href="research.html#vision">semantic novelty in natural vision</a>: people and monkeys watched movies while we recorded scalp and intracranial EEG and eye movements. Novelty from one fixation to the next, measured with a deep network, modulated fixation-related responses in both species (<a href="https://doi.org/10.1523/JNEUROSCI.0826-26.2026">Raghavan et al., <em>Journal of Neuroscience</em> 2026</a>). The simulated data here is loosely modeled on that setting.</p>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Clean.</b> Channels are filtered with zero-phase Butterworth filters (2nd-order high-pass and 4th-order low-pass, each run forward and backward), optionally re-referenced to the average, and resampled. Stretches past the rejection threshold are marked bad, with 100 ms either side.</li>
+      <li><b>Build the predictors.</b> Each event type gets an <i>intercept</i> predictor (1 at every onset) and one predictor per chosen covariate (that event’s z-score at its onset). Each predictor is copied once for every time lag in the window, so the model has one unknown per predictor per lag per channel.</li>
+      <li><b>Fit.</b> The responses are the ridge-regression solution w = (XᵀX + λI)⁻¹XᵀY, solved for all channels at once, with bad samples left out. The matrices are built directly from the event list, without ever writing down the full design matrix. Covariate responses are “per standard deviation”, and each intercept response is for an event with average covariates.</li>
+      <li><b>Validate.</b> For each penalty λ, each contiguous fold of the recording is predicted from a model fit to the rest. The prediction’s correlation with the EEG and the share of variance it explains are worked out exactly from per-fold sums, without predicting sample by sample. When cross-validation chooses the penalty, it uses variance explained, because correlation ignores scale and so can’t tell when a penalty shrinks the responses. The final fit uses all the data.</li>
+      <li><b>Compare.</b> The plain average uses the same cleaned data, events and window, skipping bad samples. Baseline correction subtracts the mean over the window before 0 ms (or −100 ms to 0 if the window starts earlier).</li>
+      <li><b>Simulate.</b> Fixation durations follow a gamma distribution and saccade amplitudes a log-normal one. The simulated brain response has a visual P1 and N1 over the back of the head, and a slow parietal wave. Novelty and saccade size scale parts of it. The background is pink noise from spread-out sources, alpha bursts at 10 Hz, slow drifts, and sensor noise.</li>
+    </ol>
+    <h3>Limitations</h3>
+    <ul>
+      <li>The model is linear: it assumes overlapping responses simply add up, and that covariates scale responses in a straight line. Nonlinear (spline) covariates, as in the unfold toolbox, aren’t included.</li>
+      <li>Eye movements also create electrical artifacts from the eyeball and eyelids, which are large over the front of the head. Clean them with ICA before using this tool, or treat frontal channels with caution.</li>
+      <li>The fit runs in your browser. Long windows at high sampling rates with many predictors (more than about a thousand unknowns per channel) get slow.</li>
+      <li>This is a tool for learning and exploring data, not a replacement for a full analysis pipeline with statistics across participants.</li>
+    </ul>
+    <h3>Further reading</h3>
+    <ul class="fr-refs">
+      <li>Dimigen, O. &amp; Ehinger, B. V. (2021). Regression-based analysis of combined EEG and eye-tracking data: Theory and applications. <em>Journal of Vision</em>, 21(1), 3. <a href="https://doi.org/10.1167/jov.21.1.3">doi:10.1167/jov.21.1.3</a></li>
+      <li>Ehinger, B. V. &amp; Dimigen, O. (2019). Unfold: an integrated toolbox for overlap correction, non-linear modeling, and regression-based EEG analysis. <em>PeerJ</em>, 7, e7838. <a href="https://doi.org/10.7717/peerj.7838">doi:10.7717/peerj.7838</a></li>
+      <li>Crosse, M. J., Di Liberto, G. M., Bednar, A. &amp; Lalor, E. C. (2016). The multivariate temporal response function (mTRF) toolbox. <em>Frontiers in Human Neuroscience</em>, 10, 604. <a href="https://doi.org/10.3389/fnhum.2016.00604">doi:10.3389/fnhum.2016.00604</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>

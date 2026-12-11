@@ -59,6 +59,16 @@
     <g class="fillacc"><circle cx="112" cy="76" r="3.5"/><circle cx="126" cy="60" r="3.5"/><circle cx="98" cy="64" r="3.5"/><circle cx="132" cy="80" r="3.5"/><circle cx="108" cy="50" r="3.5"/><circle cx="86" cy="80" r="3.5"/><circle cx="120" cy="40" r="3.5"/><circle cx="96" cy="44" r="3.5" opacity="0.6"/></g>
     <path d="M60 88 C78 64 82 46 110 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/></svg>
 </template>
+<template id="frp">
+  <svg viewBox="0 0 160 100">
+        <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 34 H150" opacity="0.35"/>
+          <path d="M20 26 V42 M44 26 V42 M62 26 V42 M90 26 V42 M112 26 V42 M134 26 V42" class="acc"/>
+          <path d="M6 82 H30 C34 82 36 62 40 62 C44 62 46 92 51 92 C56 92 58 76 64 76 C72 76 76 86 86 82 H150"/>
+          <path d="M6 82 H30 C34 82 36 66 40 66 C44 66 47 88 52 88 C57 88 60 80 66 80 C74 80 80 84 90 82 H150" opacity="0.45" stroke-dasharray="4 3"/>
+        </g>
+      </svg>
+</template>
 <template id="glimpse">
   <svg viewBox="0 0 160 100">
         <g class="bars"><rect x="14" y="12" width="9" height="11" rx="1.5"/><rect x="14" y="25" width="9" height="11" rx="1.5"/><rect x="14" y="38" width="9" height="11" rx="1.5"/><rect x="14" y="51" width="9" height="11" rx="1.5"/><rect x="14" y="64" width="9" height="11" rx="1.5"/><rect x="14" y="77" width="9" height="11" rx="1.5"/><rect x="25" y="51" width="9" height="11" rx="1.5"/><rect x="25" y="64" width="9" height="11" rx="1.5"/><rect x="25" y="77" width="9" height="11" rx="1.5"/><rect x="36" y="12" width="9" height="11" rx="1.5"/><rect x="36" y="25" width="9" height="11" rx="1.5"/><rect x="36" y="38" width="9" height="11" rx="1.5"/><rect x="47" y="25" width="9" height="11" rx="1.5"/><rect x="58" y="25" width="9" height="11" rx="1.5"/><rect x="58" y="77" width="9" height="11" rx="1.5"/><rect x="69" y="25" width="9" height="11" rx="1.5"/><rect x="80" y="64" width="9" height="11" rx="1.5"/><rect x="80" y="77" width="9" height="11" rx="1.5"/><rect x="91" y="38" width="9" height="11" rx="1.5"/><rect x="91" y="51" width="9" height="11" rx="1.5"/><rect x="91" y="77" width="9" height="11" rx="1.5"/><rect x="102" y="12" width="9" height="11" rx="1.5"/><rect x="102" y="38" width="9" height="11" rx="1.5"/><rect x="102" y="51" width="9" height="11" rx="1.5"/><rect x="102" y="64" width="9" height="11" rx="1.5"/><rect x="102" y="77" width="9" height="11" rx="1.5"/><rect x="113" y="25" width="9" height="11" rx="1.5"/><rect x="113" y="51" width="9" height="11" rx="1.5"/><rect x="124" y="77" width="9" height="11" rx="1.5"/><rect x="135" y="12" width="9" height="11" rx="1.5"/><rect x="135" y="25" width="9" height="11" rx="1.5"/><rect x="135" y="64" width="9" height="11" rx="1.5"/></g>
@@ -88,6 +98,7 @@
   const CARDS = {
     speech: ["Tool · runs in your browser", "Speech analyzer", "See how your voice breaks down into frequencies, pitch, formants, words, and phonemes.", "speech"],
     eyetracking: ["Tool · runs in your browser", "Webcam eye tracker", "Record where you look with only your webcam, then find your fixations and saccades.", "eye"],
+    frp: ["Tool · runs in your browser", "Fixation-related potentials", "Separate the overlapping brain responses to each fixation, and see what averaging gets wrong.", "frp"],
     glimpse: ["Tool · runs in your browser", "Glimpsed and masked speech", "Mix two voices and hear which moments of speech survive the overlap.", "glimpse"],
     playground: ["Tool · runs in your browser", "Signal playground", "Generate, filter, and resample signals, and see what every step does.", "playground"],
     tools: ["Research tools", "Tools that run in your browser", "Speech, hearing, eye tracking, and signal processing. Nothing you record leaves your device.", "speech"],
