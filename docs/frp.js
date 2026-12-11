@@ -1,5 +1,5 @@
 /* Fixation-related potentials: the page. Math lives in frp-core.js. */
-import { simulate, readEDF, parseTable, eegFromTable, eventsFromTable, preprocess, badSamples, makePredictors, epochAverage, fitTRF, electrodePos } from './frp-core.js';
+import { readEDF, parseTable, eventsFromTable, preprocess, badSamples, makePredictors, epochAverage, fitTRF, electrodePos } from './frp-core.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -8,9 +8,7 @@ const fmt = (v, d = 0) => (Number.isFinite(v) ? v.toFixed(d) : '–');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const S = {
-  src: 'sim', seed: 1,
-  data: null,            // { eeg, events, truth|null, label }
-  own: { eeg: null, ev: null, evName: '', eegName: '' },
+  data: null,            // { eeg, events, label }
   res: null,             // fit results
   view: { q: 0, c: 0, t: 100, base: true },
   stale: false,
@@ -18,15 +16,6 @@ const S = {
 
 /* ——— Data ——— */
 function status(sel, msg, kind = '') { const el = $(sel); el.textContent = msg; el.dataset.kind = kind; }
-
-async function runSim() {
-  const opts = { minutes: +$('#fr-s-min').value, meanFix: +$('#fr-s-fix').value, noise: +$('#fr-s-noise').value, seed: S.seed };
-  status('#fr-data-status', 'Simulating…'); await new Promise(r => setTimeout(r, 20));
-  const sim = simulate(opts);
-  setData({ eeg: sim.eeg, events: sim.events, truth: sim.truth, label: `Simulated free viewing (${opts.minutes} min, ${opts.meanFix} ms fixations, seed ${S.seed})` });
-  status('#fr-data-status', `Simulated ${sim.events.length} fixations over ${opts.minutes} minute${opts.minutes > 1 ? 's' : ''} of 20-channel EEG.`);
-  await estimate();
-}
 
 /* The bundled real recording (EEGEyeNet dots task, OpenNeuro ds007338) */
 const REAL_LABEL = 'EEGEyeNet dots task, one participant (OpenNeuro ds007338)';
@@ -46,34 +35,11 @@ async function runReal() {
   status('#fr-data-status', 'Downloading the recording (2 MB)…');
   try {
     const { eeg, events } = await getReal();
-    if (S.src !== 'real') return;
-    setData({ eeg, events, truth: null, label: REAL_LABEL });
+    setData({ eeg, events, label: REAL_LABEL });
     const k = t => events.filter(e => e.type === t).length;
     status('#fr-data-status', `Loaded ${eeg.chans.length} channels at ${fmt(eeg.fs)} Hz, ${k('dot')} dot onsets, ${k('saccade')} saccades, ${k('fixation')} fixations and ${k('blink')} blinks. All four are in the model below; saccade amplitude is an optional covariate.`);
     await estimate();
   } catch (e) { status('#fr-data-status', `Couldn’t load the recording: ${e.message}.`, 'bad'); }
-}
-
-function ownEvents() {
-  const { eeg, ev } = S.own; if (!eeg || !ev) return null;
-  const dur = eeg.data[0].length / eeg.fs, off = +$('#fr-offset').value || 0;
-  let unit = $('#fr-unit').value;
-  if (unit === 'auto') {
-    unit = ev.unitGuess;
-    const mx = Math.max(...ev.events.map(e => e.raw));
-    if (unit === 's' && mx > dur * 1.5 && mx / 1000 <= dur * 1.1) unit = 'ms';
-    if (unit === 'samples' && mx / eeg.fs > dur * 1.1) unit = mx / 1000 <= dur * 1.1 ? 'ms' : 's';
-  }
-  const k = unit === 'ms' ? 0.001 : unit === 'samples' ? 1 / eeg.fs : 1;
-  return { events: ev.events.map(e => ({ t: e.raw * k + off, type: e.type, cov: e.cov })), unit };
-}
-function tryOwn() {
-  const { eeg, ev } = S.own;
-  if (!eeg || !ev) { status('#fr-data-status', eeg ? 'Now open the fixation events.' : ev ? 'Now open the EEG recording.' : ''); return; }
-  const r = ownEvents(), dur = eeg.data[0].length / eeg.fs, inside = r.events.filter(e => e.t >= 0 && e.t < dur).length;
-  if (!inside) { status('#fr-data-status', `None of the ${r.events.length} events fall inside the recording (0–${fmt(dur, 1)} s), reading onsets as ${r.unit === 's' ? 'seconds' : r.unit}. Check the units and offset.`, 'bad'); return; }
-  setData({ eeg, events: r.events, truth: null, label: `${S.own.eegName} with ${S.own.evName}` });
-  status('#fr-data-status', `Read ${eeg.chans.length} channels at ${fmt(eeg.fs)} Hz and ${r.events.length} events (onsets read as ${r.unit === 's' ? 'seconds' : r.unit}${inside < r.events.length ? `; ${r.events.length - inside} fall outside the recording and are ignored` : ''}). Set up the model, then estimate.`);
 }
 
 function setData(d) {
@@ -156,7 +122,7 @@ function drawGaps() {
 
 /* ——— Predictor choices ——— */
 function buildPredUI() {
-  const { events, truth } = S.data, types = [...new Set(events.map(e => e.type))];
+  const { events } = S.data, types = [...new Set(events.map(e => e.type))];
   const box = $('#fr-preds');
   box.innerHTML = types.map((t, i) => {
     const ev = events.filter(e => e.type === t), covs = [...new Set(ev.flatMap(e => Object.keys(e.cov || {})))].filter(c => {
@@ -164,7 +130,7 @@ function buildPredUI() {
     });
     const use = types.length <= 4 || /fix/i.test(t) || i === 0;
     return `<div class="fr-pred" data-type="${esc(t)}"><label class="t"><input type="checkbox" data-use ${use ? 'checked' : ''}> ${esc(t)} <span class="fr-note">(${ev.length} events)</span></label>
-      ${covs.length ? `<div class="covs"><span>Covariates:</span>${covs.map(c => `<label><input type="checkbox" data-cov="${esc(c)}" ${truth && c !== 'duration_ms' ? 'checked' : ''}> ${esc(c)}</label>`).join('')}</div>` : ''}</div>`;
+      ${covs.length ? `<div class="covs"><span>Covariates:</span>${covs.map(c => `<label><input type="checkbox" data-cov="${esc(c)}"> ${esc(c)}</label>`).join('')}</div>` : ''}</div>`;
   }).join('');
   box.querySelectorAll('input').forEach(el => el.addEventListener('change', markStale));
 }
@@ -180,7 +146,7 @@ async function estimate() {
   if (!S.data) return;
   const btn = $('#fr-fit'); btn.disabled = true;
   try {
-    const D = S.data, { eeg, events, truth } = D;
+    const D = S.data, { eeg, events } = D;
     const from = +$('#fr-from').value, to = +$('#fr-to').value;
     if (!(to > from)) throw new Error('the window must end after it starts');
     status('#fr-fit-status', 'Cleaning the EEG…'); await new Promise(r => setTimeout(r, 20));
@@ -198,14 +164,9 @@ async function estimate() {
     });
     const avgs = preds.map(p => (p.cov ? null : epochAverage(pp.data, bad, p.idx, lmin, lmax)));
     const times = Array.from({ length: lmax - lmin + 1 }, (_, l) => ((lmin + l) / fs) * 1000);
-    // Truth, in the same reference as the cleaned data
-    let tru = null;
-    if (truth) {
-      tru = preds.map(p => { const m = pp.chans.map((_, c) => Float64Array.from(times, t => truth(p.name, c, t))); if ($('#fr-reref').checked) for (let l = 0; l < times.length; l++) { const mu = m.reduce((a, y) => a + y[l], 0) / m.length; m.forEach(y => { y[l] -= mu; }); } return m; });
-    }
     if (S.data !== D) return; // the data changed while this was fitting
     const badPct = (100 * bad.reduce((a, b) => a + b, 0)) / n;
-    S.res = { pp, preds, fit, avgs, times, truth: tru, lmin, lmax, badPct };
+    S.res = { pp, preds, fit, avgs, times, lmin, lmax, badPct };
     S.stale = false;
     status('#fr-fit-status', `Done: ${preds.length} response${preds.length > 1 ? 's' : ''} × ${times.length} time points × ${pp.chans.length} channels, from ${fmt(fit.used / fs / 60, 1)} minutes of data${badPct > 0.5 ? ` (${fmt(badPct)}% left out as artifacts)` : ''}.`);
     showResults();
@@ -270,24 +231,19 @@ function line(ctx, X, Y, t, y, color, width, dash) {
   y.forEach((v, i) => { if (!Number.isFinite(v)) { on = false; return; } on ? ctx.lineTo(X(t[i]), Y(v)) : ctx.moveTo(X(t[i]), Y(v)); on = true; }); ctx.stroke(); ctx.setLineDash([]);
 }
 function drawWave() {
-  const { q, c } = S.view, { preds, fit, avgs, truth, times, pp } = S.res, small = innerWidth < 600;
-  const est = baselined(fit.trf[q][c]), avg = avgs[q] ? baselined(avgs[q][c]) : null, tru = truth ? baselined(truth[q][c]) : null;
-  const all = [...est, ...(avg || []), ...(tru || [])].filter(Number.isFinite), lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.1 || 1;
+  const { q, c } = S.view, { preds, fit, avgs, times, pp } = S.res, small = innerWidth < 600;
+  const est = baselined(fit.trf[q][c]), avg = avgs[q] ? baselined(avgs[q][c]) : null;
+  const all = [...est, ...(avg || [])].filter(Number.isFinite), lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.1 || 1;
   const { ctx, w, h } = setup($('#fr-wave'), small ? 230 : 290), L = 48, R = 12, T = 12, B = 38;
   const { X, Y } = axes(ctx, w, h, L, R, T, B, times[0], times.at(-1), lo - pad, hi + pad, 'µV', `time from ${preds[q].type} onset (ms)`);
   ctx.strokeStyle = css('--ink-soft'); ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.moveTo(X(S.view.t), T); ctx.lineTo(X(S.view.t), h - B); ctx.stroke(); ctx.globalAlpha = 1;
-  if (tru) line(ctx, X, Y, times, tru, css('--c2') || '#2f7a87', 3, [2, 4]);
   if (avg) line(ctx, X, Y, times, avg, css('--ink-soft'), 1.6, [6, 4]);
   line(ctx, X, Y, times, est, css('--accent'), 2.2);
   const leg = [`<span style="--sw:${css('--accent')}">Regression (TRF)</span>`];
   if (avg) leg.push(`<span class="dash" style="--sw:${css('--ink-soft')}">Plain average</span>`);
-  if (tru) leg.push(`<span class="dot" style="--sw:${css('--c2') || '#2f7a87'}">True response (simulation)</span>`);
   $('#fr-legend').innerHTML = leg.join('');
   let cap = `${predLabel(preds[q])} at ${pp.chans[c]}.`;
-  if (tru) {
-    const err = y => y ? Math.sqrt(y.reduce((s, v, i) => s + (v - tru[i]) ** 2, 0) / y.length) : NaN;
-    cap += ` Distance from the true response (root-mean-square): regression ${fmt(err(est), 2)} µV${avg ? `, plain average ${fmt(err(avg), 2)} µV` : ''}.`;
-  } else if (avg) cap += ' Where the two lines differ, overlap with neighboring events is distorting the average.';
+  if (avg) cap += ' Where the two lines differ, overlap with neighboring events is distorting the average.';
   $('#fr-wave-cap').textContent = cap;
 }
 function drawButterfly() {
@@ -350,7 +306,7 @@ function drawCV() {
   ctx.save(); ctx.translate(11, T + (h - T - B) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('variance explained', 0, 0); ctx.restore();
   const bestCh = S.res.pp.chans[best.r.indexOf(Math.max(...best.r))];
   const chosen = $('#fr-lambda').value === 'cv' ? 'chosen by cross-validation' : 'the one you set';
-  $('#fr-cv-cap').textContent = `Share of the held-out EEG’s variance that the model predicts, for each ridge penalty. The filled point (${best.lambda}) is ${chosen}. Fixations explain only a few percent of EEG, so small numbers are normal. Mean correlation over channels: r = ${fmt(best.mean, 3)}; best channel ${bestCh}, r = ${fmt(Math.max(...best.r), 2)}.`;
+  $('#fr-cv-cap').textContent = `Share of the held-out EEG’s variance that the model predicts, for each ridge penalty. The filled point (${best.lambda}) is ${chosen}. Events explain only part of the EEG, so small numbers are normal. Mean correlation over channels: r = ${fmt(best.mean, 3)}; best channel ${bestCh}, r = ${fmt(Math.max(...best.r), 2)}.`;
 }
 
 /* ——— Real data: averaging vs regression ——— */
@@ -438,37 +394,10 @@ function exportAvg() {
 
 /* ——— Wiring ——— */
 function init() {
-  const outs = { 'fr-s-min': v => v, 'fr-s-fix': v => `${v} ms`, 'fr-s-noise': v => `${v} µV` };
-  for (const [id, f] of Object.entries(outs)) { const el = $('#' + id), o = $(`#${id}-o`); const set = () => { o.textContent = f(el.value); el.setAttribute('aria-valuetext', o.textContent); }; el.addEventListener('input', set); set(); }
-  $$('[data-src]').forEach(b => b.addEventListener('click', () => {
-    S.src = b.dataset.src; $$('[data-src]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    $('#fr-sim').hidden = S.src !== 'sim'; $('#fr-own').hidden = S.src !== 'own'; $('#fr-real').hidden = S.src !== 'real';
-    if (S.src === 'own') { status('#fr-data-status', 'Open an EEG recording and its fixation events.'); if (S.own.eeg && S.own.ev) tryOwn(); }
-    if (S.src === 'real' && S.data?.label !== REAL_LABEL) runReal();
-    if (S.src === 'sim' && S.data?.truth == null) runSim();
-  }));
   $('#fr-c-chan').addEventListener('change', e => { C.c = +e.target.value; drawCompare(); });
   $('#fr-c-amp').addEventListener('change', e => { C.amp = e.target.checked; runCompare(); });
-  $('#fr-c-open').addEventListener('click', () => { $('[data-src="real"]').click(); $('#step-data').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   const sec = $('#real');
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); runCompare(); } }, { rootMargin: '400px' }); io.observe(sec); } else runCompare();
-  $('#fr-simulate').addEventListener('click', runSim);
-  $('#fr-reseed').addEventListener('click', () => { S.seed = 1 + Math.floor(Math.random() * 9999); runSim(); });
-  $('#fr-eeg').addEventListener('change', async e => {
-    const f = e.target.files[0]; if (!f) return;
-    status('#fr-data-status', `Reading ${f.name}…`);
-    try {
-      S.own.eeg = /\.(edf|bdf)$/i.test(f.name) ? readEDF(await f.arrayBuffer()) : eegFromTable(parseTable(await f.text()), +$('#fr-fs').value || null);
-      S.own.eegName = f.name; tryOwn();
-    } catch (err) { S.own.eeg = null; status('#fr-data-status', `Couldn’t read ${f.name}: ${err.message}.`, 'bad'); }
-  });
-  $('#fr-fs').addEventListener('change', () => { const f = $('#fr-eeg').files[0]; if (f && !/\.(edf|bdf)$/i.test(f.name)) $('#fr-eeg').dispatchEvent(new Event('change')); });
-  $('#fr-ev').addEventListener('change', async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { S.own.ev = eventsFromTable(parseTable(await f.text())); S.own.evName = f.name; tryOwn(); }
-    catch (err) { S.own.ev = null; status('#fr-data-status', `Couldn’t read ${f.name}: ${err.message}.`, 'bad'); }
-  });
-  $('#fr-unit').addEventListener('change', tryOwn); $('#fr-offset').addEventListener('change', tryOwn);
   $$('#step-model input, #step-model select').forEach(el => el.addEventListener('change', markStale));
   $('#fr-to').addEventListener('change', () => { if (S.data) overview(); });
   $('#fr-fit').addEventListener('click', estimate);
@@ -484,6 +413,6 @@ function init() {
   $('#fr-x-png').addEventListener('click', () => $('#fr-wave').toBlob(b => { const url = URL.createObjectURL(b); const a = Object.assign(document.createElement('a'), { href: url, download: 'frp-response.png' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000); }));
   let rt = 0; const redraw = () => { clearTimeout(rt); rt = setTimeout(() => { if (S.data) { drawStrip(); drawGaps(); } if (S.res && !$('#step-results').hidden) drawResults(); drawCompare(); }, 120); };
   addEventListener('resize', redraw); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
-  runSim();
+  runReal();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

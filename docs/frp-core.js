@@ -3,7 +3,7 @@
    Events are [{ t (seconds from EEG start), type, cov: { name: value } }].
    The model is a temporal response function (TRF) estimated by regression with time-expanded predictors
    ("deconvolution"), as in the unfold toolbox (Ehinger & Dimigen, 2019) and the mTRF toolbox (Crosse et al., 2016). */
-import { butter, sosfiltfilt, coloredNoise, mulberry32, gaussian } from './playground-dsp.js';
+import { butter, sosfiltfilt } from './playground-dsp.js';
 
 const nextFrame = () => new Promise(r => setTimeout(r, 0));
 
@@ -34,69 +34,6 @@ export function electrodePos(name) {
   }
   const polar = Math.acos(Math.max(-1, Math.min(1, v[2]))) * 180 / Math.PI, az = Math.atan2(v[1], v[0]), r = (polar / 100) * 0.5;
   return [r * Math.cos(az), r * Math.sin(az)];
-}
-
-/* ——— Simulated free-viewing EEG with known responses ——— */
-export const SIM_CHANS = ['Fp1', 'Fp2', 'F7', 'F3', 'Fz', 'F4', 'F8', 'T7', 'C3', 'Cz', 'C4', 'T8', 'P7', 'P3', 'Pz', 'P4', 'P8', 'O1', 'Oz', 'O2'];
-const g = (t, mu, sd) => Math.exp(-0.5 * ((t - mu) / sd) ** 2);
-function topo(chans, cx, cy, spread) {
-  return chans.map(c => { const p = electrodePos(c) || [0, 0]; return Math.exp(-((p[0] - cx) ** 2 + (p[1] - cy) ** 2) / (2 * spread * spread)); });
-}
-// The true responses, as functions of (channel index, time in ms after fixation onset), per SD of each covariate.
-function simKernels(chans) {
-  const occ = topo(chans, 0, -0.42, 0.15), occPar = topo(chans, 0, -0.32, 0.17), par = topo(chans, 0, -0.2, 0.18);
-  const front = chans.map(c => { const p = electrodePos(c) || [0, 0]; return Math.max(0, p[1] / 0.4) ** 2 * (0.4 + Math.abs(p[0]) * 1.6); });
-  return {
-    fixation: (c, t) => 6.5 * occ[c] * g(t, 95, 18) - 4.5 * occPar[c] * g(t, 175, 26) + 1.8 * par[c] * g(t, 330, 70),
-    'fixation:saccade_amp': (c, t) => 1.6 * occ[c] * g(t, 90, 16) + 2.5 * front[c] * g(t, -6, 7),
-  };
-}
-export function simulate({ minutes = 5, fs = 200, meanFix = 250, noise = 12, seed = 1 } = {}) {
-  const rand = mulberry32(seed), gauss = gaussian(rand), chans = SIM_CHANS, C = chans.length;
-  const n = Math.round(minutes * 60 * fs), K = simKernels(chans);
-  // Fixation sequence: gamma-distributed durations (shape 4), log-normal saccade amplitudes.
-  const gamma4 = mean => { let s = 0; for (let i = 0; i < 4; i++) s -= Math.log(1 - rand()); return (s / 4) * mean; };
-  const events = []; let t = 0.5;
-  while (t < minutes * 60 - 1.2) {
-    const amp = Math.exp(Math.log(4) + 0.6 * gauss()), dur = Math.max(80, gamma4(meanFix));
-    events.push({ t, type: 'fixation', cov: { saccade_amp: amp, duration_ms: dur } });
-    t += dur / 1000 + (20 + 2.2 * amp) / 1000;
-  }
-  // z-score saccade amplitude, so the model's "per SD" estimate matches the truth exactly
-  const amps = events.map(e => e.cov.saccade_amp), am = amps.reduce((a, b) => a + b, 0) / amps.length;
-  const asd = Math.sqrt(amps.reduce((a, b) => a + (b - am) ** 2, 0) / (amps.length - 1)) || 1;
-  // Kernels sampled from -50 to 800 ms
-  const k0 = Math.round(-0.05 * fs), k1 = Math.round(0.8 * fs), KL = k1 - k0 + 1;
-  const kern = name => chans.map((_, c) => Float64Array.from({ length: KL }, (_, i) => K[name](c, ((k0 + i) / fs) * 1000)));
-  const kF = kern('fixation'), kA = kern('fixation:saccade_amp');
-  const data = chans.map(() => new Float64Array(n));
-  for (const e of events) {
-    const s0 = Math.round(e.t * fs) + k0, zA = (e.cov.saccade_amp - am) / asd;
-    for (let c = 0; c < C; c++) {
-      const y = data[c], f = kF[c], a = kA[c];
-      for (let i = 0; i < KL; i++) { const s = s0 + i; if (s >= 0 && s < n) y[s] += f[i] + zA * a[i]; }
-    }
-  }
-  // Noise: spatially smooth pink-noise sources, posterior alpha bursts, slow drifts, and sensor noise.
-  const srcs = 10, mix = [];
-  for (let k = 0; k < srcs; k++) { const ang = rand() * 2 * Math.PI, rr = Math.sqrt(rand()) * 0.42; mix.push(topo(chans, rr * Math.cos(ang), rr * Math.sin(ang), 0.2)); }
-  const scale = noise / Math.sqrt(srcs * 0.35);
-  for (let k = 0; k < srcs; k++) {
-    const s = coloredNoise(n, 1, rand);
-    for (let c = 0; c < C; c++) { const w = mix[k][c] * scale, y = data[c]; for (let i = 0; i < n; i++) y[i] += w * s[i]; }
-  }
-  const post = topo(chans, 0, -0.36, 0.2), envl = coloredNoise(n, 2, rand), ph0 = rand() * 6.28;
-  for (let i = 0; i < n; i++) {
-    const a = noise * 0.55 * Math.max(0, 0.6 + 0.5 * envl[i]) * Math.sin(ph0 + (2 * Math.PI * 10.2 * i) / fs);
-    for (let c = 0; c < C; c++) data[c][i] += post[c] * a;
-  }
-  for (let c = 0; c < C; c++) {
-    const d = coloredNoise(n, 2, rand), w = coloredNoise(n, 0, rand), y = data[c];
-    for (let i = 0; i < n; i++) y[i] += noise * 1.5 * d[i] + noise * 0.25 * w[i];
-  }
-  // Truth in the model's terms: intercept and per-SD effects.
-  const truth = (name, c, ms) => (K[name] ? K[name](c, ms) : 0);
-  return { eeg: { fs, chans, data, label: 'Simulated free viewing' }, events, truth };
 }
 
 /* ——— Reading files ——— */
@@ -139,22 +76,6 @@ export function parseTable(text) {
   let head = split(lines[0]), rows = lines.slice(1).map(split);
   if (head.every(h => h !== '' && Number.isFinite(+h))) { rows = [head, ...rows]; head = head.map((_, i) => `ch${i + 1}`); }
   return { head, rows };
-}
-const TIME_NAMES = ['time', 't', 'time_s', 'times', 'seconds', 'time_ms', 'timestamp', 'latency'];
-export function eegFromTable({ head, rows }, fsGiven) {
-  const ti = head.findIndex(h => TIME_NAMES.includes(h.toLowerCase()));
-  let fs = fsGiven;
-  if (ti >= 0 && !fs) {
-    const t = rows.slice(0, 200).map(r => +r[ti]), d = [];
-    for (let i = 1; i < t.length; i++) d.push(t[i] - t[i - 1]);
-    d.sort((a, b) => a - b); let step = d[d.length >> 1];
-    if (/ms/i.test(head[ti]) || step > 0.5) step /= 1000;
-    fs = Math.round(1 / step);
-  }
-  if (!(fs > 0)) throw new Error('enter the sampling rate (this file has no time column to work it out from)');
-  const idx = head.map((h, i) => i).filter(i => i !== ti && rows.slice(0, 20).some(r => Number.isFinite(parseFloat(r[i]))));
-  const data = idx.map(i => Float64Array.from(rows, r => { const v = parseFloat(r[i]); return Number.isFinite(v) ? v : NaN; }));
-  return { fs, chans: idx.map(i => head[i]), data };
 }
 const ONSET_NAMES = ['onset', 'latency', 'onset_s', 'onset_ms', 'time', 'time_s', 'time_ms', 't', 'start', 'start_s', 'start_ms', 'start_time', 'sample', 'fixation_onset', 'fix_onset'];
 const TYPE_NAMES = ['type', 'trial_type', 'event', 'event_type', 'condition', 'name', 'label', 'value'];
