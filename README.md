@@ -13,6 +13,8 @@ Personal academic website of Vinay Raghavan, served by GitHub Pages from the `do
 | `docs/course.js`, `docs/dsp.js`, `docs/rsn.js`, `docs/ml.js`, `docs/dsp.css` | Demos and styles for the course pages |
 | `docs/eyetracking.html`, `docs/eyetracker.js`, `docs/gaze-analyzer.js`, `docs/eyetracker.css` | In-browser webcam eye tracker, with a gaze data analyzer (step 5) that also reads files from other trackers |
 | `docs/speech.html`, `docs/speech.js`, `docs/speech-core.js`, `docs/speech.css` | In-browser speech analyzer |
+| `docs/frp.html`, `docs/frp.js`, `docs/frp-core.js`, `docs/frp.css` | Fixation-related potential (FRP) estimator: regression/TRF deconvolution of EEG around fixations, with a simulator and a bundled real recording (uses `playground-dsp.js` for filters) |
+| `docs/data/eegeyenet-dots*` | 5-minute EEG + eye-tracking excerpt for the FRP page (EEGEyeNet via OpenNeuro ds007338, CC0); see `docs/data/eegeyenet-dots_README.txt` |
 | `docs/glimpse.html`, `docs/glimpse.js`, `docs/glimpse.css` | Glimpsed vs masked speech explorer (uses `speech-core.js` for the filterbank) |
 | `docs/playground.html`, `docs/playground.js`, `docs/playground-dsp.js`, `docs/playground.css` | Signal playground |
 | `docs/audio/`, `docs/data/` | Example recordings and the CMU Pronouncing Dictionary used by the speech analyzer |
