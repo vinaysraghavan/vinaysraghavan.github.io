@@ -113,6 +113,14 @@
     <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 64 V84"/><path d="M36 64 V84"/><path d="M44 64 V84"/><path d="M76 64 V84"/><path d="M84 64 V84"/><path d="M90 64 V84"/><path d="M102 64 V84"/><path d="M128 64 V84"/><path d="M142 64 V84"/></g></svg>
 </template>
 
+<template id="ling">
+  <svg viewBox="0 0 160 100"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+    <path stroke="currentColor" d="M80 14 L44 40 M80 14 L116 40 M44 40 L26 64 M44 40 L62 64 M116 40 L100 64 M116 40 L134 64" opacity="0.55"/>
+    <path class="acc" d="M26 80 C40 66 70 66 84 80 M100 80 C112 70 126 70 134 80"/></g>
+    <g fill="currentColor"><circle cx="80" cy="14" r="3"/><circle cx="44" cy="40" r="3"/><circle cx="116" cy="40" r="3"/></g>
+    <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M16 90 H36"/><path d="M50 90 H74"/><path d="M90 90 H110"/><path d="M124 90 H144"/></g></svg>
+</template>
+
 <script>
   const CARDS = {
     speech: ["Tool · runs in your browser", "Speech analyzer", "See how your voice breaks down into frequencies, pitch, formants, words, and phonemes.", "speech"],
@@ -126,6 +134,7 @@
     rsn: ["Interactive course · 24 demos", "Random signals and noise", "From Bayes’ rule through power spectra to matched, Wiener, and Kalman filters.", "rsn"],
     ml: ["Interactive course · 24 demos", "Machine learning for signals and data", "From least squares to neural networks that learn filters, and the mistakes that inflate results.", "ml"],
     neuro: ["Interactive course · 24 demos", "Computational neuroscience", "How neurons fire, how spikes carry information, and how we read it from recordings.", "neuro"],
+    ling: ["Interactive course · 24 demos", "Computational linguistics", "From word counts and n-grams through parsing and word vectors to how the brain predicts words.", "ling"],
   };
   const c = CARDS[location.hash.slice(1)];
   document.getElementById('kicker').textContent = c[0];

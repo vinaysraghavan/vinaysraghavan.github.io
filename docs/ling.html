@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive Introduction to Computational Linguistics syllabus · Vinay Raghavan</title>
+  <meta name="description" content="A 12-week introduction to computational linguistics with two classes per week, each built around an interactive browser demo: word statistics and tokenization, language models and smoothing, tagging and parsing, word embeddings and attention, and how models of language connect to reading, listening, and the brain.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/ling.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Interactive Introduction to Computational Linguistics syllabus · Vinay Raghavan">
+  <meta property="og:description" content="A 12-week introduction to computational linguistics with two classes per week, each built around an interactive browser demo: word statistics and tokenization, language models and smoothing, tagging and parsing, word embeddings and attention, and how models of language connect to reading, listening, and the brain.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/ling.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share-ling.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dsp.css">
+  <script src="course.js" defer></script>
+  <script src="ling.js" defer></script>
+</head>
+<body class="wide" data-progress="ling-syllabus-classes">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html" aria-current="page">teaching</a></li>
+      <li><a href="tools.html">tools</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="page-head">
+    <h1>Introduction to computational linguistics, interactively</h1>
+    <p>A 12-week syllabus with two classes a week. Each class has one clear goal and its own demo to explore in the browser.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 12 L9 12 M14 12 L18 12 M23 12 L37 12 M42 12 L48 12 M53 12 L64 12 M69 12 L72 12 M77 12 L93 12 M98 12 L105 12 M110 12 L115 12 M120 12 L132 12 M137 12 L145 12 M150 12 L154 12 M159 12 L172 12 M177 12 L183 12 M188 12 L198 12 M203 12 L208 12 M213 12 L228 12 M233 12 L241 12"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <section id="overview">
+    <h2>About the course</h2>
+    <p>Language is structured, ambiguous, and full of patterns that can be counted. This course builds the computational tools for working with it,
+    from counting words and predicting the next one, through tagging and parsing sentences, to learning what words mean from the company they keep.
+    Every class is built around a hands-on demo, so you can see each method working, and failing, before working through the math.
+    The last weeks turn to people: how readers and listeners process language, how the brain responds to predictable and surprising words,
+    and how to evaluate language technology responsibly. It pairs with my <a href="ml.html">machine learning</a> and <a href="rsn.html">random signals</a> courses,
+    and connects to my own <a href="research.html">research</a> on speech, reading, and EEG.</p>
+
+    <div class="course-meta">
+      <div><b>Audience</b>Advanced undergraduates and first-year graduate students in computer science, engineering, linguistics, or cognitive science</div>
+      <div><b>Prerequisites</b>Basic probability and linear algebra, and some programming in Python. No linguistics background needed</div>
+      <div><b>Format</b>Two 75-minute classes per week, each built around an interactive demo, then a two-week final project</div>
+      <div><b>Tools</b>The browser demos on this page, plus Python with NumPy, scikit-learn, and NLTK or spaCy</div>
+    </div>
+
+    <h3>Learning outcomes</h3>
+    <p>By the end of the course, students will be able to:</p>
+    <ol class="outcomes-list">
+      <li id="outcome-1">Describe the statistical structure of language, from word frequencies to the information carried by each letter and word, and explain what it means for models.</li>
+      <li id="outcome-2">Build and evaluate probabilistic models of language, from n-grams and naive Bayes to neural embeddings, and judge them on held-out data with the right metric.</li>
+      <li id="outcome-3">Implement the core algorithms of the field (edit distance, Viterbi and forward–backward, CKY, and transition-based parsing) and explain what each computes and what it costs.</li>
+      <li id="outcome-4">Represent word meanings as vectors learned from context, test what they capture, and measure the social biases they absorb from their text.</li>
+      <li id="outcome-5">Connect computational models to how people read, listen, and process language, including the brain’s response to word surprisal, and evaluate language technology responsibly.</li>
+    </ol>
+    <p class="note">Each week lists the outcomes it builds toward, and the weekly problem sets, labs, and final project assess them.</p>
+
+    <h3>How each class runs</h3>
+    <p>Every class follows the same rhythm, built on what research shows helps people learn: active engagement,
+    prediction before observation, and frequent retrieval with feedback.</p>
+    <ol class="rhythm">
+      <li><b>Warm-up (10 min).</b> A question that brings back what students already know, often a check question from an earlier class (spaced review).</li>
+      <li><b>Mini-lecture (25 min).</b> One key idea, shown in pictures before equations.</li>
+      <li><b>Demo lab (30 min).</b> Students work in pairs on the class's demo. For each prompt, they predict what will happen, test it, and explain any surprise.</li>
+      <li><b>Exit ticket (10 min).</b> The class's "Check your understanding" question, which shows whether the goal was met and shapes the next class.</li>
+    </ol>
+    <div class="callout self-study">
+      <b>Learning on your own?</b> For each class, read the goal and key idea, work through the prompts in the demo
+      (predict first), answer the check question before opening the answer, and tick the box to track your progress.
+      Your progress is saved in this browser only.
+    </div>
+
+    <h3>Assessment</h3>
+    <p>Most assessment is frequent and low-stakes, so that mistakes become feedback rather than penalties.</p>
+    <ul>
+      <li>Weekly problem sets: 30%. Each includes one problem from an earlier week. One resubmission per problem set is allowed.</li>
+      <li>Weekly labs (Python notebooks): 25%</li>
+      <li>Exit tickets and participation: 10%, graded on completion, not correctness</li>
+      <li>Final project (proposal, report, and presentation): 35%, graded with the rubric below</li>
+    </ul>
+
+    <h3>Readings</h3>
+    <ul class="sources">
+      <li>D. Jurafsky &amp; J. H. Martin, <a href="https://web.stanford.edu/~jurafsky/slp3/"><em>Speech and Language Processing</em></a>, 3rd edition draft (main text, free online)</li>
+      <li>J. Eisenstein, <em>Introduction to Natural Language Processing</em> (deeper treatment of the algorithms)</li>
+      <li>S. Bird, E. Klein &amp; E. Loper, <a href="https://www.nltk.org/book/"><em>Natural Language Processing with Python</em></a> (free online, for the labs)</li>
+      <li>Selected papers for weeks 4, 8, 11, and 12: surprisal and reading times, dependency length, speech and EEG, and bias in embeddings</li>
+    </ul>
+
+    <h3>Accessibility</h3>
+    <p>Every demo can be operated from the keyboard, each plot has a text description, and a live readout states the key numbers in words.
+    The pages follow your device's light or dark setting and can be printed.
+    If anything here doesn't work for you, please <a href="mailto:vinaysraghavan@gmail.com">let me know</a>.</p>
+  </section>
+
+  <section id="schedule">
+    <h2>Schedule</h2>
+    <table class="schedule">
+      <thead><tr><th scope="col">Week</th><th scope="col">Topic and classes</th><th scope="col">Outcomes</th></tr></thead>
+      <tbody>
+        <tr data-week="week-1"><td>Week 1</td><td><a href="#week-1">Words and their statistics</a><ul class="sched-classes"><li data-class="w1c1"><a href="#week-1-class-1">1.1 Zipf’s law</a></li><li data-class="w1c2"><a href="#week-1-class-2">1.2 Tokenization and byte-pair encoding</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-1">1</a></td></tr>
+        <tr data-week="week-2"><td>Week 2</td><td><a href="#week-2">Comparing and correcting strings</a><ul class="sched-classes"><li data-class="w2c1"><a href="#week-2-class-1">2.1 Edit distance</a></li><li data-class="w2c2"><a href="#week-2-class-2">2.2 Spelling correction</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-3">3</a>, <a href="#outcome-2">2</a></td></tr>
+        <tr data-week="week-3"><td>Week 3</td><td><a href="#week-3">Language models</a><ul class="sched-classes"><li data-class="w3c1"><a href="#week-3-class-1">3.1 N-gram models</a></li><li data-class="w3c2"><a href="#week-3-class-2">3.2 Smoothing</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-2">2</a></td></tr>
+        <tr data-week="week-4"><td>Week 4</td><td><a href="#week-4">Information and prediction</a><ul class="sched-classes"><li data-class="w4c1"><a href="#week-4-class-1">4.1 Entropy of text</a></li><li data-class="w4c2"><a href="#week-4-class-2">4.2 Surprisal and reading</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-1">1</a>, <a href="#outcome-5">5</a></td></tr>
+        <tr data-week="week-5"><td>Week 5</td><td><a href="#week-5">Classifying text</a><ul class="sched-classes"><li data-class="w5c1"><a href="#week-5-class-1">5.1 Naive Bayes</a></li><li data-class="w5c2"><a href="#week-5-class-2">5.2 Evaluating classifiers</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-2">2</a></td></tr>
+        <tr data-week="week-6"><td>Week 6</td><td><a href="#week-6">Tagging sequences</a><ul class="sched-classes"><li data-class="w6c1"><a href="#week-6-class-1">6.1 Hidden Markov models and Viterbi</a></li><li data-class="w6c2"><a href="#week-6-class-2">6.2 Forward–backward</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-3">3</a></td></tr>
+        <tr data-week="week-7"><td>Week 7</td><td><a href="#week-7">Grammar and parsing</a><ul class="sched-classes"><li data-class="w7c1"><a href="#week-7-class-1">7.1 Context-free grammars and CKY</a></li><li data-class="w7c2"><a href="#week-7-class-2">7.2 Probabilistic grammars</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-3">3</a></td></tr>
+        <tr data-week="week-8"><td>Week 8</td><td><a href="#week-8">Dependencies and memory</a><ul class="sched-classes"><li data-class="w8c1"><a href="#week-8-class-1">8.1 Transition-based dependency parsing</a></li><li data-class="w8c2"><a href="#week-8-class-2">8.2 Dependency length and memory</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-3">3</a>, <a href="#outcome-5">5</a></td></tr>
+        <tr data-week="week-9"><td>Week 9</td><td><a href="#week-9">Meaning from context</a><ul class="sched-classes"><li data-class="w9c1"><a href="#week-9-class-1">9.1 Distributional semantics</a></li><li data-class="w9c2"><a href="#week-9-class-2">9.2 Embeddings by matrix factorization</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-4">4</a></td></tr>
+        <tr data-week="week-10"><td>Week 10</td><td><a href="#week-10">Neural representations</a><ul class="sched-classes"><li data-class="w10c1"><a href="#week-10-class-1">10.1 Word embeddings by prediction</a></li><li data-class="w10c2"><a href="#week-10-class-2">10.2 Attention</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-4">4</a>, <a href="#outcome-2">2</a></td></tr>
+        <tr data-week="week-11"><td>Week 11</td><td><a href="#week-11">Language in the brain</a><ul class="sched-classes"><li data-class="w11c1"><a href="#week-11-class-1">11.1 Recognizing spoken words</a></li><li data-class="w11c2"><a href="#week-11-class-2">11.2 The brain’s response to surprisal</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-5">5</a></td></tr>
+        <tr data-week="week-12"><td>Week 12</td><td><a href="#week-12">Evaluation and responsibility</a><ul class="sched-classes"><li data-class="w12c1"><a href="#week-12-class-1">12.1 Evaluating generated text</a></li><li data-class="w12c2"><a href="#week-12-class-2">12.2 Bias in word embeddings</a></li></ul></td><td class="sched-outcomes"><a href="#outcome-5">5</a>, <a href="#outcome-4">4</a></td></tr>
+        <tr><td>Weeks 13–14</td><td><a href="#project">Final project</a><ul class="sched-classes"><li>Work sessions, then presentations</li></ul></td><td class="sched-outcomes">all</td></tr>
+      </tbody>
+    </table>
+    <div class="progress" aria-live="polite"><div class="track"><div id="progress-bar"></div></div><span id="progress-text"></span></div>
+    <div class="toolbar"><button type="button" id="show-all" aria-pressed="false">Show all weeks</button></div>
+  </section>
+
+  <div id="weeks">
+    <article class="week" id="week-1" aria-labelledby="week-1-title">
+      <div class="week-head"><span class="num">Week 1</span><span class="outcomes">Course outcome <a href="#outcome-1">1</a></span></div>
+      <h2 class="week-title" id="week-1-title">Words and their statistics</h2>
+      <p class="week-goal">Describe how word frequencies are distributed, and explain why that shapes every model of language.</p>
+      <ol class="week-toc">
+        <li><a href="#week-1-class-1">Class 1.1: Zipf’s law</a></li>
+        <li><a href="#week-1-class-2">Class 1.2: Tokenization and byte-pair encoding</a></li>
+      </ol>
+
+      <section class="class" id="week-1-class-1" aria-labelledby="week-1-class-1-title">
+        <div class="class-head"><span class="num">Class 1.1</span></div>
+        <h3 class="class-title" id="week-1-class-1-title">Zipf’s law</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can measure the rank–frequency distribution of words, and explain what it means for the rare words a model will meet.</p>
+        <div class="key-idea"><b>Key idea</b><p>A few words are extremely common and most are rare: the r-th most frequent word occurs roughly 1/r as often as the most frequent (Zipf’s law). Vocabulary keeps growing as you read more (Heaps’ law), so any model will meet words it has never seen, and about half the distinct words in a text occur only once.</p></div>
+        <div class="tool" data-tool="zipf">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Start with the short story. What share of its distinct words occur only once?</li>
+          <li>Switch to random typing. Does it follow Zipf’s law too? What does that say about the law?</li>
+          <li>Paste a long text of your own. How close is its slope to −1?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>The most common word in a corpus occurs 60,000 times. Under Zipf’s law, about how often does the 10th most common word occur? And the 1,000th?</p>
+          <details><summary>Show answer</summary><p>f ∝ 1/r, so the 10th occurs about 60,000/10 = 6,000 times and the 1,000th about 60,000/1,000 = 60 times.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Tokens, types, and the rank–frequency plot</li>
+              <li>Zipf’s law and Heaps’ law</li>
+              <li>The long tail: most words are rare, and most text is common words</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Guess: what share of the distinct words in a novel appear only once?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Counting tokens and types; the rank–frequency plot on log–log axes; Zipf’s law f ∝ 1/r; vocabulary growth.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs compare the story, generated text, and random typing, and find which ones follow Zipf’s law and why.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> The most common word in a corpus occurs 60,000 times. Under Zipf’s law, about how often does the 10th most common word occur? And the 1,000th? Collect answers to plan the next warm-up.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w1c1"> I've completed class 1.1</label>
+      </section>
+      <section class="class" id="week-1-class-2" aria-labelledby="week-1-class-2-title">
+        <div class="class-head"><span class="num">Class 1.2</span></div>
+        <h3 class="class-title" id="week-1-class-2-title">Tokenization and byte-pair encoding</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can split text into tokens, learn subword units by byte-pair encoding, and explain the trade-off between vocabulary size and sequence length.</p>
+        <div class="key-idea"><b>Key idea</b><p>Byte-pair encoding starts from single characters and repeatedly merges the most frequent adjacent pair into a new token. Common words end up as one token and rare words as a few familiar pieces, so the model never meets a truly unknown word. More merges mean a bigger vocabulary but shorter sequences.</p></div>
+        <div class="tool" data-tool="bpe">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 0 merges, how many tokens does your text take? With 60? With 400?</li>
+          <li>Watch “the” and “unbelievably” as you add merges. Which becomes a single token first, and why does the other stay in pieces?</li>
+          <li>Type a word from another language. How is it split?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>The corpus is “low low low lower newest newest”. With end-of-word marks _, which pair does BPE merge first?</p>
+          <details><summary>Show answer</summary><p>Counting pairs over all words: (l, o) occurs 4 times (three “low” plus “lower”), as does (o, w); (w, _) 3 times; (e, s), (s, t), (t, _) twice each. The first merge is l+o (or o+w; ties are broken by a fixed rule), giving the token “lo”.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Words, characters, and subwords</li>
+              <li>Byte-pair encoding: merge the most frequent pair, repeat</li>
+              <li>Vocabulary size against tokens per word</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How should a model handle a word it has never seen, such as “unbelievably”?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Character and word tokenization; the BPE algorithm; how modern language models tokenize.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs learn merges by hand on a tiny corpus, then check against the demo.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> The corpus is “low low low lower newest newest”. With end-of-word marks _, which pair does BPE merge first? Collect answers to plan the next warm-up.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w1c2"> I've completed class 1.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 1: Zipf’s and Heaps’ laws, type–token ratios, and tokenization. Lab: count words in a corpus of your choice in Python, fit Zipf’s law, and train a byte-pair encoder. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><span></span><a href="#week-2">Week 2 →</a></nav>
+    </article>
+    <article class="week" id="week-2" aria-labelledby="week-2-title">
+      <div class="week-head"><span class="num">Week 2</span><span class="outcomes">Course outcomes <a href="#outcome-3">3</a>, <a href="#outcome-2">2</a></span></div>
+      <h2 class="week-title" id="week-2-title">Comparing and correcting strings</h2>
+      <p class="week-goal">Measure how different two strings are with dynamic programming, and use it with word frequencies to correct spelling.</p>
+      <ol class="week-toc">
+        <li><a href="#week-2-class-1">Class 2.1: Edit distance</a></li>
+        <li><a href="#week-2-class-2">Class 2.2: Spelling correction</a></li>
+      </ol>
+
+      <section class="class" id="week-2-class-1" aria-labelledby="week-2-class-1-title">
+        <div class="class-head"><span class="num">Class 2.1</span></div>
+        <h3 class="class-title" id="week-2-class-1-title">Edit distance</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can compute the minimum edit distance between two strings by dynamic programming, and recover the alignment.</p>
+        <div class="key-idea"><b>Key idea</b><p>The edit distance between two strings is the fewest insertions, deletions, and substitutions that turn one into the other. Dynamic programming finds it by filling a table where each cell, the distance between two prefixes, comes from its three neighbors, so the cost is the product of the lengths instead of exponential.</p></div>
+        <div class="tool" data-tool="editdist">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Find the distance from “intention” to “execution” with substitutions costing 1, then 2. Why does it change?</li>
+          <li>Try “kitten” and “sitting”. Follow the shaded path: where are the substitutions?</li>
+          <li>Type two words that are anagrams. Is edit distance a good measure of how alike they are?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>What is the edit distance from “cat” to “cut”, and from “cat” to “act”, with all costs 1?</p>
+          <details><summary>Show answer</summary><p>“cat” → “cut” is 1 (substitute a with u). “cat” → “act” is 2: for example, substitute c→a and a→c. (Allowing a transposition as one edit would make it 1.)</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Insertions, deletions, and substitutions</li>
+              <li>The dynamic-programming table and its recurrence</li>
+              <li>Backtrace and alignment</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How many single-letter changes turn “intention” into “execution”?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The recurrence for edit distance; filling the table; why it takes time proportional to the product of the lengths.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs fill a small table by hand, then check it with the demo.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> What is the edit distance from “cat” to “cut”, and from “cat” to “act”, with all costs 1? Collect answers to plan the next warm-up.</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w2c1"> I've completed class 2.1</label>
+      </section>
+      <section class="class" id="week-2-class-2" aria-labelledby="week-2-class-2-title">
+        <div class="class-head"><span class="num">Class 2.2</span></div>
+        <h3 class="class-title" id="week-2-class-2-title">Spelling correction</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can correct misspellings with a noisy-channel model that combines how common a word is with how likely the typo is.</p>
+        <div class="key-idea"><b>Key idea</b><p>A noisy-channel corrector picks the word w that maximizes P(w) × P(typo | w): how common the word is, times how likely that typo is from it. Edit distance gives the candidates and a simple error model; the frequency prior breaks ties, and the balance between them decides corrections that are close calls.</p></div>
+        <div class="tool" data-tool="spell">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With “acress”, which candidate wins? Set the weight on frequency to 0. What wins now?</li>
+          <li>Try “teh” and “thier”. Which edit does each need?</li>
+          <li>Type “wrod”. Which correction wins? Now lower the penalty per edit to 1. Why does a word two edits away win?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>“acress” is one edit from “actress”, “across”, “acres”, and “access”. If all edits are equally likely, which correction does the model choose, and what could change its mind?</p>
+          <details><summary>Show answer</summary><p>With equal error probabilities, the prior decides: the most frequent word, “across”. A better error model (some letters are confused more often, like c/t adjacent errors) or context (“the acress won an award”) could favor “actress”.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The noisy channel: P(word | typo) ∝ P(typo | word) × P(word)</li>
+              <li>Candidates within a few edits</li>
+              <li>Balancing the prior against the error model</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Someone types “acress”. What did they mean, and how could a program decide?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Bayes’ rule for correction; edit distance with transpositions as an error model; word frequencies as a prior.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find typos that the prior gets wrong, and say what extra information would fix them.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> “acress” is one edit from “actress”, “across”, “acres”, and “access”. If all edits are equally likely, which correction does the model choose, and what could change its mind? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-1-class-1">class 1.1</a> (Zipf’s law).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w2c2"> I've completed class 2.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 2: edit distance by hand, its time cost, and the noisy-channel model. Lab: implement edit distance and a spelling corrector, and test it on a list of common misspellings. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-1">← Week 1</a><a href="#week-3">Week 3 →</a></nav>
+    </article>
+    <article class="week" id="week-3" aria-labelledby="week-3-title">
+      <div class="week-head"><span class="num">Week 3</span><span class="outcomes">Course outcome <a href="#outcome-2">2</a></span></div>
+      <h2 class="week-title" id="week-3-title">Language models</h2>
+      <p class="week-goal">Build n-gram language models, generate text from them, and measure them with held-out perplexity.</p>
+      <ol class="week-toc">
+        <li><a href="#week-3-class-1">Class 3.1: N-gram models</a></li>
+        <li><a href="#week-3-class-2">Class 3.2: Smoothing</a></li>
+      </ol>
+
+      <section class="class" id="week-3-class-1" aria-labelledby="week-3-class-1-title">
+        <div class="class-head"><span class="num">Class 3.1</span></div>
+        <h3 class="class-title" id="week-3-class-1-title">N-gram models</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can estimate the probability of the next word from counts, generate text, and compare models by perplexity on held-out text.</p>
+        <div class="key-idea"><b>Key idea</b><p>An n-gram model predicts each word from the previous n − 1 words, estimating the probability by counting. Higher orders capture more context but see each context fewer times: on a small text they soon stop improving on new sentences, and their samples start copying the training text word for word.</p></div>
+        <div class="tool" data-tool="ngram">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Sample from the story with n = 1, 2, and 3. How does the text change?</li>
+          <li>Set n = 3. How much of the sample is copied word for word? Is it any better on held-out sentences than n = 2?</li>
+          <li>Switch to the generated sentences, which are bigger and more repetitive. Which order is best on held-out sentences now, and why does it differ from the story?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>In a corpus, “the dog” occurs 20 times and “the dog barked” 5 times. What is the maximum-likelihood estimate of P(barked | the dog)? What does a perplexity of 100 mean?</p>
+          <details><summary>Show answer</summary><p>P = 5/20 = 0.25. A perplexity of 100 means the model is, on average, as uncertain as if it chose uniformly among 100 words at each step.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The chain rule and the Markov assumption</li>
+              <li>Maximum-likelihood n-gram estimates</li>
+              <li>Perplexity, and why we measure it on held-out text</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How could you predict the next word in this ______?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Counting n-grams; generating by sampling; perplexity as the effective number of choices per word.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs sample from orders 1 to 5 and judge where the text stops improving and starts copying.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> In a corpus, “the dog” occurs 20 times and “the dog barked” 5 times. What is the maximum-likelihood estimate of P(barked | the dog)? What does a perplexity of 100 mean? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-1-class-2">class 1.2</a> (Tokenization and byte-pair encoding).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w3c1"> I've completed class 3.1</label>
+      </section>
+      <section class="class" id="week-3-class-2" aria-labelledby="week-3-class-2-title">
+        <div class="class-head"><span class="num">Class 3.2</span></div>
+        <h3 class="class-title" id="week-3-class-2-title">Smoothing</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can explain why unseen n-grams make maximum-likelihood models fail, and compare add-k smoothing with interpolation.</p>
+        <div class="key-idea"><b>Key idea</b><p>Maximum-likelihood estimates give zero probability to anything unseen, so a single new word pair makes the perplexity of a test text infinite. Smoothing moves some probability to unseen events: add-k is simple but crude, and interpolating with lower-order models often does better, especially for longer n-grams. The right amount depends on how much data you have.</p></div>
+        <div class="tool" data-tool="smoothing">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 400 sentences, find the best k for the bigram model. What share of held-out bigrams were never seen?</li>
+          <li>Switch to the trigram. Are unseen trigrams more or less common? Does add-k or interpolation win now?</li>
+          <li>Raise the training set to 2,800 sentences. How do the share of unseen n-grams and the best k change?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A bigram context “the cat” occurs 10 times, the vocabulary has 1,000 words, and “the cat sneezed” never occurs. What probability does add-one smoothing give “sneezed”?</p>
+          <details><summary>Show answer</summary><p>(0 + 1)/(10 + 1,000) ≈ 0.001. Add-one gives almost all the probability mass of a rare context to unseen words, which is why smaller k or interpolation works better.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Zero counts and infinite perplexity</li>
+              <li>Add-k smoothing and how to choose k</li>
+              <li>Interpolating with lower-order models</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A model gives probability zero to one word in a test sentence. What is its perplexity?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Add-one and add-k; the bias they introduce; Jelinek–Mercer interpolation; tuning on held-out data.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the best k for small and large training sets, and compare with interpolation.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A bigram context “the cat” occurs 10 times, the vocabulary has 1,000 words, and “the cat sneezed” never occurs. What probability does add-one smoothing give “sneezed”? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-2-class-1">class 2.1</a> (Edit distance).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w3c2"> I've completed class 3.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 3: chain rule, Markov assumption, maximum-likelihood estimates, and perplexity. Lab: train n-gram models on a corpus, sample from them, and compare smoothing methods on held-out text. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-2">← Week 2</a><a href="#week-4">Week 4 →</a></nav>
+    </article>
+    <article class="week" id="week-4" aria-labelledby="week-4-title">
+      <div class="week-head"><span class="num">Week 4</span><span class="outcomes">Course outcomes <a href="#outcome-1">1</a>, <a href="#outcome-5">5</a></span></div>
+      <h2 class="week-title" id="week-4-title">Information and prediction</h2>
+      <p class="week-goal">Measure how predictable language is in bits, and use word-by-word surprisal to predict how hard words are to read.</p>
+      <ol class="week-toc">
+        <li><a href="#week-4-class-1">Class 4.1: Entropy of text</a></li>
+        <li><a href="#week-4-class-2">Class 4.2: Surprisal and reading</a></li>
+      </ol>
+
+      <section class="class" id="week-4-class-1" aria-labelledby="week-4-class-1-title">
+        <div class="class-head"><span class="num">Class 4.1</span></div>
+        <h3 class="class-title" id="week-4-class-1-title">Entropy of text</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can estimate the entropy of text in bits per letter, and explain how context lowers it and how small samples fool the estimate.</p>
+        <div class="key-idea"><b>Key idea</b><p>Entropy measures uncertainty in bits. With 26 letters and a space all equally likely, each letter would carry log₂ 27 ≈ 4.75 bits; real text needs far fewer because letters and words are predictable from context. Estimates made on the same text a model was fitted to are too low, because long contexts are mostly seen once; held-out text gives an honest estimate.</p></div>
+        <div class="tool" data-tool="entropy">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With the short story, how many bits per letter do 3 letters of context save? What happens with more?</li>
+          <li>Shuffle the letters. Why does context stop helping? Then shuffle the words instead: which part of the gain survives?</li>
+          <li>Switch to the generated sentences, which are much longer and very repetitive. How low does the held-out estimate go, and why is that not a fair estimate for English?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A source emits A with probability 1/2 and B and C with probability 1/4 each. What is its entropy?</p>
+          <details><summary>Show answer</summary><p>H = ½·1 + ¼·2 + ¼·2 = 1.5 bits per symbol.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Entropy and conditional entropy</li>
+              <li>Shannon’s guessing game</li>
+              <li>Overfitting: why the training-set estimate is too low</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> If you had to guess the next letter of an English sentence, how many guesses would you need on average?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Entropy of a distribution; conditional entropy given k letters of context; cross-entropy on held-out text.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare real text with shuffled words and shuffled letters, and explain each curve.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A source emits A with probability 1/2 and B and C with probability 1/4 each. What is its entropy? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-2-class-2">class 2.2</a> (Spelling correction).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w4c1"> I've completed class 4.1</label>
+      </section>
+      <section class="class" id="week-4-class-2" aria-labelledby="week-4-class-2-title">
+        <div class="class-head"><span class="num">Class 4.2</span></div>
+        <h3 class="class-title" id="week-4-class-2-title">Surprisal and reading</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can compute the surprisal of each word under a language model, and use it to predict reading times.</p>
+        <div class="key-idea"><b>Key idea</b><p>The surprisal of a word is −log₂ of its probability given the context: a word with probability 1/8 carries 3 bits. Reading times, eye fixations, and the N400 response in EEG all grow with surprisal, so language models give a way to predict how hard each word is to process. A bigram model, though, only sees one word back.</p></div>
+        <div class="tool" data-tool="surprisal">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Compare “the dog chased the cat” with “the dog chased the bread”. Which word differs, and by how much?</li>
+          <li>Try “the king sat on the throne” and “… on the soup”. Then compare the two nurse sentences. Can a bigram model know about the nurse when it reaches “he” or “she”?</li>
+          <li>Type a sentence that is hard because of its structure, not its words. Does surprisal catch it?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A language model gives a word probability 1/1,024 in context. What is its surprisal? If reading time grows by 10 ms per bit, how much longer is it read than a word with probability 1/2?</p>
+          <details><summary>Show answer</summary><p>−log₂(1/1,024) = 10 bits, versus 1 bit for probability 1/2: 9 bits more, so about 90 ms longer.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Surprisal: −log₂ P(word | context)</li>
+              <li>Surprisal theory: harder words take longer to read</li>
+              <li>What a bigram model misses</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Why do readers slow down at some words and not others?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Surprisal from a language model; linear models of reading time; eye-tracking and self-paced reading data.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs write sentences with an unexpected word, predict the surprisal, and check.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A language model gives a word probability 1/1,024 in context. What is its surprisal? If reading time grows by 10 ms per bit, how much longer is it read than a word with probability 1/2? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-3-class-1">class 3.1</a> (N-gram models).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w4c2"> I've completed class 4.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 4: entropy, cross-entropy, and surprisal. Lab: estimate the entropy of English letters with n-gram models, and compute surprisal for the sentences of a reading-time dataset. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-3">← Week 3</a><a href="#week-5">Week 5 →</a></nav>
+    </article>
+    <article class="week" id="week-5" aria-labelledby="week-5-title">
+      <div class="week-head"><span class="num">Week 5</span><span class="outcomes">Course outcome <a href="#outcome-2">2</a></span></div>
+      <h2 class="week-title" id="week-5-title">Classifying text</h2>
+      <p class="week-goal">Classify documents with naive Bayes, and evaluate classifiers honestly when the classes are unbalanced.</p>
+      <ol class="week-toc">
+        <li><a href="#week-5-class-1">Class 5.1: Naive Bayes</a></li>
+        <li><a href="#week-5-class-2">Class 5.2: Evaluating classifiers</a></li>
+      </ol>
+
+      <section class="class" id="week-5-class-1" aria-labelledby="week-5-class-1-title">
+        <div class="class-head"><span class="num">Class 5.1</span></div>
+        <h3 class="class-title" id="week-5-class-1-title">Naive Bayes</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can train a naive Bayes classifier on bags of words, read its most telling features, and find where the bag-of-words assumption breaks.</p>
+        <div class="key-idea"><b>Key idea</b><p>Naive Bayes classifies a document by adding up, word by word, the log-odds that each word comes from one class rather than the other, as if words were independent. It learns fast from little data and its features are easy to read, but a bag of words cannot see word order: “not good” counts as evidence for “good”. Word pairs fix some of this.</p></div>
+        <div class="tool" data-tool="naivebayes">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 40 training reviews, what accuracy do you get? Which words carry the most weight?</li>
+          <li>Raise the share of negated phrases to 50%. How does accuracy change, especially on reviews with “not”?</li>
+          <li>Now add word pairs. Which pairs become the most telling features?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>In positive reviews “great” has probability 0.01 and in negative ones 0.001. Classes are equally common. What does one occurrence of “great” add to the log-odds (natural log) of positive?</p>
+          <details><summary>Show answer</summary><p>ln(0.01/0.001) = ln 10 ≈ 2.3, so “great” multiplies the odds of positive by 10.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Bag of words and the naive independence assumption</li>
+              <li>Log-odds of each word</li>
+              <li>Negation and word pairs</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How could a program tell a good review from a bad one?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Naive Bayes with add-one smoothing; reading the log-odds; learning curves.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs find reviews the model gets wrong, and explain why.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> In positive reviews “great” has probability 0.01 and in negative ones 0.001. Classes are equally common. What does one occurrence of “great” add to the log-odds (natural log) of positive? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-3-class-2">class 3.2</a> (Smoothing).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w5c1"> I've completed class 5.1</label>
+      </section>
+      <section class="class" id="week-5-class-2" aria-labelledby="week-5-class-2-title">
+        <div class="class-head"><span class="num">Class 5.2</span></div>
+        <h3 class="class-title" id="week-5-class-2-title">Evaluating classifiers</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can choose a decision threshold, and judge a classifier by precision, recall, and F1 rather than accuracy alone.</p>
+        <div class="key-idea"><b>Key idea</b><p>Accuracy is misleading when classes are unbalanced: if 5% of messages are spam, flagging nothing is 95% accurate. Precision (how many flagged messages are spam) and recall (how much spam is caught) trade off as the threshold moves, and precision falls when the positive class gets rarer, even if the classifier is unchanged.</p></div>
+        <div class="tool" data-tool="evalclf">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 5% spam, what accuracy does flagging nothing get? Compare it with your classifier.</li>
+          <li>Move the threshold so that recall is 90%. What happens to precision?</li>
+          <li>Lower the spam share to 1% without changing anything else. What happens to precision, and why?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Out of 10,000 messages, 100 are spam. A filter flags 120 messages, of which 90 are spam. What are its precision, recall, and accuracy?</p>
+          <details><summary>Show answer</summary><p>Precision 90/120 = 75%. Recall 90/100 = 90%. Errors: 30 false alarms + 10 misses = 40, so accuracy 99.6%.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The confusion matrix</li>
+              <li>Precision, recall, and F1</li>
+              <li>Unbalanced classes and the accuracy paradox</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> A spam filter is 95% accurate. Is it any good?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Score distributions and thresholds; the precision–recall curve; why the base rate matters.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs pick thresholds for a spam filter and for a screening test, and defend them.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Out of 10,000 messages, 100 are spam. A filter flags 120 messages, of which 90 are spam. What are its precision, recall, and accuracy? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-4-class-1">class 4.1</a> (Entropy of text).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w5c2"> I've completed class 5.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 5: naive Bayes by hand, smoothing, and precision, recall, and F1. Lab: build a sentiment classifier, find its errors, and evaluate a spam filter on an unbalanced test set. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-4">← Week 4</a><a href="#week-6">Week 6 →</a></nav>
+    </article>
+    <article class="week" id="week-6" aria-labelledby="week-6-title">
+      <div class="week-head"><span class="num">Week 6</span><span class="outcomes">Course outcome <a href="#outcome-3">3</a></span></div>
+      <h2 class="week-title" id="week-6-title">Tagging sequences</h2>
+      <p class="week-goal">Assign parts of speech with a hidden Markov model, using the Viterbi and forward–backward algorithms.</p>
+      <ol class="week-toc">
+        <li><a href="#week-6-class-1">Class 6.1: Hidden Markov models and Viterbi</a></li>
+        <li><a href="#week-6-class-2">Class 6.2: Forward–backward</a></li>
+      </ol>
+
+      <section class="class" id="week-6-class-1" aria-labelledby="week-6-class-1-title">
+        <div class="class-head"><span class="num">Class 6.1</span></div>
+        <h3 class="class-title" id="week-6-class-1-title">Hidden Markov models and Viterbi</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can find the most likely tag sequence for a sentence with the Viterbi algorithm, and explain why greedy tagging can fail.</p>
+        <div class="key-idea"><b>Key idea</b><p>A hidden Markov model scores a tag sequence by the probability of each tag given the previous one times the probability of each word given its tag. The Viterbi algorithm finds the best sequence by keeping, for each word and tag, only the best path that ends there, which takes time proportional to the sentence length times the number of tags squared.</p></div>
+        <div class="tool" data-tool="hmm">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Tag “time flies like an arrow”, then “fruit flies like a banana”. Do the tags change? What would the model need to know to get the second one right?</li>
+          <li>Try “the old man the boats”. Does the model find the reading where “man” is a verb?</li>
+          <li>Type “i watch the light boats”. Why do greedy tagging and Viterbi disagree about “light”?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>With 7 tags and a 10-word sentence, how many tag sequences are there? About how many steps does Viterbi take?</p>
+          <details><summary>Show answer</summary><p>7¹⁰ ≈ 282 million sequences. Viterbi takes about 10 × 7 × 7 = 490 steps.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Parts of speech and why words are ambiguous</li>
+              <li>Hidden Markov models: transitions and emissions</li>
+              <li>The Viterbi algorithm</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> In “time flies like an arrow”, which word is the verb?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The HMM as a generative model; the Viterbi recurrence and backpointers; its cost.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs tag ambiguous sentences by hand, then compare with Viterbi and greedy tagging.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> With 7 tags and a 10-word sentence, how many tag sequences are there? About how many steps does Viterbi take? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-4-class-2">class 4.2</a> (Surprisal and reading).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w6c1"> I've completed class 6.1</label>
+      </section>
+      <section class="class" id="week-6-class-2" aria-labelledby="week-6-class-2-title">
+        <div class="class-head"><span class="num">Class 6.2</span></div>
+        <h3 class="class-title" id="week-6-class-2-title">Forward–backward</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can compute the probability of each tag for each word, and see how context changes it.</p>
+        <div class="key-idea"><b>Key idea</b><p>The forward–backward algorithm sums over all tag sequences instead of keeping the best one, giving the probability of each tag for each word. These probabilities show how sure the model is, and how much each word’s tag depends on its neighbors.</p></div>
+        <div class="tool" data-tool="fb">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Start with “I saw her duck”. How sure is the model about “her” and “duck”?</li>
+          <li>Set the context weight to 0. Which tags change?</li>
+          <li>Type a sentence with “watch” or “light”. Do the words around them decide the tag?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>In “I saw her duck”, why might a tagger be unsure about both “her” and “duck”, but sure that they go together?</p>
+          <details><summary>Show answer</summary><p>Either “her” is a determiner and “duck” a noun (her pet duck) or “her” is a pronoun and “duck” a verb (she ducked). Each word alone is ambiguous, but the two readings fix both tags together.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Summing over all paths: the forward algorithm</li>
+              <li>The backward pass and posterior marginals</li>
+              <li>How much context matters</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How confident should a tagger be about the tag of “duck” in “I saw her duck”?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Forward and backward probabilities; posterior marginals; when they differ from the Viterbi path.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs turn the context weight down and up, and find which words depend on it.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> In “I saw her duck”, why might a tagger be unsure about both “her” and “duck”, but sure that they go together? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-5-class-1">class 5.1</a> (Naive Bayes).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w6c2"> I've completed class 6.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 6: hidden Markov models, Viterbi by hand, and forward–backward. Lab: train an HMM tagger on a tagged corpus, and compare it with a most-frequent-tag baseline. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-5">← Week 5</a><a href="#week-7">Week 7 →</a></nav>
+    </article>
+    <article class="week" id="week-7" aria-labelledby="week-7-title">
+      <div class="week-head"><span class="num">Week 7</span><span class="outcomes">Course outcome <a href="#outcome-3">3</a></span></div>
+      <h2 class="week-title" id="week-7-title">Grammar and parsing</h2>
+      <p class="week-goal">Parse sentences with a context-free grammar, and use probabilities to choose among ambiguous parses.</p>
+      <ol class="week-toc">
+        <li><a href="#week-7-class-1">Class 7.1: Context-free grammars and CKY</a></li>
+        <li><a href="#week-7-class-2">Class 7.2: Probabilistic grammars</a></li>
+      </ol>
+
+      <section class="class" id="week-7-class-1" aria-labelledby="week-7-class-1-title">
+        <div class="class-head"><span class="num">Class 7.1</span></div>
+        <h3 class="class-title" id="week-7-class-1-title">Context-free grammars and CKY</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can write a small context-free grammar, parse with the CKY algorithm, and count the parses of ambiguous sentences.</p>
+        <div class="key-idea"><b>Key idea</b><p>A context-free grammar builds phrases from smaller phrases with rules such as NP → NP PP. The CKY algorithm finds every phrase that can cover every span of words, from short spans to the whole sentence. Prepositional phrases can attach in many places, so the number of parses grows very fast.</p></div>
+        <div class="tool" data-tool="cfg">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>How many parses does “I saw the man with the telescope” have? Compare the two trees.</li>
+          <li>Add a phrase: “I saw the man on the hill with the telescope”. How many parses now?</li>
+          <li>Look at the chart. Which cells hold more than one kind of phrase?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>“I saw the man with the telescope” has two parses. What does each one mean?</p>
+          <details><summary>Show answer</summary><p>Verb attachment: I used the telescope to see the man. Noun attachment: I saw the man who had the telescope.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Phrases and context-free rules</li>
+              <li>The CKY chart: dynamic programming over spans</li>
+              <li>Attachment ambiguity and how fast it grows</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Who has the telescope in “I saw the man with the telescope”?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Context-free grammars; Chomsky normal form; filling the CKY chart from short spans to long ones.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs fill a small chart by hand and draw both trees.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> “I saw the man with the telescope” has two parses. What does each one mean? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-5-class-2">class 5.2</a> (Evaluating classifiers).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w7c1"> I've completed class 7.1</label>
+      </section>
+      <section class="class" id="week-7-class-2" aria-labelledby="week-7-class-2-title">
+        <div class="class-head"><span class="num">Class 7.2</span></div>
+        <h3 class="class-title" id="week-7-class-2-title">Probabilistic grammars</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can assign probabilities to grammar rules, and use them to rank the parses of an ambiguous sentence.</p>
+        <div class="key-idea"><b>Key idea</b><p>A probabilistic grammar gives each rule a probability and each tree the product of its rules, so the parser can rank the parses. With rule probabilities alone, every sentence with the same structure gets the same attachment, whatever its words; deciding “with a fork” vs. “with the bones” needs information about the words themselves.</p></div>
+        <div class="tool" data-tool="pcfg">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Move the verb-attachment preference from 0.2 to 0.8. Where does the preferred parse switch?</li>
+          <li>Compare “I saw the man with the telescope” and “she ate the fish with a fork” at the same setting. Do they ever get different attachments?</li>
+          <li>Choose “I saw the man on the hill with the telescope”. How is the probability spread across its five parses?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>In the demo grammar, verb attachment uses VP → VP PP (probability a) and noun attachment uses NP → NP PP (probability b); the other rules are shared. Which parse wins?</p>
+          <details><summary>Show answer</summary><p>The ratio of the two tree probabilities is a/b, so verb attachment wins exactly when a > b, for every sentence of this shape.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Probabilistic context-free grammars</li>
+              <li>The probability of a tree</li>
+              <li>Why rule probabilities alone cannot settle attachment</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How should a parser choose between two grammatical readings?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Rule probabilities; the product over a tree; probabilistic CKY; lexicalized and neural parsers.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs find the setting where each attachment wins, and test sentences where the right answer depends on the words.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> In the demo grammar, verb attachment uses VP → VP PP (probability a) and noun attachment uses NP → NP PP (probability b); the other rules are shared. Which parse wins? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-6-class-1">class 6.1</a> (Hidden Markov models and Viterbi).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w7c2"> I've completed class 7.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 7: context-free grammars, Chomsky normal form, and CKY by hand. Lab: implement probabilistic CKY and test it on sentences with ambiguous attachments. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-6">← Week 6</a><a href="#week-8">Week 8 →</a></nav>
+    </article>
+    <article class="week" id="week-8" aria-labelledby="week-8-title">
+      <div class="week-head"><span class="num">Week 8</span><span class="outcomes">Course outcomes <a href="#outcome-3">3</a>, <a href="#outcome-5">5</a></span></div>
+      <h2 class="week-title" id="week-8-title">Dependencies and memory</h2>
+      <p class="week-goal">Build dependency trees with a transition-based parser, and relate dependency length to how hard sentences are to process.</p>
+      <ol class="week-toc">
+        <li><a href="#week-8-class-1">Class 8.1: Transition-based dependency parsing</a></li>
+        <li><a href="#week-8-class-2">Class 8.2: Dependency length and memory</a></li>
+      </ol>
+
+      <section class="class" id="week-8-class-1" aria-labelledby="week-8-class-1-title">
+        <div class="class-head"><span class="num">Class 8.1</span></div>
+        <h3 class="class-title" id="week-8-class-1-title">Transition-based dependency parsing</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can parse a sentence into a dependency tree with shift and arc actions, and explain how a parser learns to choose them.</p>
+        <div class="key-idea"><b>Key idea</b><p>A dependency tree links each word to its head. A transition-based parser builds it with a stack and a buffer, using three actions: shift a word, or attach the top two words left or right. Every word is shifted once and attached once, so parsing takes 2n steps; a trained classifier picks each action.</p></div>
+        <div class="tool" data-tool="depparse">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Step through “the cat sat on the mat”. When is “cat” attached to “sat”?</li>
+          <li>Parse “i saw the man with the telescope”. Why is “saw” only attached to ROOT at the very end?</li>
+          <li>Try “the old man the boats”. Which word is the root?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>In the arc-standard system, how many transitions does it take to parse a 6-word sentence?</p>
+          <details><summary>Show answer</summary><p>12: six SHIFTs, plus five arcs between words and one arc from ROOT.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Heads, dependents, and labeled dependencies</li>
+              <li>The arc-standard system: stack, buffer, and three actions</li>
+              <li>An oracle, and learning to imitate it</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> What is the most important word in a sentence, and what depends on it?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Dependency trees; the arc-standard transitions; the static oracle; parsing in linear time.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs step through a sentence by hand and check against the demo.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> In the arc-standard system, how many transitions does it take to parse a 6-word sentence? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-6-class-2">class 6.2</a> (Forward–backward).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w8c1"> I've completed class 8.1</label>
+      </section>
+      <section class="class" id="week-8-class-2" aria-labelledby="week-8-class-2-title">
+        <div class="class-head"><span class="num">Class 8.2</span></div>
+        <h3 class="class-title" id="week-8-class-2-title">Dependency length and memory</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can measure dependency length in a sentence, and explain why center embedding is harder to process than right branching.</p>
+        <div class="key-idea"><b>Key idea</b><p>Each dependency must be held in memory from the first word until its partner arrives. Center-embedded sentences keep many dependencies open at once and make them long, which is why they are hard to read; languages tend to order words so that dependencies stay short.</p></div>
+        <div class="tool" data-tool="deplen">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Compare the two structures with two relative clauses. Which has the larger total length, and the larger peak load?</li>
+          <li>Raise the depth to 3 in each. How does the peak grow?</li>
+          <li>In the center-embedded sentence, which word closes the most dependencies at once?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>In “the rat the cat chased died”, which dependencies are open while reading “cat”?</p>
+          <details><summary>Show answer</summary><p>Two: “rat” is waiting for its verb (“died”), and “cat” is waiting for its verb (“chased”). In the right-branching “the cat chased the rat that died”, no more than one or two are ever open.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Dependency length as a measure of memory load</li>
+              <li>Center embedding and right branching</li>
+              <li>Dependency length minimization across languages</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Why is “the reporter who the senator who the lawyer praised attacked admitted the error” so hard to read?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Open dependencies; total dependency length; evidence from reading times and treebanks.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs compare the two structures at each depth, and predict where readers slow down.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> In “the rat the cat chased died”, which dependencies are open while reading “cat”? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-7-class-1">class 7.1</a> (Context-free grammars and CKY).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w8c2"> I've completed class 8.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 8: dependency grammar, the arc-standard system, and dependency length. Lab: run a dependency parser on a treebank, and measure dependency lengths across languages. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-7">← Week 7</a><a href="#week-9">Week 9 →</a></nav>
+    </article>
+    <article class="week" id="week-9" aria-labelledby="week-9-title">
+      <div class="week-head"><span class="num">Week 9</span><span class="outcomes">Course outcome <a href="#outcome-4">4</a></span></div>
+      <h2 class="week-title" id="week-9-title">Meaning from context</h2>
+      <p class="week-goal">Represent word meanings as vectors of their contexts, and compress them into dense embeddings.</p>
+      <ol class="week-toc">
+        <li><a href="#week-9-class-1">Class 9.1: Distributional semantics</a></li>
+        <li><a href="#week-9-class-2">Class 9.2: Embeddings by matrix factorization</a></li>
+      </ol>
+
+      <section class="class" id="week-9-class-1" aria-labelledby="week-9-class-1-title">
+        <div class="class-head"><span class="num">Class 9.1</span></div>
+        <h3 class="class-title" id="week-9-class-1-title">Distributional semantics</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can build word vectors from co-occurrence counts, weight them by pointwise mutual information, and compare words by cosine similarity.</p>
+        <div class="key-idea"><b>Key idea</b><p>Words that appear in similar contexts tend to have similar meanings. Counting each word’s neighbors gives it a vector, and cosine similarity compares them. Raw counts are dominated by common words; positive pointwise mutual information keeps only contexts that occur more often than chance.</p></div>
+        <div class="tool" data-tool="cooc">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Compare raw counts with PPMI. What happens to the similarity between groups?</li>
+          <li>Look at the neighbors of “dog”, then of “king”. Which groups does the model separate?</li>
+          <li>Change the window from 1 to 5. Which neighbors change?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>“dog” and “barked” co-occur 50 times in a corpus of 1,000,000 word pairs, “dog” appears in 1,000 pairs and “barked” in 500. What is their PMI?</p>
+          <details><summary>Show answer</summary><p>P(dog, barked) = 50/10⁶; P(dog)P(barked) = 10⁻³ × 5·10⁻⁴ = 5·10⁻⁷. PMI = log₂(5·10⁻⁵ / 5·10⁻⁷) = log₂ 100 ≈ 6.6 bits.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>“You shall know a word by the company it keeps”</li>
+              <li>Co-occurrence matrices and context windows</li>
+              <li>Positive pointwise mutual information</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> You see “The wampimuk ate the bread”. What kind of thing is a wampimuk?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Word-context counts; PMI and why it beats raw counts; cosine similarity.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs compare raw counts with PPMI, and small windows with large ones.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> “dog” and “barked” co-occur 50 times in a corpus of 1,000,000 word pairs, “dog” appears in 1,000 pairs and “barked” in 500. What is their PMI? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-7-class-2">class 7.2</a> (Probabilistic grammars).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w9c1"> I've completed class 9.1</label>
+      </section>
+      <section class="class" id="week-9-class-2" aria-labelledby="week-9-class-2-title">
+        <div class="class-head"><span class="num">Class 9.2</span></div>
+        <h3 class="class-title" id="week-9-class-2-title">Embeddings by matrix factorization</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can compress word vectors with the singular value decomposition, and test them on analogies.</p>
+        <div class="key-idea"><b>Key idea</b><p>The SVD compresses the sparse word–context matrix into a few dense dimensions that capture its main patterns. In the compressed space, differences between vectors can encode relations, so king − man + woman lands near queen when the text treats royalty and gender consistently.</p></div>
+        <div class="tool" data-tool="svd">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>With 10 dimensions, solve “man : woman :: king : ?”. How many of the 48 analogies are solved?</li>
+          <li>Lower the dimensions to 3. What does king − man + woman give now?</li>
+          <li>Is the step from “man” to “woman” the same as from “king” to “queen”? Which kind of step (gender, royalty, or age) is most consistent, and how does that change with the dimensions?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Why might king − man + woman land on “king” itself if it were not excluded?</p>
+          <details><summary>Show answer</summary><p>The offset woman − man is small compared with the vector for “king”, so the result is still closest to “king”. Analogy tests exclude the three input words, which makes them look better than the geometry alone would.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Dense vectors from a truncated SVD</li>
+              <li>Similarity and analogy by vector arithmetic</li>
+              <li>How many dimensions are enough</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Can arithmetic on words make sense: king − man + woman = ?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The SVD of the PPMI matrix; analogies as parallelograms; what the dimensions capture.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs find the smallest number of dimensions that solves most analogies.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why might king − man + woman land on “king” itself if it were not excluded? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-8-class-1">class 8.1</a> (Transition-based dependency parsing).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w9c2"> I've completed class 9.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 9: co-occurrence, pointwise mutual information, cosine similarity, and the SVD. Lab: build word vectors from a real corpus, and evaluate them on similarity and analogy tests. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-8">← Week 8</a><a href="#week-10">Week 10 →</a></nav>
+    </article>
+    <article class="week" id="week-10" aria-labelledby="week-10-title">
+      <div class="week-head"><span class="num">Week 10</span><span class="outcomes">Course outcomes <a href="#outcome-4">4</a>, <a href="#outcome-2">2</a></span></div>
+      <h2 class="week-title" id="week-10-title">Neural representations</h2>
+      <p class="week-goal">Learn word embeddings by prediction, and explain how attention lets a model combine information across a sentence.</p>
+      <ol class="week-toc">
+        <li><a href="#week-10-class-1">Class 10.1: Word embeddings by prediction</a></li>
+        <li><a href="#week-10-class-2">Class 10.2: Attention</a></li>
+      </ol>
+
+      <section class="class" id="week-10-class-1" aria-labelledby="week-10-class-1-title">
+        <div class="class-head"><span class="num">Class 10.1</span></div>
+        <h3 class="class-title" id="week-10-class-1-title">Word embeddings by prediction</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can train skip-gram word embeddings with negative sampling, and compare them with counting methods.</p>
+        <div class="key-idea"><b>Key idea</b><p>Skip-gram learns word vectors by predicting each word’s neighbors, pushing real word–context pairs together and random pairs apart (negative sampling). It ends up close to factorizing a shifted PMI matrix, so prediction and counting learn much the same thing.</p></div>
+        <div class="tool" data-tool="w2v">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Train for 1 epoch, then 3, then 8. When do the groups separate, and when do the analogies start to work?</li>
+          <li>Set the vector size to 4. What is lost?</li>
+          <li>Run it again with a new seed. Do the same neighbors and analogies come back?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>With 5 negative samples per true pair and a window of 2 on each side, how many dot products does skip-gram compute for each word in the text?</p>
+          <details><summary>Show answer</summary><p>4 context words × (1 true + 5 negative) = 24 dot products per word.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Predicting context words: the skip-gram model</li>
+              <li>Negative sampling</li>
+              <li>Prediction and counting learn similar things</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Instead of counting contexts, could a model learn word meanings by guessing them?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The skip-gram objective; logistic loss with negative samples; stochastic gradient descent.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs compare the learned neighbors and analogies with last week’s SVD vectors.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> With 5 negative samples per true pair and a window of 2 on each side, how many dot products does skip-gram compute for each word in the text? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-8-class-2">class 8.2</a> (Dependency length and memory).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w10c1"> I've completed class 10.1</label>
+      </section>
+      <section class="class" id="week-10-class-2" aria-labelledby="week-10-class-2-title">
+        <div class="class-head"><span class="num">Class 10.2</span></div>
+        <h3 class="class-title" id="week-10-class-2-title">Attention</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can compute scaled dot-product attention, and explain how a word’s representation draws on the words it attends to.</p>
+        <div class="key-idea"><b>Key idea</b><p>Attention lets each word build its representation from the others: its query is compared with every word’s key, a softmax turns the scores into weights, and the output is the weighted sum of their values. The weights depend on the content, so the same pronoun can attend to different words in different sentences.</p></div>
+        <div class="tool" data-tool="attention">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Switch the last word from “tired” to “wide”. Where does “it” attend now?</li>
+          <li>Lower the sharpness to 0. What happens to the weights?</li>
+          <li>Raise the preference for nearby words to 0.5. Which word wins, and why?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Scores for three words are 2, 1, and 0. What are the softmax weights? What happens if all scores are doubled?</p>
+          <details><summary>Show answer</summary><p>e², e¹, e⁰ normalized: about 0.67, 0.24, 0.09. Doubling gives 0.87, 0.12, 0.02: sharper. This is why scores are scaled by 1/√d.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Queries, keys, and values</li>
+              <li>Softmax and its temperature</li>
+              <li>Attention resolving a pronoun</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> In “the animal didn’t cross the street because it was too tired”, what is “it”?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Dot-product attention; the softmax; how the output mixes values; self-attention in transformers.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs change the last word and predict where “it” attends.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Scores for three words are 2, 1, and 0. What are the softmax weights? What happens if all scores are doubled? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-9-class-1">class 9.1</a> (Distributional semantics).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w10c2"> I've completed class 10.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 10: the skip-gram objective, negative sampling, and scaled dot-product attention. Lab: train word2vec on a real corpus, and inspect the attention patterns of a small pretrained transformer. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-9">← Week 9</a><a href="#week-11">Week 11 →</a></nav>
+    </article>
+    <article class="week" id="week-11" aria-labelledby="week-11-title">
+      <div class="week-head"><span class="num">Week 11</span><span class="outcomes">Course outcome <a href="#outcome-5">5</a></span></div>
+      <h2 class="week-title" id="week-11-title">Language in the brain</h2>
+      <p class="week-goal">Use computational models to explain how people recognize words, and measure the brain’s response to predictability.</p>
+      <ol class="week-toc">
+        <li><a href="#week-11-class-1">Class 11.1: Recognizing spoken words</a></li>
+        <li><a href="#week-11-class-2">Class 11.2: The brain’s response to surprisal</a></li>
+      </ol>
+
+      <section class="class" id="week-11-class-1" aria-labelledby="week-11-class-1-title">
+        <div class="class-head"><span class="num">Class 11.1</span></div>
+        <h3 class="class-title" id="week-11-class-1-title">Recognizing spoken words</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can model spoken-word recognition as a shrinking cohort, and compute the uncertainty and surprise at each sound.</p>
+        <div class="key-idea"><b>Key idea</b><p>As a word is heard, the set of words that match it so far (the cohort) shrinks until only one is left at the uniqueness point. The entropy of the cohort measures how uncertain the listener is, and the surprisal of each sound measures how unexpected it is; both predict the brain’s response to speech. (Letters stand in for speech sounds here, and word frequencies are rough.)</p></div>
+        <div class="tool" data-tool="cohort">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Type “captain”. At which letter does it become unique? Where is the biggest surprisal?</li>
+          <li>Turn off frequency weighting. How do the entropy and the cohort change?</li>
+          <li>Find a word that never becomes unique before its end.</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>Four words match the input so far, with frequencies 8, 4, 2, and 2. What is the cohort entropy? If the next sound rules out all but the first, what is that sound’s surprisal?</p>
+          <details><summary>Show answer</summary><p>Probabilities 1/2, 1/4, 1/8, 1/8: H = 0.5 + 0.5 + 0.375 + 0.375 = 1.75 bits. The sound keeps half the probability mass, so its surprisal is −log₂ ½ = 1 bit.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The cohort model and the uniqueness point</li>
+              <li>Frequency and competition</li>
+              <li>Cohort entropy and phoneme surprisal</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How soon can you recognize a word before it ends?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The cohort model; uniqueness points; entropy and surprisal of each sound, as used in EEG studies of listening.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs find words that are recognized early and late, and explain why.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Four words match the input so far, with frequencies 8, 4, 2, and 2. What is the cohort entropy? If the next sound rules out all but the first, what is that sound’s surprisal? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-9-class-2">class 9.2</a> (Embeddings by matrix factorization).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w11c1"> I've completed class 11.1</label>
+      </section>
+      <section class="class" id="week-11-class-2" aria-labelledby="week-11-class-2-title">
+        <div class="class-head"><span class="num">Class 11.2</span></div>
+        <h3 class="class-title" id="week-11-class-2-title">The brain’s response to surprisal</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can estimate the EEG response to word surprisal with a temporal response function, and test whether it adds to word onsets alone.</p>
+        <div class="key-idea"><b>Key idea</b><p>A temporal response function models EEG as the sum of responses to each word: a fixed response to every word onset, plus a response that scales with the word’s surprisal. Fitting both by ridge regression and testing on held-out data shows whether surprisal explains anything beyond the onsets, the way studies of the N400 and of listening to stories do. This links to my work on <a href="research.html">speech and EEG</a>.</p></div>
+        <div class="tool" data-tool="lingtrf">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>At −15 dB and 5 minutes, is the surprisal response recovered? How much does it add to the prediction?</li>
+          <li>Lower the SNR to −25 dB and press Run again a few times. Is the gain reliable with 5 minutes? With 20?</li>
+          <li>Set the ridge penalty to its maximum. What happens to the estimated responses?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>A model with onsets only predicts held-out EEG with r = 0.10; adding surprisal gives r = 0.11. Is the surprisal response real?</p>
+          <details><summary>Show answer</summary><p>Possibly: small gains are typical for EEG. It needs a test, such as comparing across participants or against shuffled surprisal values, to show the gain is more than chance.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>The N400 and predictability</li>
+              <li>Temporal response functions with several predictors</li>
+              <li>Testing a feature on held-out data</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How can we tell whether the brain tracks how predictable each word is?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Encoding models for continuous speech; onset and surprisal predictors; ridge regression; held-out correlation.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs find how much data is needed to detect the surprisal response at realistic noise levels.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A model with onsets only predicts held-out EEG with r = 0.10; adding surprisal gives r = 0.11. Is the surprisal response real? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-10-class-1">class 10.1</a> (Word embeddings by prediction).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w11c2"> I've completed class 11.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 11: the cohort model, lexical entropy, and temporal response functions. Lab: compute word surprisal for an audiobook, and estimate its temporal response function from open EEG data. Project proposal due: one page with the question, data, methods, and evaluation. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-10">← Week 10</a><a href="#week-12">Week 12 →</a></nav>
+    </article>
+    <article class="week" id="week-12" aria-labelledby="week-12-title">
+      <div class="week-head"><span class="num">Week 12</span><span class="outcomes">Course outcomes <a href="#outcome-5">5</a>, <a href="#outcome-4">4</a></span></div>
+      <h2 class="week-title" id="week-12-title">Evaluation and responsibility</h2>
+      <p class="week-goal">Evaluate generated text with automatic metrics and know their limits, and measure and reduce social bias in learned representations.</p>
+      <ol class="week-toc">
+        <li><a href="#week-12-class-1">Class 12.1: Evaluating generated text</a></li>
+        <li><a href="#week-12-class-2">Class 12.2: Bias in word embeddings</a></li>
+      </ol>
+
+      <section class="class" id="week-12-class-1" aria-labelledby="week-12-class-1-title">
+        <div class="class-head"><span class="num">Class 12.1</span></div>
+        <h3 class="class-title" id="week-12-class-1-title">Evaluating generated text</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can compute BLEU from clipped n-gram precision and a brevity penalty, and find what it rewards and misses.</p>
+        <div class="key-idea"><b>Key idea</b><p>BLEU compares a candidate with reference translations by the share of its 1- to 4-word sequences found in a reference (clipped so that repeats cannot score twice), times a penalty for being too short. It rewards matching words and order, but not meaning: a good paraphrase can score low and a scrambled sentence can keep its single-word matches.</p></div>
+        <div class="tool" data-tool="bleu">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>Compare the paraphrase with the exact match. Is the gap fair?</li>
+          <li>Look at the shuffled candidate. Which precisions stay high, and which fall?</li>
+          <li>Try “the the the …”. What stops it from scoring a perfect 1-gram precision?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>The candidate “the the the the” is compared with the reference “the cat is on the mat”. What is its clipped 1-gram precision?</p>
+          <details><summary>Show answer</summary><p>“the” appears twice in the reference, so only 2 of the 4 candidate words count: 2/4 = 0.5.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Comparing output with reference translations</li>
+              <li>Clipped n-gram precision and the brevity penalty</li>
+              <li>When automatic metrics disagree with people</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> How could you score a machine translation automatically?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> BLEU step by step; multiple references; smoothing; human evaluation and newer metrics.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs write candidates that score high but are wrong, and low but are right.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> The candidate “the the the the” is compared with the reference “the cat is on the mat”. What is its clipped 1-gram precision? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-10-class-2">class 10.2</a> (Attention).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w12c1"> I've completed class 12.1</label>
+      </section>
+      <section class="class" id="week-12-class-2" aria-labelledby="week-12-class-2-title">
+        <div class="class-head"><span class="num">Class 12.2</span></div>
+        <h3 class="class-title" id="week-12-class-2-title">Bias in word embeddings</h3>
+        <p class="goal"><b>Goal</b>By the end of this class, you can measure gender bias in word embeddings, trace it to the training text, and test whether removing a direction removes it.</p>
+        <div class="key-idea"><b>Key idea</b><p>Embeddings learn whatever associations their training text contains, including stereotypes: if a job is mostly written about with “she”, its vector moves toward “she”. Projecting out a gender direction removes the measured bias along that line, but the words can still cluster by stereotype in other directions.</p></div>
+        <div class="tool" data-tool="bias">
+          <p class="nojs">This interactive demo needs JavaScript.</p>
+        </div>
+        <h4>Explore: predict first, then try</h4>
+        <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
+        <ol class="try">
+          <li>At 80% stereotyped text, how well does the he–she position match the text?</li>
+          <li>Set the text to 0% stereotyped. What happens to the positions?</li>
+          <li>Turn on hard debiasing at 80%. The positions vanish, but do the job words still cluster by stereotype?</li>
+        </ol>
+        <div class="check">
+          <h4>Check your understanding</h4>
+          <p>After hard debiasing, “nurse” and “engineer” are equally close to “he” and “she”. Can a classifier still guess which jobs were stereotyped as female? How?</p>
+          <details><summary>Show answer</summary><p>Often yes: the stereotyped words are still near each other, so their neighbors give them away (Gonen & Goldberg, 2019). Removing one direction does not remove the information.</p></details>
+        </div>
+        <div class="class-cols">
+          <div>
+            <h4>Topics</h4>
+            <ul>
+              <li>Embeddings learn the associations in their text</li>
+              <li>Measuring bias along a direction</li>
+              <li>Hard debiasing, and what it leaves behind</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lesson plan (75 minutes)</h4>
+            <ul class="plan">
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> If a text mentions nurses with “she” more often, what will a model trained on it learn?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The gender direction; projections of job words; neutralizing; evidence that bias remains in the neighbors.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs vary how stereotyped the text is and measure what the embedding picks up.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> After hard debiasing, “nurse” and “engineer” are equally close to “he” and “she”. Can a classifier still guess which jobs were stereotyped as female? How? Collect answers to plan the next warm-up.</span></li>
+            <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-11-class-1">class 11.1</a> (Recognizing spoken words).</span></li>
+            </ul>
+          </div>
+        </div>
+        <label class="done-box"><input type="checkbox" data-id="w12c2"> I've completed class 12.2</label>
+      </section>
+      <section class="assignment">
+        <h3>This week's assignment</h3>
+        <p>Problem set 12: BLEU, its brevity penalty, and the limits of automatic metrics; bias tests for embeddings. As in every problem set, one problem revisits an earlier week.</p>
+      </section>
+      <nav class="week-nav" aria-label="Week navigation"><a href="#week-11">← Week 11</a><a href="#project">Final project →</a></nav>
+    </article>
+  </div>
+
+  <section id="project">
+    <h2>Final project (weeks 13–14)</h2>
+    <p class="goal"><b>Goal</b>Use a computational model to answer a question about language, and test it honestly.</p>
+    <p>Students pick a question and a public dataset, write a one-page proposal in week 11, use the week 13 classes as supervised work sessions,
+    and present their results in week 14. The report should state the model and its assumptions, evaluate it on data it was not fitted to with a fair baseline,
+    and say clearly what the results do and do not show about language.</p>
+    <h3>Project ideas</h3>
+    <ul>
+      <li>Compare n-gram and neural language-model surprisal as predictors of reading times from an open eye-tracking corpus.</li>
+      <li>Measure dependency length in treebanks from several languages, and test whether word order keeps dependencies shorter than chance.</li>
+      <li>Train word embeddings on texts from different decades, and measure how gender or other associations have shifted.</li>
+      <li>Build a tagger or a sentiment classifier for a language or dialect with little data, and analyze where it fails.</li>
+      <li>Estimate the EEG response to word surprisal or lexical entropy from an open dataset of people listening to stories, or fixation-related responses to words with my <a href="frp.html">FRP tool</a>.</li>
+    </ul>
+
+    <h3>How projects are graded</h3>
+    <table class="rubric">
+      <thead><tr><th scope="col">Criterion</th><th scope="col">Weight</th><th scope="col">What excellent work looks like</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Question and model</th><td>25%</td><td>The question is clear, and the model’s assumptions about language are stated and justified.</td></tr>
+        <tr><th scope="row">Methods</th><td>25%</td><td>Data processing, modeling, and evaluation are implemented correctly, with choices explained.</td></tr>
+        <tr><th scope="row">Evaluation</th><td>25%</td><td>Results are measured on held-out data with an appropriate metric and baseline, with uncertainty and error analysis.</td></tr>
+        <tr><th scope="row">Communication</th><td>25%</td><td>Figures and examples make one point each; the talk and report say what the results show about language, and what they cannot.</td></tr>
+      </tbody>
+    </table>
+    <h3>Milestones</h3>
+    <ul>
+      <li><b>Week 12:</b> one-page proposal (question, data, planned methods), with written feedback within a week.</li>
+      <li><b>Week 13:</b> in-class work sessions and a short check-in on a first result.</li>
+      <li><b>Week 14:</b> a 10-minute presentation to the class, then a written report.</li>
+    </ul>
+  </section>
+</main>
+
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>

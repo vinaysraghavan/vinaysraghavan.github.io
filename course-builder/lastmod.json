@@ -1,6 +1,6 @@
 {
  "index.html": {
-  "sha": "30b39a8828059a8d",
+  "sha": "7733b30507737732",
   "date": "2026-12-11"
  },
  "research.html": {
@@ -16,7 +16,7 @@
   "date": "2026-12-10"
  },
  "teaching.html": {
-  "sha": "f46863ecabb58e63",
+  "sha": "bdb40059d61b7591",
   "date": "2026-12-11"
  },
  "cv.html": {
@@ -37,6 +37,10 @@
  },
  "neuro.html": {
   "sha": "b66aaab3b0de3769",
+  "date": "2026-12-11"
+ },
+ "ling.html": {
+  "sha": "8d9a0f92475488c8",
   "date": "2026-12-11"
  },
  "tools.html": {

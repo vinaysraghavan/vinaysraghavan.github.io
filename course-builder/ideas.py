@@ -524,6 +524,133 @@ NEURO = {
     "Yes. It captures (0.08/0.1)² ≈ 64% of the variance that can be explained at all. The low r reflects how noisy EEG is, not a poor model."),
 }
 
+LING = {
+  "zipf": (
+    "A few words are extremely common and most are rare: the r-th most frequent word occurs roughly 1/r as often as the most frequent (Zipf’s law). "
+    "Vocabulary keeps growing as you read more (Heaps’ law), so any model will meet words it has never seen, and about half the distinct words in a text occur only once.",
+    "The most common word in a corpus occurs 60,000 times. Under Zipf’s law, about how often does the 10th most common word occur? And the 1,000th?",
+    "f ∝ 1/r, so the 10th occurs about 60,000/10 = 6,000 times and the 1,000th about 60,000/1,000 = 60 times."),
+  "bpe": (
+    "Byte-pair encoding starts from single characters and repeatedly merges the most frequent adjacent pair into a new token. "
+    "Common words end up as one token and rare words as a few familiar pieces, so the model never meets a truly unknown word. More merges mean a bigger vocabulary but shorter sequences.",
+    "The corpus is “low low low lower newest newest”. With end-of-word marks _, which pair does BPE merge first?",
+    "Counting pairs over all words: (l, o) occurs 4 times (three “low” plus “lower”), as does (o, w); (w, _) 3 times; (e, s), (s, t), (t, _) twice each. "
+    "The first merge is l+o (or o+w; ties are broken by a fixed rule), giving the token “lo”."),
+  "editdist": (
+    "The edit distance between two strings is the fewest insertions, deletions, and substitutions that turn one into the other. "
+    "Dynamic programming finds it by filling a table where each cell, the distance between two prefixes, comes from its three neighbors, so the cost is the product of the lengths instead of exponential.",
+    "What is the edit distance from “cat” to “cut”, and from “cat” to “act”, with all costs 1?",
+    "“cat” → “cut” is 1 (substitute a with u). “cat” → “act” is 2: for example, substitute c→a and a→c. (Allowing a transposition as one edit would make it 1.)"),
+  "spell": (
+    "A noisy-channel corrector picks the word w that maximizes P(w) × P(typo | w): how common the word is, times how likely that typo is from it. "
+    "Edit distance gives the candidates and a simple error model; the frequency prior breaks ties, and the balance between them decides corrections that are close calls.",
+    "“acress” is one edit from “actress”, “across”, “acres”, and “access”. If all edits are equally likely, which correction does the model choose, and what could change its mind?",
+    "With equal error probabilities, the prior decides: the most frequent word, “across”. A better error model (some letters are confused more often, like c/t adjacent errors) or context (“the acress won an award”) could favor “actress”."),
+  "ngram": (
+    "An n-gram model predicts each word from the previous n − 1 words, estimating the probability by counting. "
+    "Higher orders capture more context but see each context fewer times: on a small text they soon stop improving on new sentences, and their samples start copying the training text word for word.",
+    "In a corpus, “the dog” occurs 20 times and “the dog barked” 5 times. What is the maximum-likelihood estimate of P(barked | the dog)? What does a perplexity of 100 mean?",
+    "P = 5/20 = 0.25. A perplexity of 100 means the model is, on average, as uncertain as if it chose uniformly among 100 words at each step."),
+  "smoothing": (
+    "Maximum-likelihood estimates give zero probability to anything unseen, so a single new word pair makes the perplexity of a test text infinite. "
+    "Smoothing moves some probability to unseen events: add-k is simple but crude, and interpolating with lower-order models often does better, especially for longer n-grams. The right amount depends on how much data you have.",
+    "A bigram context “the cat” occurs 10 times, the vocabulary has 1,000 words, and “the cat sneezed” never occurs. What probability does add-one smoothing give “sneezed”?",
+    "(0 + 1)/(10 + 1,000) ≈ 0.001. Add-one gives almost all the probability mass of a rare context to unseen words, which is why smaller k or interpolation works better."),
+  "entropy": (
+    "Entropy measures uncertainty in bits. With 26 letters and a space all equally likely, each letter would carry log₂ 27 ≈ 4.75 bits; real text needs far fewer because letters and words are predictable from context. "
+    "Estimates made on the same text a model was fitted to are too low, because long contexts are mostly seen once; held-out text gives an honest estimate.",
+    "A source emits A with probability 1/2 and B and C with probability 1/4 each. What is its entropy?",
+    "H = ½·1 + ¼·2 + ¼·2 = 1.5 bits per symbol."),
+  "surprisal": (
+    "The surprisal of a word is −log₂ of its probability given the context: a word with probability 1/8 carries 3 bits. "
+    "Reading times, eye fixations, and the N400 response in EEG all grow with surprisal, so language models give a way to predict how hard each word is to process. A bigram model, though, only sees one word back.",
+    "A language model gives a word probability 1/1,024 in context. What is its surprisal? If reading time grows by 10 ms per bit, how much longer is it read than a word with probability 1/2?",
+    "−log₂(1/1,024) = 10 bits, versus 1 bit for probability 1/2: 9 bits more, so about 90 ms longer."),
+  "naivebayes": (
+    "Naive Bayes classifies a document by adding up, word by word, the log-odds that each word comes from one class rather than the other, as if words were independent. "
+    "It learns fast from little data and its features are easy to read, but a bag of words cannot see word order: “not good” counts as evidence for “good”. Word pairs fix some of this.",
+    "In positive reviews “great” has probability 0.01 and in negative ones 0.001. Classes are equally common. What does one occurrence of “great” add to the log-odds (natural log) of positive?",
+    "ln(0.01/0.001) = ln 10 ≈ 2.3, so “great” multiplies the odds of positive by 10."),
+  "evalclf": (
+    "Accuracy is misleading when classes are unbalanced: if 5% of messages are spam, flagging nothing is 95% accurate. "
+    "Precision (how many flagged messages are spam) and recall (how much spam is caught) trade off as the threshold moves, and precision falls when the positive class gets rarer, even if the classifier is unchanged.",
+    "Out of 10,000 messages, 100 are spam. A filter flags 120 messages, of which 90 are spam. What are its precision, recall, and accuracy?",
+    "Precision 90/120 = 75%. Recall 90/100 = 90%. Errors: 30 false alarms + 10 misses = 40, so accuracy 99.6%."),
+  "hmm": (
+    "A hidden Markov model scores a tag sequence by the probability of each tag given the previous one times the probability of each word given its tag. "
+    "The Viterbi algorithm finds the best sequence by keeping, for each word and tag, only the best path that ends there, which takes time proportional to the sentence length times the number of tags squared.",
+    "With 7 tags and a 10-word sentence, how many tag sequences are there? About how many steps does Viterbi take?",
+    "7¹⁰ ≈ 282 million sequences. Viterbi takes about 10 × 7 × 7 = 490 steps."),
+  "fb": (
+    "The forward–backward algorithm sums over all tag sequences instead of keeping the best one, giving the probability of each tag for each word. "
+    "These probabilities show how sure the model is, and how much each word’s tag depends on its neighbors.",
+    "In “I saw her duck”, why might a tagger be unsure about both “her” and “duck”, but sure that they go together?",
+    "Either “her” is a determiner and “duck” a noun (her pet duck) or “her” is a pronoun and “duck” a verb (she ducked). Each word alone is ambiguous, but the two readings fix both tags together."),
+  "cfg": (
+    "A context-free grammar builds phrases from smaller phrases with rules such as NP → NP PP. "
+    "The CKY algorithm finds every phrase that can cover every span of words, from short spans to the whole sentence. Prepositional phrases can attach in many places, so the number of parses grows very fast.",
+    "“I saw the man with the telescope” has two parses. What does each one mean?",
+    "Verb attachment: I used the telescope to see the man. Noun attachment: I saw the man who had the telescope."),
+  "pcfg": (
+    "A probabilistic grammar gives each rule a probability and each tree the product of its rules, so the parser can rank the parses. "
+    "With rule probabilities alone, every sentence with the same structure gets the same attachment, whatever its words; deciding “with a fork” vs. “with the bones” needs information about the words themselves.",
+    "In the demo grammar, verb attachment uses VP → VP PP (probability a) and noun attachment uses NP → NP PP (probability b); the other rules are shared. Which parse wins?",
+    "The ratio of the two tree probabilities is a/b, so verb attachment wins exactly when a > b, for every sentence of this shape."),
+  "depparse": (
+    "A dependency tree links each word to its head. A transition-based parser builds it with a stack and a buffer, using three actions: shift a word, or attach the top two words left or right. "
+    "Every word is shifted once and attached once, so parsing takes 2n steps; a trained classifier picks each action.",
+    "In the arc-standard system, how many transitions does it take to parse a 6-word sentence?",
+    "12: six SHIFTs, plus five arcs between words and one arc from ROOT."),
+  "deplen": (
+    "Each dependency must be held in memory from the first word until its partner arrives. "
+    "Center-embedded sentences keep many dependencies open at once and make them long, which is why they are hard to read; languages tend to order words so that dependencies stay short.",
+    "In “the rat the cat chased died”, which dependencies are open while reading “cat”?",
+    "Two: “rat” is waiting for its verb (“died”), and “cat” is waiting for its verb (“chased”). In the right-branching “the cat chased the rat that died”, no more than one or two are ever open."),
+  "cooc": (
+    "Words that appear in similar contexts tend to have similar meanings. Counting each word’s neighbors gives it a vector, and cosine similarity compares them. "
+    "Raw counts are dominated by common words; positive pointwise mutual information keeps only contexts that occur more often than chance.",
+    "“dog” and “barked” co-occur 50 times in a corpus of 1,000,000 word pairs, “dog” appears in 1,000 pairs and “barked” in 500. What is their PMI?",
+    "P(dog, barked) = 50/10⁶; P(dog)P(barked) = 10⁻³ × 5·10⁻⁴ = 5·10⁻⁷. PMI = log₂(5·10⁻⁵ / 5·10⁻⁷) = log₂ 100 ≈ 6.6 bits."),
+  "svd": (
+    "The SVD compresses the sparse word–context matrix into a few dense dimensions that capture its main patterns. "
+    "In the compressed space, differences between vectors can encode relations, so king − man + woman lands near queen when the text treats royalty and gender consistently.",
+    "Why might king − man + woman land on “king” itself if it were not excluded?",
+    "The offset woman − man is small compared with the vector for “king”, so the result is still closest to “king”. Analogy tests exclude the three input words, which makes them look better than the geometry alone would."),
+  "w2v": (
+    "Skip-gram learns word vectors by predicting each word’s neighbors, pushing real word–context pairs together and random pairs apart (negative sampling). "
+    "It ends up close to factorizing a shifted PMI matrix, so prediction and counting learn much the same thing.",
+    "With 5 negative samples per true pair and a window of 2 on each side, how many dot products does skip-gram compute for each word in the text?",
+    "4 context words × (1 true + 5 negative) = 24 dot products per word."),
+  "attention": (
+    "Attention lets each word build its representation from the others: its query is compared with every word’s key, a softmax turns the scores into weights, and the output is the weighted sum of their values. "
+    "The weights depend on the content, so the same pronoun can attend to different words in different sentences.",
+    "Scores for three words are 2, 1, and 0. What are the softmax weights? What happens if all scores are doubled?",
+    "e², e¹, e⁰ normalized: about 0.67, 0.24, 0.09. Doubling gives 0.87, 0.12, 0.02: sharper. This is why scores are scaled by 1/√d."),
+  "cohort": (
+    "As a word is heard, the set of words that match it so far (the cohort) shrinks until only one is left at the uniqueness point. "
+    "The entropy of the cohort measures how uncertain the listener is, and the surprisal of each sound measures how unexpected it is; both predict the brain’s response to speech. "
+    "(Letters stand in for speech sounds here, and word frequencies are rough.)",
+    "Four words match the input so far, with frequencies 8, 4, 2, and 2. What is the cohort entropy? If the next sound rules out all but the first, what is that sound’s surprisal?",
+    "Probabilities 1/2, 1/4, 1/8, 1/8: H = 0.5 + 0.5 + 0.375 + 0.375 = 1.75 bits. The sound keeps half the probability mass, so its surprisal is −log₂ ½ = 1 bit."),
+  "lingtrf": (
+    "A temporal response function models EEG as the sum of responses to each word: a fixed response to every word onset, plus a response that scales with the word’s surprisal. "
+    "Fitting both by ridge regression and testing on held-out data shows whether surprisal explains anything beyond the onsets, the way studies of the N400 and of listening to stories do. "
+    "This links to my work on <a href=\"research.html\">speech and EEG</a>.",
+    "A model with onsets only predicts held-out EEG with r = 0.10; adding surprisal gives r = 0.11. Is the surprisal response real?",
+    "Possibly: small gains are typical for EEG. It needs a test, such as comparing across participants or against shuffled surprisal values, to show the gain is more than chance."),
+  "bleu": (
+    "BLEU compares a candidate with reference translations by the share of its 1- to 4-word sequences found in a reference (clipped so that repeats cannot score twice), times a penalty for being too short. "
+    "It rewards matching words and order, but not meaning: a good paraphrase can score low and a scrambled sentence can keep its single-word matches.",
+    "The candidate “the the the the” is compared with the reference “the cat is on the mat”. What is its clipped 1-gram precision?",
+    "“the” appears twice in the reference, so only 2 of the 4 candidate words count: 2/4 = 0.5."),
+  "bias": (
+    "Embeddings learn whatever associations their training text contains, including stereotypes: if a job is mostly written about with “she”, its vector moves toward “she”. "
+    "Projecting out a gender direction removes the measured bias along that line, but the words can still cluster by stereotype in other directions.",
+    "After hard debiasing, “nurse” and “engineer” are equally close to “he” and “she”. Can a classifier still guess which jobs were stereotyped as female? How?",
+    "Often yes: the stereotyped words are still near each other, so their neighbors give them away (Gonen & Goldberg, 2019). Removing one direction does not remove the information."),
+}
+
+
 def attach(weeks, table):
     used = set()
     for w in weeks:

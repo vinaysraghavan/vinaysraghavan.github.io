@@ -316,6 +316,18 @@
         inp.addEventListener('change', () => { state[c.k] = inp.checked; if (c.change) c.change(T); T.draw(); });
         wrap.append(inp, Object.assign(document.createElement('span'), { textContent: c.label }));
         T['inp_' + c.k] = inp;
+      } else if (c.type === 'text') {
+        /* A line (or box, with rows) of text; redraws shortly after typing stops. */
+        state[c.k] = c.v;
+        const inp = document.createElement(c.rows ? 'textarea' : 'input');
+        if (c.rows) inp.rows = c.rows; else inp.type = 'text';
+        Object.assign(inp, { value: c.v, spellcheck: false, autocapitalize: 'off' });
+        if (c.max) inp.maxLength = c.max;
+        let tmr;
+        inp.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { state[c.k] = inp.value; T.draw(); }, 250); });
+        wrap.className = 'ctl ctl-text' + (c.wide ? ' wide' : '');
+        wrap.append(Object.assign(document.createElement('span'), { textContent: c.label }), inp);
+        T['inp_' + c.k] = inp;
       } else if (c.type === 'button') {
         const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: c.label });
         btn.addEventListener('click', () => c.click(T));

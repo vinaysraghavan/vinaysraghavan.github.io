@@ -6,7 +6,7 @@ Add --check to only report which pages are out of date, without writing anything
 For each hand-edited page, this reads the page's own settings back from its current file (title, description,
 og:type, share image, extra <head> lines, <body> attributes, whether it is noindex), keeps everything inside
 <main> and any scripts after the footer exactly as they are, and regenerates the rest from shell.py.
-The course pages (dsp, rsn, ml, neuro) are rebuilt from their own scripts, which use the same shell.
+The course pages (dsp, rsn, ml, neuro, ling) are rebuilt from their own scripts, which use the same shell.
 Finally it writes docs/sitemap.xml, with each page's last-changed date kept in course-builder/lastmod.json,
 and regenerates the structured data (JSON-LD) for the papers listed in publications.html.
 """
@@ -25,11 +25,11 @@ sys.path.insert(0, str(HERE))
 from shell import NAME, SITE, shell  # noqa: E402
 
 DOCS = HERE.parent / "docs"
-COURSES = {"dsp.html": "build_dsp.py", "rsn.html": "build_rsn.py", "ml.html": "build_ml.py", "neuro.html": "build_neuro.py"}
+COURSES = {"dsp.html": "build_dsp.py", "rsn.html": "build_rsn.py", "ml.html": "build_ml.py", "neuro.html": "build_neuro.py", "ling.html": "build_ling.py"}
 
 # Sitemap order; pages not listed here are added after these, alphabetically. 404.html is never listed.
 SITEMAP_ORDER = ["index.html", "research.html", "publications.html", "talks.html", "teaching.html", "cv.html",
-                 "dsp.html", "rsn.html", "ml.html", "neuro.html", "tools.html", "eyetracking.html", "speech.html",
+                 "dsp.html", "rsn.html", "ml.html", "neuro.html", "ling.html", "tools.html", "eyetracking.html", "speech.html",
                  "glimpse.html", "playground.html", "frp.html", "saliency.html"]
 # Remembers each page's content hash and the date it last changed, for the sitemap's <lastmod>.
 LASTMOD = HERE / "lastmod.json"

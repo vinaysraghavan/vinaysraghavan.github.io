@@ -16,7 +16,7 @@ NAV = [("research.html", "research"), ("publications.html", "publications"), ("t
        ("teaching.html", "teaching"), ("tools.html", "tools"), ("cv.html", "cv")]
 
 # Pages that live under a nav section without being in the nav themselves.
-SECTION = {"dsp.html": "teaching.html", "rsn.html": "teaching.html", "ml.html": "teaching.html", "neuro.html": "teaching.html",
+SECTION = {"dsp.html": "teaching.html", "rsn.html": "teaching.html", "ml.html": "teaching.html", "neuro.html": "teaching.html", "ling.html": "teaching.html",
            "eyetracking.html": "tools.html", "speech.html": "tools.html",
            "glimpse.html": "tools.html", "playground.html": "tools.html",
            "frp.html": "tools.html", "saliency.html": "tools.html"}
