@@ -1,11 +1,12 @@
 /* 3D brain viewer: FreeSurfer's fsaverage cortical surface (pial and inflated) with the Desikan–Killiany regions, lobes, and Yeo 7 networks.
    Plain WebGL 1, no libraries. Data are packed by course-builder/make_brain.py into docs/brain/. */
-import { LOBES, REGIONS, NETWORKS } from './brain-atlas.js';
+import { LOBES, REGIONS, NETWORKS, DEEP, DEEP_GROUPS } from './brain-atlas.js';
 
 const $ = s => document.querySelector(s);
 const css = v => getComputedStyle(document.body).getPropertyValue(v).trim();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const HEMI = ['left', 'right'];
+const SIDE = ['left', 'right', 'midline'];
 
 /* ---------------- small math library (column-major 4x4, row-major 3x3 rotations) ---------------- */
 const m4 = {
@@ -111,6 +112,7 @@ function prepHemi(H) {
   // Make the normals point outward (FreeSurfer's winding is consistent, but check rather than assume).
   const c = centerOf(I, nv); let s = 0;
   for (let v = 0; v < nv; v += 7) s += H.NI[3 * v] * (I[3 * v] - c[0]) + H.NI[3 * v + 1] * (I[3 * v + 1] - c[1]) + H.NI[3 * v + 2] * (I[3 * v + 2] - c[2]);
+  H.flip = s < 0; // faces wound clockwise seen from outside
   if (s < 0) { for (const N of [H.NP, H.NI]) for (let i = 0; i < N.length; i++) N[i] = -N[i]; }
   // Area per vertex on the pial surface (a third of each triangle), in mm².
   H.area = new Float32Array(nv);
@@ -169,6 +171,28 @@ function stats(H, arr) {
   return (H.stats[arr] = out);
 }
 
+/* Deep structures: one mesh per structure and side. */
+async function loadDeep() {
+  const buf = await (await fetch('brain/subcortical.bin')).arrayBuffer(), dv = new DataView(buf);
+  if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) !== 'SUB1') throw new Error('Unexpected file format');
+  const n = dv.getUint32(4, true), out = []; let off = 8;
+  for (let i = 0; i < n; i++) {
+    const idx = dv.getUint8(off), side = dv.getUint8(off + 1), nv = dv.getUint32(off + 4, true), nf = dv.getUint32(off + 8, true); off += 12;
+    const P = Float32Array.from(new Int16Array(buf, off, nv * 3), v => v / 100); off += nv * 6;
+    const F = new Uint16Array(buf.slice(off, off + nf * 6)); off += nf * 6; off += (-off) & 3;
+    const N = normals(P, F, nv), b = centerOf(P, nv);
+    let vol = 0; // signed volume from the divergence theorem
+    for (let f = 0; f < F.length; f += 3) { const a = 3 * F[f], c = 3 * F[f + 1], d = 3 * F[f + 2]; vol += (P[a] * (P[c + 1] * P[d + 2] - P[c + 2] * P[d + 1]) - P[a + 1] * (P[c] * P[d + 2] - P[c + 2] * P[d]) + P[a + 2] * (P[c] * P[d + 1] - P[c + 1] * P[d])) / 6; }
+    if (vol < 0) for (let k = 0; k < N.length; k++) N[k] = -N[k];
+    const m = [0, 1, 2].map(k => { let t = 0; for (let v = 0; v < nv; v++) t += P[3 * v + k]; return t / nv; });
+    let anchor = 0, bd = Infinity; for (let v = 0; v < nv; v++) { const d = (P[3 * v] - m[0]) ** 2 + (P[3 * v + 1] - m[1]) ** 2 + (P[3 * v + 2] - m[2]) ** 2; if (d < bd) { bd = d; anchor = v; } }
+    const mk = (data, target = gl.ARRAY_BUFFER) => { const g = gl.createBuffer(); gl.bindBuffer(target, g); gl.bufferData(target, data, gl.STATIC_DRAW); return g; };
+    out.push({ idx, side, nv, P, F, N, box: b, vol: Math.abs(vol), anchor, gl: { P: mk(P), N: mk(N), F: mk(F, gl.ELEMENT_ARRAY_BUFFER) } });
+  }
+  return out;
+}
+const deepVisible = M => M.side === 2 || S.show[M.side];
+
 /* ---------------- atlases ---------------- */
 let COLORS;
 function atlases() {
@@ -194,7 +218,7 @@ void main() {
 const FS = `
 precision mediump float;
 varying vec3 vN; varying vec4 vC; varying float vS; varying vec3 vV;
-uniform float uDark;
+uniform float uDark; uniform float uAlpha;
 void main() {
   vec3 n = normalize(vN); vec3 v = normalize(-vV);
   float g = mix(0.80, 0.50, smoothstep(-0.25, 0.25, vS));
@@ -203,7 +227,7 @@ void main() {
   float d = abs(dot(n, L)); float rim = pow(1.0 - abs(dot(n, v)), 2.0);
   float sp = pow(max(dot(reflect(-L, n), v), 0.0), 24.0);
   vec3 col = base * (0.32 + 0.72 * d) + 0.10 * sp - 0.10 * rim * (1.0 - uDark);
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col, uAlpha);
 }`;
 const FS_PICK = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -228,7 +252,7 @@ function program(gl, vs, fs) {
   ['aP', 'aI', 'aNP', 'aNI', 'aS', 'aC'].forEach((a, i) => gl.bindAttribLocation(p, i, a));
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  const u = {}; for (const n of ['uMV', 'uPr', 'uNM', 'uT', 'uDark']) u[n] = gl.getUniformLocation(p, n);
+  const u = {}; for (const n of ['uMV', 'uPr', 'uNM', 'uT', 'uDark', 'uAlpha']) u[n] = gl.getUniformLocation(p, n);
   return { p, u };
 }
 
@@ -236,14 +260,16 @@ function program(gl, vs, fs) {
 const S = {
   level: 6, hemis: null, atlas: 'regions', sel: 0, selHemi: 0, hover: null, show: [true, true], names: true,
   t: 0, R: VIEWS.left.R, zoom: 1, pan: [0, 0],
+  deep: null, deepOn: false, deepSel: 0, deepSide: 0, cortex: 'solid',
   anim: null, // {from, to, t0, dur} for camera; morph is separate
   morph: null,
 };
-let gl, prog, pick, canvas, A, fbo, pickBuf = null, pickW = 0, pickH = 0, mats = null, dirty = true, settleTimer = 0;
+let gl, prog, pick, canvas, A, fbo, pickBufs = {}, pickW = 0, pickH = 0, mats = null, dirty = true, settleTimer = 0;
 
 function setupGL() {
   canvas = $('#br-canvas');
   gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: false });
+  if (gl) { gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.cullFace(gl.BACK); }
   if (!gl) throw new Error('WebGL is not available in this browser.');
   prog = program(gl, VS, FS); pick = program(gl, VS, FS_PICK);
   gl.enable(gl.DEPTH_TEST);
@@ -278,9 +304,11 @@ function recolor() {
 }
 
 function target() {
-  const vis = S.hemis.filter((H, i) => S.show[i]);
-  const lo = [0, 1, 2].map(k => Math.min(...vis.map(H => H.cP.lo[k] + S.t * (H.cI.lo[k] - H.cP.lo[k])))), hi = [0, 1, 2].map(k => Math.max(...vis.map(H => H.cP.hi[k] + S.t * (H.cI.hi[k] - H.cP.hi[k]))));
-  return { c: lo.map((l, k) => (l + hi[k]) / 2), r: Math.hypot(...hi.map((h, k) => h - lo[k])) / 2 };
+  const boxes = [];
+  if (S.cortex !== 'hidden' || !S.deepOn || !S.deep) S.hemis.forEach((H, i) => { if (S.show[i]) boxes.push({ lo: H.cP.lo.map((l, k) => l + S.t * (H.cI.lo[k] - l)), hi: H.cP.hi.map((h, k) => h + S.t * (H.cI.hi[k] - h)) }); });
+  if (S.deepOn && S.deep) for (const M of S.deep) if (deepVisible(M)) boxes.push(M.box);
+  const lo = [0, 1, 2].map(k => Math.min(...boxes.map(b => b.lo[k]))), hi = [0, 1, 2].map(k => Math.max(...boxes.map(b => b.hi[k])));
+  return { c: lo.map((l, k) => (l + hi[k]) / 2), r: Math.max(40, Math.hypot(...hi.map((h, k) => h - lo[k])) / 2) };
 }
 
 function matrices() {
@@ -294,18 +322,46 @@ function matrices() {
   return { MV, Pr, PV, inv: m4.inv(PV), W, H, near, far };
 }
 
-function drawWith(p, m) {
+/* Draw the scene with a program. what: { cortex: true | false | 'clear', deep: bool }. Deep structures are drawn first, then the cortex, see-through if asked. */
+function drawWith(p, m, what) {
   gl.useProgram(p.p);
   gl.uniformMatrix4fv(p.u.uMV, false, m.MV); gl.uniformMatrix4fv(p.u.uPr, false, m.Pr);
   const R = S.R; gl.uniformMatrix3fv(p.u.uNM, false, new Float32Array([R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]]));
-  gl.uniform1f(p.u.uT, S.t); if (p.u.uDark) gl.uniform1f(p.u.uDark, matchMedia('(prefers-color-scheme: dark)').matches ? 1 : 0);
+  if (p.u.uDark) gl.uniform1f(p.u.uDark, matchMedia('(prefers-color-scheme: dark)').matches ? 1 : 0);
+  if (p.u.uAlpha) gl.uniform1f(p.u.uAlpha, 1);
+  const attr = (loc, buf, n, type = gl.FLOAT, normed = false) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, type, normed, 0, 0); };
+  if (what.deep && S.deep) {
+    gl.uniform1f(p.u.uT, 0);
+    gl.disableVertexAttribArray(4); gl.vertexAttrib1f(4, -0.3); gl.disableVertexAttribArray(5);
+    // The selected structure (or all, if none is selected) is drawn solid; with a selection, the rest are drawn faint and see-through afterwards.
+    const faint = !!S.deepSel && p === prog;
+    for (const pass of faint ? [true, false] : [true]) {
+      if (!pass) { gl.enable(gl.BLEND); gl.depthMask(false); gl.uniform1f(p.u.uAlpha, 0.3); }
+      for (const M of S.deep) {
+        if (!deepVisible(M)) continue;
+        const on = !S.deepSel || S.deepSel === M.idx + 1;
+        if (faint && on !== pass) continue;
+        const [r, g, b] = DEEP[M.idx][3];
+        gl.vertexAttrib4f(5, r / 255, g / 255, b / 255, on ? 0.95 : 0.35);
+        attr(0, M.gl.P, 3); attr(1, M.gl.P, 3); attr(2, M.gl.N, 3); attr(3, M.gl.N, 3);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, M.gl.F);
+        gl.drawElements(gl.TRIANGLES, M.F.length, gl.UNSIGNED_SHORT, 0);
+      }
+      if (!pass) { gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1f(p.u.uAlpha, 1); }
+    }
+  }
+  if (!what.cortex) return;
+  gl.uniform1f(p.u.uT, S.t);
+  const clear = what.cortex === 'clear';
+  if (clear) { gl.enable(gl.BLEND); gl.depthMask(false); gl.enable(gl.CULL_FACE); gl.uniform1f(p.u.uAlpha, S.deepSel ? 0.09 : 0.2); }
   S.hemis.forEach((H, i) => {
     if (!S.show[i]) return;
-    const attr = (loc, buf, n, type = gl.FLOAT, normed = false) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, type, normed, 0, 0); };
+    gl.frontFace(H.flip ? gl.CW : gl.CCW);
     attr(0, H.gl.P, 3); attr(1, H.gl.I, 3); attr(2, H.gl.NP, 3); attr(3, H.gl.NI, 3); attr(4, H.gl.S, 1); attr(5, H.gl.C, 4, gl.UNSIGNED_BYTE, true);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, H.gl.F);
     gl.drawElements(gl.TRIANGLES, H.F.length, gl.UNSIGNED_SHORT, 0);
   });
+  if (clear) { gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.CULL_FACE); }
 }
 
 function bgColor() { const c = css('--bg') || '#f7f1e8'; const m = c.match(/^#(..)(..)(..)$/); return m ? m.slice(1).map(h => parseInt(h, 16) / 255) : [0.97, 0.94, 0.91]; }
@@ -313,18 +369,19 @@ function bgColor() { const c = css('--bg') || '#f7f1e8'; const m = c.match(/^#(.
 function render() {
   if (!S.hemis) return;
   resize();
-  mats = matrices(); pickBuf = null;
+  mats = matrices(); pickBufs = {};
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
   const [r, g, b] = bgColor(); gl.clearColor(r, g, b, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  drawWith(prog, mats);
+  drawWith(prog, mats, { cortex: S.cortex === 'hidden' ? false : S.cortex === 'clear' && S.deepOn ? 'clear' : true, deep: S.deepOn });
   clearTimeout(settleTimer);
   const busy = S.anim || S.morph || drag;
   if (busy) hideNames(); else settleTimer = setTimeout(placeNames, 90);
 }
 
 /* Depth of every pixel, from an offscreen pass, for picking and for hiding names that are behind the brain. */
-function depthBuffer() {
-  if (pickBuf) return pickBuf;
+/* kind 'all': everything drawn (the cortex as if solid); 'deep': the deep structures alone. */
+function depthBuffer(kind = 'all') {
+  if (pickBufs[kind]) return pickBufs[kind];
   const W = canvas.width, H = canvas.height;
   if (!fbo || pickW !== W || pickH !== H) {
     if (fbo) { gl.deleteFramebuffer(fbo.f); gl.deleteTexture(fbo.t); gl.deleteRenderbuffer(fbo.d); }
@@ -338,14 +395,14 @@ function depthBuffer() {
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.f); gl.viewport(0, 0, W, H);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  drawWith(pick, mats);
+  drawWith(pick, mats, kind === 'deep' ? { cortex: false, deep: true } : { cortex: S.cortex !== 'hidden', deep: S.deepOn });
   const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  return (pickBuf = px);
+  return (pickBufs[kind] = px);
 }
 /* Depth (0–1) at a canvas pixel (top-left origin), or null over the background. */
-function depthAt(x, y) {
-  const px = depthBuffer(), W = canvas.width, H = canvas.height;
+function depthAt(x, y, kind = 'all') {
+  const px = depthBuffer(kind), W = canvas.width, H = canvas.height;
   x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return null;
   const i = ((H - 1 - y) * W + x) * 4; if (px[i + 3] < 128) return null;
   return px[i] / 255 + px[i + 1] / 65025 + px[i + 2] / 16581375;
@@ -355,33 +412,45 @@ const linear = (d, m) => 2 * m.far * m.near / (m.far + m.near - (2 * d - 1) * (m
 const pos = (H, v) => [0, 1, 2].map(k => H.P[3 * v + k] + S.t * (H.I[3 * v + k] - H.P[3 * v + k]));
 const nrm = (H, v) => norm([0, 1, 2].map(k => H.NP[3 * v + k] + S.t * (H.NI[3 * v + k] - H.NP[3 * v + k])));
 
-/* The vertex under a canvas point (CSS pixels), via the depth buffer: unproject, then find the nearest vertex. */
+/* What is under a canvas point (CSS pixels), via the depth buffer: unproject, then find the nearest vertex.
+   Returns { h, v } for the cortex or { deep: mesh index, v } for a deep structure. With a see-through cortex, deep structures are tried first. */
 function pickAt(cx, cy) {
   if (!mats) return null;
-  const k = canvas.width / canvas.clientWidth, x = cx * k, y = cy * k, d = depthAt(x, y);
-  if (d === null) return null;
-  const ndc = [2 * (x + 0.5) / canvas.width - 1, 1 - 2 * (y + 0.5) / canvas.height, 2 * d - 1];
-  const w = m4.apply(mats.inv, ...ndc); const p = [w[0] / w[3], w[1] / w[3], w[2] / w[3]];
-  let best = null, bd = Infinity;
-  S.hemis.forEach((H, h) => {
-    if (!S.show[h]) return;
-    for (let v = 0; v < H.nv; v++) {
-      const dx = H.P[3 * v] + S.t * (H.I[3 * v] - H.P[3 * v]) - p[0]; if (dx > 6 || dx < -6) continue;
-      const dy = H.P[3 * v + 1] + S.t * (H.I[3 * v + 1] - H.P[3 * v + 1]) - p[1], dz = H.P[3 * v + 2] + S.t * (H.I[3 * v + 2] - H.P[3 * v + 2]) - p[2];
-      const dd = dx * dx + dy * dy + dz * dz; if (dd < bd) { bd = dd; best = { h, v }; }
-    }
-  });
-  return best;
+  const k = canvas.width / canvas.clientWidth, x = cx * k, y = cy * k;
+  const kinds = S.deepOn && S.deep && S.cortex !== 'solid' ? ['deep', 'all'] : ['all'];
+  for (const kind of kinds) {
+    const d = depthAt(x, y, kind); if (d === null) continue;
+    const ndc = [2 * (x + 0.5) / canvas.width - 1, 1 - 2 * (y + 0.5) / canvas.height, 2 * d - 1];
+    const w = m4.apply(mats.inv, ...ndc); const p = [w[0] / w[3], w[1] / w[3], w[2] / w[3]];
+    let best = null, bd = Infinity;
+    if (kind === 'all' && S.cortex !== 'hidden') S.hemis.forEach((H, h) => {
+      if (!S.show[h]) return;
+      for (let v = 0; v < H.nv; v++) {
+        const dx = H.P[3 * v] + S.t * (H.I[3 * v] - H.P[3 * v]) - p[0]; if (dx > 6 || dx < -6) continue;
+        const dy = H.P[3 * v + 1] + S.t * (H.I[3 * v + 1] - H.P[3 * v + 1]) - p[1], dz = H.P[3 * v + 2] + S.t * (H.I[3 * v + 2] - H.P[3 * v + 2]) - p[2];
+        const dd = dx * dx + dy * dy + dz * dz; if (dd < bd) { bd = dd; best = { h, v }; }
+      }
+    });
+    if (S.deepOn && S.deep) S.deep.forEach((M, i) => {
+      if (!deepVisible(M)) return;
+      for (let v = 0; v < M.nv; v++) {
+        const dx = M.P[3 * v] - p[0]; if (dx > 6 || dx < -6) continue;
+        const dd = dx * dx + (M.P[3 * v + 1] - p[1]) ** 2 + (M.P[3 * v + 2] - p[2]) ** 2; if (dd < bd) { bd = dd; best = { deep: i, v }; }
+      }
+    });
+    if (best) return best;
+  }
+  return null;
 }
 
 /* ---------------- names on the brain ---------------- */
 function hideNames() { $('#br-names').replaceChildren(); }
 function placeNames() {
   const box = $('#br-names'); box.replaceChildren();
-  if (!S.names || !mats || S.atlas === 'none') return;
+  if (!S.names || !mats) return;
   const atl = A[S.atlas], byId = Object.fromEntries(atl.labels.map(l => [l.id, l])), k = canvas.clientWidth / canvas.width;
   const cand = [];
-  S.hemis.forEach((H, h) => {
+  if (S.cortex === 'solid' && S.atlas !== 'none') S.hemis.forEach((H, h) => {
     if (!S.show[h]) return;
     for (const [id, an] of Object.entries(anchors(H, atl.arr))) {
       const L = byId[id]; if (!L) continue;
@@ -393,6 +462,23 @@ function placeNames() {
       cand.push({ L, x: x * k, y: y * k, area: an.area, sel: +id === S.sel, h });
     }
   });
+  if (S.deepOn && S.deep) {
+    const kind = S.cortex === 'solid' ? 'all' : 'deep', seen = new Set();
+    for (const M of S.deep) {
+      if (!deepVisible(M)) continue;
+      // Label the structure where its middle appears on screen, if the first surface there is this structure.
+      const D = DEEP[M.idx], p = [0, 1, 2].map(j => (M.box.lo[j] + M.box.hi[j]) / 2);
+      const c = m4.apply(mats.PV, ...p); if (c[3] <= 0) continue;
+      const x = (c[0] / c[3] + 1) / 2 * canvas.width, y = (1 - c[1] / c[3]) / 2 * canvas.height, d = depthAt(x, y, kind);
+      if (d === null) continue;
+      const w = m4.apply(mats.inv, 2 * (x + 0.5) / canvas.width - 1, 1 - 2 * (y + 0.5) / canvas.height, 2 * d - 1), q = [w[0] / w[3], w[1] / w[3], w[2] / w[3]];
+      if (q.some((v, j) => v < M.box.lo[j] - 1.5 || v > M.box.hi[j] + 1.5)) continue;
+      let near = Infinity; for (let v = 0; v < M.nv; v += 3) near = Math.min(near, (M.P[3 * v] - q[0]) ** 2 + (M.P[3 * v + 1] - q[1]) ** 2 + (M.P[3 * v + 2] - q[2]) ** 2);
+      if (near > 9) continue;
+      if (D[0] === 'ventricles' && seen.has('v')) continue; if (D[0] === 'ventricles') seen.add('v');
+      cand.push({ L: { short: D[1], name: D[1] }, x: x * k, y: y * k, area: M.vol, sel: S.deepSel === M.idx + 1, h: M.side, deep: true });
+    }
+  }
   cand.sort((a, b) => b.sel - a.sel || b.area - a.area);
   const placed = [], W = canvas.clientWidth;
   for (const c of cand) {
@@ -405,7 +491,7 @@ function placeNames() {
     placed.push(r);
     el.style.left = left + 'px'; el.style.top = top + 'px';
     const dot = document.createElement('i'); dot.className = 'br-dot' + (c.sel ? ' sel' : ''); dot.style.left = c.x + 'px'; dot.style.top = c.y + 'px'; box.append(dot);
-    el.title = `${c.L.name} (${HEMI[c.h]})`;
+    el.title = `${c.L.name} (${SIDE[c.h]})`;
   }
 }
 
@@ -449,7 +535,7 @@ function rotateBy(dx, dy) {
 }
 function setupInput() {
   canvas.addEventListener('pointerdown', e => {
-    canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
     S.anim = null;
     drag = { x: e.offsetX, y: e.offsetY, x0: e.offsetX, y0: e.offsetY, t0: performance.now(), pan: e.button === 2 || e.shiftKey || e.ctrlKey || e.metaKey, moved: false, pinch: null };
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; drag.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: S.zoom, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; drag.moved = true; }
@@ -507,6 +593,7 @@ function hoverAt(x, y) {
     if (matchMedia('(pointer: coarse)').matches) return;
     const hit = pickAt(x, y);
     if (!hit) { setTip(null); canvas.style.cursor = 'grab'; return; }
+    if (hit.deep !== undefined) { const M = S.deep[hit.deep]; canvas.style.cursor = 'pointer'; setTip(`${DEEP[M.idx][1]} · ${SIDE[M.side]}`, x, y); return; }
     const L = labelAt(hit);
     canvas.style.cursor = L ? 'pointer' : 'grab';
     setTip(L ? `${L.name} · ${HEMI[hit.h]}` : null, x, y);
@@ -520,7 +607,8 @@ function setTip(text, x, y) {
 }
 function labelAt({ h, v }) { const atl = A[S.atlas], id = S.hemis[h][atl.arr][v]; return atl.labels.find(l => l.id === id) || null; }
 function clickPick(hit) {
-  if (!hit) { if (S.sel) select(0); return; }
+  if (!hit) { if (S.sel || S.deepSel) select(0); return; }
+  if (hit.deep !== undefined) { const M = S.deep[hit.deep]; selectDeep(S.deepSel === M.idx + 1 ? 0 : M.idx + 1, M.side); return; }
   const L = labelAt(hit);
   if (!L) { status(S.atlas === 'none' ? 'Choose an atlas to label the surface.' : 'That part of the surface, on the inner wall between the hemispheres, has no label: there the cortex meets deeper structures that were cut away.'); select(0); return; }
   select(L.id === S.sel && hit.h === S.selHemi ? 0 : L.id, hit.h, false);
@@ -528,8 +616,8 @@ function clickPick(hit) {
 
 /* ---------------- selection and info ---------------- */
 function select(id, hemi = S.selHemi, fly = false) {
-  S.sel = id; S.selHemi = hemi;
-  recolor(); renderList(); renderInfo();
+  S.sel = id; S.selHemi = hemi; S.deepSel = 0;
+  recolor(); renderList(); renderDeepList(); renderInfo();
   if (id && fly) flyToLabel(id, hemi);
 }
 function flyToLabel(id, hemi) {
@@ -546,10 +634,38 @@ function flyToLabel(id, hemi) {
   flyTo(lookFrom(n), { zoom: Math.max(S.zoom, 1) });
   status(note || ' ');
 }
+function selectDeep(i, side = S.deepSide, fly = false) {
+  S.deepSel = i; S.deepSide = side;
+  if (S.sel) { S.sel = 0; recolor(); renderList(); }
+  renderDeepList(); renderInfo(); requestDraw();
+  if (i && fly) {
+    const ms = S.deep.filter(M => M.idx === i - 1 && deepVisible(M));
+    if (ms.length) {
+      // Turn toward the structure from the side it is on, slightly from above.
+      const M = ms.find(m => m.side === side) || ms[0], c = M.box.lo.map((l, k) => (l + M.box.hi[k]) / 2);
+      const back = Math.abs(c[0]) > 6 ? [Math.sign(c[0]), -0.25, 0.35] : DEEP[i - 1][0] === 'callosum' ? [1, 0, 0.2] : [0.8, -0.6, 0.2];
+      flyTo(lookFrom(back), { zoom: Math.max(S.zoom, 1) });
+    }
+    if (S.cortex === 'solid') setCortex('clear');
+  }
+}
 function areaText(a) { return a >= 100 ? `${(a / 100).toFixed(1)} cm²` : `${Math.round(a)} mm²`; }
 function renderInfo() {
   if (!S.hemis) return;
   const box = $('#br-info'), atl = A[S.atlas];
+  if (S.deepSel && S.deep) {
+    const D = DEEP[S.deepSel - 1], ms = S.deep.filter(M => M.idx === S.deepSel - 1), [r, g, b] = D[3];
+    const vol = side => ms.filter(M => M.side === side).reduce((a, M) => a + M.vol, 0) / 1000;
+    const v = [0, 1, 2].map(vol), parts = [];
+    if (v[0]) parts.push(`${v[0].toFixed(1)} cm³ on the left`); if (v[1]) parts.push(`${v[1].toFixed(1)} cm³ on the right`); if (v[2]) parts.push(`${v[2].toFixed(1)} cm³ ${parts.length ? 'on the midline' : 'in all'}`);
+    box.innerHTML = `<h3><i class="br-sw" style="background:rgb(${r},${g},${b})"></i>${esc(D[1])}</h3>
+      <p class="fr-note">${esc(DEEP_GROUPS.find(gr => gr[0] === D[2])[1])} · deep structure</p><p>${esc(D[4])}</p>
+      <table class="fr-table"><tbody><tr><th>Volume</th><td>${esc(parts.join(', '))} (this average brain, so only roughly typical)</td></tr></tbody></table>
+      <div class="fr-actions"><button type="button" id="br-go">Turn to it</button><button type="button" class="quiet" id="br-clear">Clear selection</button></div>`;
+    $('#br-go').onclick = () => selectDeep(S.deepSel, S.deepSide, true);
+    $('#br-clear').onclick = () => select(0);
+    return;
+  }
   if (!S.sel) {
     box.innerHTML = S.atlas === 'none'
       ? `<p class="fr-note">No labels: the shading alone shows the folding. Light gray is a gyrus (a ridge), dark gray a sulcus (a groove).</p>`
@@ -582,6 +698,13 @@ function renderInfo() {
   $('#br-go').onclick = () => flyToLabel(S.sel, S.selHemi);
   $('#br-clear').onclick = () => select(0);
 }
+function renderDeepList() {
+  const box = $('#br-deep-list');
+  if (!S.deepOn) { box.innerHTML = ''; return; }
+  const btn = (D, i) => `<button type="button" data-i="${i + 1}" aria-pressed="${S.deepSel === i + 1}"><i class="br-sw" style="background:rgb(${D[3].join(',')})"></i>${esc(D[1])}</button>`;
+  box.innerHTML = `<h4 class="br-deep-h">Deep structures</h4>` + DEEP_GROUPS.map(([g, name]) => `<h4>${esc(name)}</h4><div class="br-btns">${DEEP.map((D, i) => D[2] === g ? btn(D, i) : '').join('')}</div>`).join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { const i = +b.dataset.i; selectDeep(i === S.deepSel ? 0 : i, S.show[0] ? 0 : 1, i !== S.deepSel); });
+}
 function renderList() {
   const atl = A[S.atlas], box = $('#br-list');
   if (!atl.labels.length) { box.innerHTML = ''; return; }
@@ -603,6 +726,19 @@ function syncMorphUI() {
   $('#br-morph').value = Math.round(S.t * 100); $('#br-morph-out').textContent = `${Math.round(S.t * 100)}%`;
   pressed('#br-surface', S.t === 0 ? 'pial' : S.t === 1 ? 'inflated' : '');
   if (S.t > 0.5 && /inflate the brain/.test($('#br-status').textContent)) status(' ');
+}
+function setCortex(c) { S.cortex = c; pressed('#br-cortex', c); requestDraw(); }
+async function setDeep(on) {
+  $('#br-deep-on').checked = on;
+  if (on && !S.deep) {
+    status('Loading the deep structures…');
+    try { S.deep = await loadDeep(); status(' '); } catch (e) { status(`Could not load the deep structures (${e.message}).`, 'bad'); $('#br-deep-on').checked = false; return; }
+  }
+  S.deepOn = on; $('#br-cortex-box').hidden = !on;
+  if (on && S.cortex === 'solid') setCortex('clear');
+  if (!on) { S.deepSel = 0; renderInfo(); }
+  if (on && S.t > 0.3) status('The deep structures stay where they are; the inflated cortex no longer fits around them. Switch to Pial to see them in place.');
+  renderDeepList(); requestDraw();
 }
 function setShow(show) { S.show = show; pressed('#br-hemis', show[0] && show[1] ? 'both' : show[0] ? 'left' : 'right'); requestDraw(); }
 function setAtlas(a) {
@@ -640,7 +776,7 @@ async function init() {
   COLORS = await (await fetch('brain/colors.json')).json();
   A = atlases();
   setupInput();
-  $('#br-surface').addEventListener('click', e => { const v = e.target.closest('button')?.dataset.v; if (v) morphTo(v === 'pial' ? 0 : 1); });
+  $('#br-surface').addEventListener('click', e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; morphTo(v === 'pial' ? 0 : 1); if (S.deepOn) status(v === 'pial' ? ' ' : 'The deep structures stay where they are; the inflated cortex no longer fits around them.'); });
   $('#br-morph').addEventListener('input', e => { S.morph = null; S.t = e.target.value / 100; syncMorphUI(); requestDraw(); });
   $('#br-hemis').addEventListener('click', e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; setShow(v === 'both' ? [true, true] : v === 'left' ? [true, false] : [false, true]); if (v !== 'both') S.selHemi = v === 'left' ? 0 : 1; });
   $('#br-views').addEventListener('click', e => {
@@ -653,16 +789,18 @@ async function init() {
     } else { flyTo(VIEWS[v].R, { zoom: 1 }); status(' '); }
   });
   $('#br-atlas').addEventListener('click', e => { const v = e.target.closest('button')?.dataset.v; if (v) setAtlas(v); });
+  $('#br-deep-on').addEventListener('change', e => setDeep(e.target.checked));
+  $('#br-cortex').addEventListener('click', e => { const v = e.target.closest('button')?.dataset.v; if (v) setCortex(v); });
   $('#br-names-on').addEventListener('change', e => { S.names = e.target.checked; S.names ? placeNames() : hideNames(); });
   $('#br-detail').addEventListener('change', e => setLevel(+e.target.value));
-  $('#br-reset').addEventListener('click', () => { setShow([true, true]); morphTo(0); flyTo(VIEWS.left.R, { zoom: 1 }); select(0); status(' '); });
+  $('#br-reset').addEventListener('click', () => { setShow([true, true]); setCortex('solid'); setDeep(false); morphTo(0); flyTo(VIEWS.left.R, { zoom: 1 }); select(0); status(' '); });
   new ResizeObserver(() => requestDraw()).observe($('#br-wrap'));
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', requestDraw);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); status('The graphics context was lost (the device may be low on memory). Reload the page to continue.', 'bad'); });
 
   const coarse = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
   const level = coarse ? 5 : 6; $('#br-detail').value = String(level);
-  pressed('#br-hemis', 'both'); syncMorphUI(); setAtlas('regions');
+  pressed('#br-hemis', 'both'); pressed('#br-cortex', 'solid'); syncMorphUI(); setAtlas('regions');
   await setLevel(level);
   renderList(); renderInfo();
 }

@@ -60,6 +60,9 @@
           <button type="button" data-v="both">Both</button><button type="button" data-v="left">Left</button><button type="button" data-v="right">Right</button></div></div>
         <div><span class="br-lab">Labels</span><div class="fr-tabs" id="br-atlas" role="group" aria-label="Labels">
           <button type="button" data-v="regions">Regions</button><button type="button" data-v="lobes">Lobes</button><button type="button" data-v="networks">Networks</button><button type="button" data-v="none">None</button></div></div>
+        <div><span class="br-lab">Inside</span><label class="br-check br-deep-toggle"><input type="checkbox" id="br-deep-on"> Deep structures</label></div>
+        <div id="br-cortex-box" hidden><span class="br-lab">Cortex</span><div class="fr-tabs" id="br-cortex" role="group" aria-label="Cortex">
+          <button type="button" data-v="solid">Solid</button><button type="button" data-v="clear">See-through</button><button type="button" data-v="hidden">Hidden</button></div></div>
       </div>
       <div class="br-layout">
         <div>
@@ -80,6 +83,7 @@
         </div>
         <aside class="br-side">
           <div id="br-info" class="br-info" aria-live="polite"></div>
+          <div id="br-deep-list" class="br-list"></div>
           <div id="br-list" class="br-list"></div>
           <p class="fr-note" id="br-atlas-src"></p>
         </aside>
@@ -115,6 +119,18 @@
     <p>All three are averages. In any one person, boundaries shift by millimeters to centimeters, and descriptions of what a region does are simplified: most areas take part in many functions.</p>
   </section>
 
+  <section id="deep" class="fr-explain">
+    <h2>Beneath the cortex</h2>
+    <p>Turn on <b>Deep structures</b> to see what lies inside, with the cortex see-through or hidden. These come from the same average brain, where each voxel of the MRI volume was labeled automatically:</p>
+    <ul>
+      <li><b>Basal ganglia:</b> the caudate, putamen, globus pallidus, and nucleus accumbens. They form loops with the cortex through the thalamus that select actions, learn from reward, and build habits.</li>
+      <li><b>Diencephalon:</b> the thalamus, the gateway to the cortex, and below it the hypothalamus and its neighbors.</li>
+      <li><b>Limbic structures:</b> the hippocampus (memory) and amygdala (emotion), tucked inside the temporal lobe.</li>
+      <li><b>Others:</b> the cerebellum and brainstem below, the fluid-filled ventricles in the middle, and the corpus callosum joining the hemispheres.</li>
+    </ul>
+    <p>The surfaces were made from the labeled voxels and then smoothed, so fine detail such as the folds of the cerebellum is not shown. Deep structures don’t inflate: switch back to the pial surface to see them in place.</p>
+  </section>
+
   <section id="try" class="fr-explain">
     <h2>Things to try</h2>
     <ul>
@@ -122,6 +138,8 @@
       <li>Select the <b>Insula</b>. On the pial surface it is completely covered; it appears when you inflate the brain.</li>
       <li>Select the <b>Pericalcarine cortex</b> (primary visual cortex), then use <b>Inner surface</b>: it lines the calcarine sulcus at the back of the medial side.</li>
       <li>Follow the <b>Precentral</b> and <b>Postcentral gyri</b> from top to bottom: the motor and touch strips, mapped from the feet (top, inner side) to the face (bottom).</li>
+      <li>Turn on <b>Deep structures</b>, select the <b>Hippocampus</b>, and view from the side: it lies under the temporal lobe, right beside the parahippocampal and entorhinal cortex that feed it.</li>
+      <li>Hide the cortex and look from the front: the <b>caudate</b> hugs the lateral ventricle, and the <b>putamen</b> and <b>globus pallidus</b> sit outside it, under the insula.</li>
       <li>Under <b>Networks</b>, select the <b>Default mode</b> network and look at both the outer and inner surfaces: it links the medial prefrontal cortex, the posterior cingulate and precuneus, and the angular gyrus.</li>
     </ul>
   </section>
@@ -131,13 +149,15 @@
     <p>The surfaces and labels come from FreeSurfer’s fsaverage subject at two resolutions (fsaverage5 and fsaverage6), packed into small binary files.
     Each point has a position on both the pial and inflated surfaces, so the viewer can morph between them smoothly. Shading comes from sulcal depth, which records how far each point lies above or below an average surface.
     The viewer draws with WebGL in your browser and needs no plug-ins. Clicking finds the point under the cursor from a depth image of the scene, then looks up its label.
-    Surface areas are measured on the pial surface; “in sulci” counts the part of a region deeper than average.</p>
+    Surface areas are measured on the pial surface; “in sulci” counts the part of a region deeper than average.
+    The deep structures were turned into surfaces from fsaverage’s subcortical segmentation (<em>aseg</em>) with the surface-nets method and smoothed; their volumes are measured from those surfaces.</p>
     <h3>Further reading</h3>
     <ul class="fr-refs">
       <li>Dale, A. M., Fischl, B. &amp; Sereno, M. I. (1999). Cortical surface-based analysis I: segmentation and surface reconstruction. <em>NeuroImage</em>, 9(2), 179–194. <a href="https://doi.org/10.1006/nimg.1998.0395">doi:10.1006/nimg.1998.0395</a></li>
       <li>Fischl, B., Sereno, M. I. &amp; Dale, A. M. (1999). Cortical surface-based analysis II: inflation, flattening, and a surface-based coordinate system. <em>NeuroImage</em>, 9(2), 195–207. <a href="https://doi.org/10.1006/nimg.1998.0396">doi:10.1006/nimg.1998.0396</a></li>
       <li>Fischl, B., Sereno, M. I., Tootell, R. B. H. &amp; Dale, A. M. (1999). High-resolution intersubject averaging and a coordinate system for the cortical surface. <em>Human Brain Mapping</em>, 8(4), 272–284. <a href="https://doi.org/10.1002/(SICI)1097-0193(1999)8:4%3C272::AID-HBM10%3E3.0.CO;2-4">doi:10.1002/(SICI)1097-0193(1999)8:4&lt;272::AID-HBM10&gt;3.0.CO;2-4</a></li>
       <li>Desikan, R. S. et al. (2006). An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest. <em>NeuroImage</em>, 31(3), 968–980. <a href="https://doi.org/10.1016/j.neuroimage.2006.01.021">doi:10.1016/j.neuroimage.2006.01.021</a></li>
+      <li>Fischl, B. et al. (2002). Whole brain segmentation: automated labeling of neuroanatomical structures in the human brain. <em>Neuron</em>, 33(3), 341–355. <a href="https://doi.org/10.1016/S0896-6273(02)00569-X">doi:10.1016/S0896-6273(02)00569-X</a></li>
       <li>Yeo, B. T. T. et al. (2011). The organization of the human cerebral cortex estimated by intrinsic functional connectivity. <em>Journal of Neurophysiology</em>, 106(3), 1125–1165. <a href="https://doi.org/10.1152/jn.00338.2011">doi:10.1152/jn.00338.2011</a></li>
       <li>Zilles, K., Armstrong, E., Schleicher, A. &amp; Kretschmann, H.-J. (1988). The human pattern of gyrification in the cerebral cortex. <em>Anatomy and Embryology</em>, 179(2), 173–179. <a href="https://doi.org/10.1007/BF00304699">doi:10.1007/BF00304699</a></li>
     </ul>

@@ -31,3 +31,6 @@
 .br-btns button { font-size: 0.84rem; padding: 0.2rem 0.5rem; display: inline-flex; align-items: center; gap: 0.35rem; }
 .br-btns button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
 .br-sw { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 0.2rem; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
+.br-deep-toggle { display: flex; align-items: center; gap: 0.3rem; margin: 0.45rem 0 0.75rem; font-size: 0.95rem; }
+.br-deep-h { font-size: 0.95rem !important; color: var(--ink) !important; }
+#br-deep-list:empty, #br-list:empty { display: none; }

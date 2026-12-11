@@ -57,3 +57,21 @@ export const NETWORKS = [
   ['Frontoparietal control', 'Flexible control of thought and behavior: working memory, switching tasks, and following rules, in lateral prefrontal and parietal cortex.'],
   ['Default mode', 'Active when attention turns inward: remembering the past, imagining the future, and thinking about other people. Hubs in the precuneus, the posterior cingulate, and the medial prefrontal cortex.'],
 ];
+
+/* Deep structures, meshed from fsaverage's subcortical segmentation (aseg; Fischl et al. 2002). Order matches SUB in course-builder/make_brain.py.
+   [key, name, group, color, description] */
+export const DEEP_GROUPS = [['bg', 'Basal ganglia'], ['dien', 'Diencephalon'], ['limbic', 'Limbic system'], ['other', 'Other structures']];
+export const DEEP = [
+  ['thalamus', 'Thalamus', 'dien', [0, 118, 14], 'A relay and hub. Nearly every sense except smell passes through it on the way to the cortex, and it loops back and forth with the cortex to control attention, sleep, and wakefulness. Each of its nuclei is wired to particular cortical areas.'],
+  ['caudate', 'Caudate nucleus', 'bg', [122, 186, 220], 'A C-shaped nucleus that curves along the lateral ventricle. With the putamen it forms the striatum, the input stage of the basal ganglia: goal-directed actions, learning from reward, and eye movements. It shrinks early in Huntington’s disease.'],
+  ['putamen', 'Putamen', 'bg', [236, 13, 176], 'The outer part of the striatum: learning habits and running well-practiced movements. It loses its dopamine input in Parkinson’s disease, which makes movements hard to start.'],
+  ['pallidum', 'Globus pallidus', 'bg', [12, 48, 255], 'The main output of the basal ganglia, just inside the putamen. It holds movements in check and releases the one that has been chosen, through the thalamus back to the motor cortex.'],
+  ['accumbens', 'Nucleus accumbens', 'bg', [255, 165, 0], 'Where the caudate and putamen meet at the front (the ventral striatum): motivation, reward, and pleasure. It is a central target of addictive drugs.'],
+  ['hippocampus', 'Hippocampus', 'limbic', [220, 216, 20], 'A curled strip of ancient cortex on the inner wall of the temporal lobe: forming new memories of events, and maps of places (place cells). After both hippocampi were removed, the patient H.M. could not remember anything new for more than a few minutes.'],
+  ['amygdala', 'Amygdala', 'limbic', [103, 235, 235], 'An almond-shaped cluster of nuclei in front of the hippocampus: detecting threats and other emotionally important events, learning fear, and making emotional memories stronger.'],
+  ['ventraldc', 'Ventral diencephalon', 'dien', [165, 42, 42], 'A catch-all label in this atlas for the area below the thalamus. It includes the hypothalamus (hunger, thirst, body temperature, hormones, and daily rhythms), the subthalamic nucleus (a target of deep brain stimulation for Parkinson’s disease), and fiber tracts passing through.'],
+  ['ventricles', 'Ventricles', 'other', [120, 120, 200], 'Not brain tissue: connected cavities filled with cerebrospinal fluid, which cushions the brain and carries away waste. Shown are the two lateral ventricles, and the third and fourth ventricles on the midline. They enlarge as the brain shrinks with age or disease.'],
+  ['cerebellum', 'Cerebellum', 'other', [230, 148, 34], 'The “little brain” under the back of the cerebrum, holding about four in five of the brain’s neurons. It times and coordinates movements, keeps balance, and learns motor skills, and it also takes part in thinking and language.'],
+  ['brainstem', 'Brainstem', 'other', [119, 159, 176], 'The midbrain, pons, and medulla, connecting the brain to the spinal cord. It controls breathing, heart rate, and wakefulness, contains the nuclei of most cranial nerves, and carries every pathway between the brain and the body.'],
+  ['callosum', 'Corpus callosum', 'other', [70, 110, 220], 'The largest bundle of nerve fibers in the brain, with about 200 million axons linking the two hemispheres. This atlas marks only the strip where it crosses the midline.'],
+];

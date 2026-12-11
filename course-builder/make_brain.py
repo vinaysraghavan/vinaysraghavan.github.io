@@ -110,3 +110,113 @@ for sub in ('fsaverage5', 'fsaverage6'):
 with open(os.path.join(OUT, 'colors.json'), 'w') as f:
     json.dump({'dk': [colors['dk'][k] for k in DK_ORDER], 'yeo': [colors['yeo'][k] for k in YEO_ORDER], 'dkNames': DK_ORDER}, f)
 print('colors written')
+
+
+# ---------------- Subcortical structures: meshes from fsaverage's aseg segmentation ----------------
+# Surface nets on each structure's voxel mask (2 mm grid for the large cerebellum and brainstem), then Taubin smoothing.
+# Output docs/brain/subcortical.bin: b"SUB1", uint32 count, then per mesh: uint8 structure index (order of SUB below), uint8 side (0 left, 1 right, 2 midline),
+# uint16 0, uint32 nv, uint32 nf, int16 xyz[nv*3] (0.01 mm, FreeSurfer surface coordinates), uint16 faces[nf*3], padding to a multiple of 4.
+import gzip
+
+SUB = [  # key, [left labels], [right labels], [midline labels], grid step (mm)
+    ('thalamus', [10], [49], [], 1), ('caudate', [11], [50], [], 1), ('putamen', [12], [51], [], 1), ('pallidum', [13], [52], [], 1),
+    ('accumbens', [26], [58], [], 1), ('hippocampus', [17], [53], [], 1), ('amygdala', [18], [54], [], 1), ('ventraldc', [28], [60], [], 1),
+    ('ventricles', [4, 5], [43, 44], [14, 15], 1), ('cerebellum', [7, 8], [46, 47], [], 2), ('brainstem', [], [], [16], 2),
+    ('callosum', [], [], [251, 252, 253, 254, 255], 1),
+]
+
+
+def read_aseg(path):
+    d = gzip.open(path).read()
+    w, h, dd, fr, typ = struct.unpack('>iiiii', d[4:24])
+    assert (w, h, dd, typ) == (256, 256, 256, 3), 'expected a conformed 256³ float volume'
+    vol = array.array('f', d[284:284 + w * h * dd * 4]); vol.byteswap()
+    return [int(v) for v in vol]
+
+
+def surface_nets(vol, labels, step):
+    labels = set(labels)
+    vox = [i for i, v in enumerate(vol) if v in labels]
+    if not vox: return None
+    cs = [i % 256 for i in vox]; rs = [(i // 256) % 256 for i in vox]; ss = [i // 65536 for i in vox]
+    lo = [min(cs) // step - 1, min(rs) // step - 1, min(ss) // step - 1]
+    n = [max(cs) // step - lo[0] + 2, max(rs) // step - lo[1] + 2, max(ss) // step - lo[2] + 2]
+    # Downsampled mask: a coarse voxel is inside if at least half its fine voxels are.
+    cnt = collections.Counter(((c // step - lo[0]) + n[0] * ((r // step - lo[1]) + n[1] * (s // step - lo[2]))) for c, r, s in zip(cs, rs, ss))
+    need = step ** 3 / 2
+    m = bytearray(n[0] * n[1] * n[2])
+    for k, v in cnt.items():
+        if v >= need: m[k] = 1
+    X, Y = n[0], n[0] * n[1]
+    def inside(i, j, k): return 0 <= i < n[0] and 0 <= j < n[1] and 0 <= k < n[2] and m[i + X * j + Y * k]
+    verts, vid = [], {}
+    corners = [(a, b, c) for c in (0, 1) for b in (0, 1) for a in (0, 1)]
+    edges = [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7), (0, 4), (1, 5), (2, 6), (3, 7)]
+    for k in range(-1, n[2]):
+        for j in range(-1, n[1]):
+            for i in range(-1, n[0]):
+                ins = [inside(i + a, j + b, k + c) for a, b, c in corners]
+                s_ = sum(ins)
+                if s_ == 0 or s_ == 8: continue
+                px = py = pz = 0.0; ne = 0
+                for a, b in edges:
+                    if ins[a] != ins[b]:
+                        ca, cb = corners[a], corners[b]
+                        px += (ca[0] + cb[0]) / 2; py += (ca[1] + cb[1]) / 2; pz += (ca[2] + cb[2]) / 2; ne += 1
+                vid[(i, j, k)] = len(verts); verts.append([i + px / ne, j + py / ne, k + pz / ne])
+    faces = []
+    for k in range(0, n[2]):
+        for j in range(0, n[1]):
+            for i in range(0, n[0]):
+                a = inside(i, j, k)
+                for ax, (di, dj, dk) in enumerate(((1, 0, 0), (0, 1, 0), (0, 0, 1))):
+                    b = inside(i + di, j + dj, k + dk)
+                    if a == b: continue
+                    # The four cells around this edge.
+                    if ax == 0: q = [(i, j - 1, k - 1), (i, j, k - 1), (i, j, k), (i, j - 1, k)]
+                    elif ax == 1: q = [(i - 1, j, k - 1), (i - 1, j, k), (i, j, k), (i, j, k - 1)]
+                    else: q = [(i - 1, j - 1, k), (i, j - 1, k), (i, j, k), (i - 1, j, k)]
+                    q = [vid[c] for c in q]
+                    if b: q.reverse()
+                    faces += [q[0], q[1], q[2], q[0], q[2], q[3]]
+    # Taubin smoothing (shrink-free): alternate λ and μ Laplacian steps.
+    nb = [set() for _ in verts]
+    for f in range(0, len(faces), 3):
+        a, b, c = faces[f:f + 3]; nb[a] |= {b, c}; nb[b] |= {a, c}; nb[c] |= {a, b}
+    nb = [list(s_) for s_ in nb]
+    for it in range(30):
+        lam = 0.5 if it % 2 == 0 else -0.53
+        avg = [[sum(verts[u][d] for u in nbs) / len(nbs) for d in range(3)] for nbs in nb]
+        verts = [[p[d] + lam * (q[d] - p[d]) for d in range(3)] for p, q in zip(verts, avg)]
+    # Grid index -> voxel (column, row, slice) -> FreeSurfer surface (tkr) coordinates for a conformed LIA volume.
+    out = []
+    for x, y, z in verts:
+        c, r, s_ = (x + lo[0]) * step + (step - 1) / 2, (y + lo[1]) * step + (step - 1) / 2, (z + lo[2]) * step + (step - 1) / 2
+        out.append((128 - c, s_ - 128, 128 - r))
+    return out, faces
+
+
+def pack_subcortical():
+    vol = read_aseg(os.path.join(SUBJECTS, 'fsaverage', 'mri', 'aseg.mgz'))
+    meshes = []
+    for idx, (key, L, R, M, step) in enumerate(SUB):
+        for side, labels in enumerate((L, R, M)):
+            if not labels: continue
+            res = surface_nets(vol, labels, step)
+            if not res: continue
+            v, f = res
+            assert len(v) < 65536
+            meshes.append((idx, side, v, f)); print(' ', key, ['left', 'right', 'mid'][side], len(v), 'vertices')
+    out = bytearray(b'SUB1') + struct.pack('<I', len(meshes))
+    for idx, side, v, f in meshes:
+        out += struct.pack('<BBHII', idx, side, 0, len(v), len(f) // 3)
+        out += array.array('h', [round(c * 100) for p in v for c in p]).tobytes()
+        out += array.array('H', f).tobytes()
+        out += b'\0' * (-len(out) % 4)
+    with open(os.path.join(OUT, 'subcortical.bin'), 'wb') as fh:
+        fh.write(out)
+    print('subcortical', len(out), 'bytes')
+
+
+import collections
+pack_subcortical()
