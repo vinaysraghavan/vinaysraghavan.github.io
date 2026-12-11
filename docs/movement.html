@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movement analysis · Vinay Raghavan</title>
+  <meta name="description" content="Record your phone’s motion sensors, or try simulated examples, and analyze the movement: activity over time, steps, cadence and gait regularity, tremor and rhythm, posture, turns, sit-to-stands, jumps, and drops. Everything runs in your browser.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/movement.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Movement analysis · Vinay Raghavan">
+  <meta property="og:description" content="Record your phone’s motion sensors, or try simulated examples, and analyze the movement: activity over time, steps, cadence and gait regularity, tremor and rhythm, posture, turns, sit-to-stands, jumps, and drops. Everything runs in your browser.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/movement.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share-movement.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="frp.css">
+  <link rel="stylesheet" href="movement.css">
+  <script type="module" src="movement.js"></script>
+</head>
+<body class="fr-page mv-page">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html">teaching</a></li>
+      <li><a href="tools.html" aria-current="page">tools</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="page-head">
+    <p class="crumb"><a href="tools.html">Tools</a></p>
+    <h1>Movement analysis</h1>
+    <p>Every phone carries an <b>accelerometer</b>, which measures how its motion changes, and usually a <b>gyroscope</b>, which measures how fast it turns.
+    Record a walk, a few jumps, or a steady hand, and this tool turns the raw signals into the measures used in gait labs, physical-activity research, and tremor studies:
+    what you were doing when, steps and cadence, how regular your steps are, rhythms and shakes, posture, turns, sit-to-stands, and jump heights.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 12.0 L2 12.0 L4 12.0 L6 12.0 L8 12.0 L10 12.0 L12 12.0 L14 12.0 L16 12.0 L18 12.0 L20 12.0 L22 12.0 L24 12.0 L26 12.0 L28 12.0 L30 12.0 L32 12.0 L34 12.0 L36 12.0 L38 12.0 L40 10.3 L42 10.7 L44 10.9 L46 12.1 L48 13.9 L50 15.0 L52 14.1 L54 11.0 L56 6.0 L58 7.7 L60 10.2 L62 13.8 L64 16.3 L66 15.9 L68 13.0 L70 8.2 L72 7.1 L74 8.6 L76 11.9 L78 15.3 L80 16.5 L82 14.8 L84 11.2 L86 6.0 L88 7.7 L90 10.0 L92 13.6 L94 16.2 L96 16.0 L98 13.2 L100 8.6 L102 7.0 L104 8.5 L106 11.7 L108 15.1 L110 16.5 L112 14.9 L114 11.4 L116 6.1 L118 7.6 L120 9.8 L122 13.4 L124 16.1 L126 16.1 L128 13.4 L130 9.0 L132 6.8 L134 8.3 L136 11.5 L138 15.0 L140 16.5 L142 15.0 L144 11.7 L146 7.1 L148 9.2 L150 10.8 L152 12.5 L154 13.1 L156 12.7 L158 12.1 L160 12.0 L162 12.0 L164 12.0 L166 12.0 L168 12.0 L170 12.0 L172 12.0 L174 12.0 L176 12.0 L178 12.0 L180 12.9 L182 14.7 L184 15.6 L186 15.1 L188 13.5 L190 3.4 L192 3.4 L194 3.4 L196 3.4 L198 3.4 L200 3.4 L202 3.4 L204 3.4 L206 17.9 L208 15.5 L210 14.1 L212 13.2 L214 12.7 L216 12.0 L218 12.0 L220 12.0 L222 12.0 L224 12.0 L226 12.0 L228 12.0 L230 12.0 L232 12.0 L234 12.0 L236 12.0 L238 12.0 L240 12.0 L242 12.0 L244 12.0 L246 12.0 L248 12.0 L250 12.0 L252 12.0 L254 12.0 L256 12.0"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <div class="callout privacy">
+    <p><b>Private by design.</b> Your recording is analyzed in your browser and never leaves your device. Nothing is uploaded, and nothing is kept after you close the page unless you download it.
+    This is a tool for learning and curiosity, not a medical device.</p>
+  </div>
+
+  <section id="mv-app" class="fr-app" aria-label="Movement analysis">
+    <noscript><p>This tool needs JavaScript.</p></noscript>
+
+    <div class="fr-step" id="step-record">
+      <h2><span class="n">1</span> Record, or pick an example</h2>
+      <h3>Record with your phone</h3>
+      <p class="fr-note" id="mv-rec-note"></p>
+      <div class="fr-grid mv-rec-grid">
+        <div class="fr-field"><label for="mv-proto">What to record</label><select id="mv-proto"></select></div>
+        <div class="fr-field"><label for="mv-place">Where the phone is</label>
+          <select id="mv-place"><option value="pocket">Front trouser pocket (or at the hip)</option><option value="hand">In the hand</option><option value="other">Elsewhere (chest, bag, arm band)</option></select></div>
+        <div class="fr-field"><label for="mv-dur">Stop after</label>
+          <select id="mv-dur"><option value="25">25 s</option><option value="30">30 s</option><option value="40">40 s</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="0">When I press Stop</option></select></div>
+      </div>
+      <p class="mv-proto-text" id="mv-proto-text"></p>
+      <div class="fr-actions">
+        <button type="button" class="primary" id="mv-start">Start recording</button>
+        <button type="button" id="mv-stop" disabled>Stop</button>
+        <button type="button" class="quiet" id="mv-download" disabled>Download the data (CSV)</button>
+      </div>
+      <p class="mv-count" id="mv-count" role="status" aria-live="polite"></p>
+      <figure class="fr-fig" id="mv-live" hidden><canvas id="mv-live-cv" role="img" aria-label="Live total acceleration, last 6 seconds"></canvas>
+        <figcaption>Live: total acceleration over the last 6 seconds. Lying still, the phone reads 1 g, gravity alone.</figcaption></figure>
+      <p class="fr-note">The screen stays on while recording where the browser allows it. If the screen turns off, phones pause the sensors, and that stretch is marked as missing.</p>
+      <h3>Examples</h3>
+      <p class="fr-note">Simulated recordings with known answers, so you can check what the analysis finds.</p>
+      <div class="fr-tabs" id="mv-examples" role="group" aria-label="Example recordings"></div>
+      <p class="fr-note" id="mv-about"></p>
+      <div class="mv-drop"><label>Or open a CSV file: <input type="file" id="mv-file" accept=".csv,.txt,text/csv"></label>
+        <span>Columns: time, then x, y, z acceleration (m/s² or g), and optionally x, y, z rotation rate (°/s). A header row helps.</span></div>
+      <p id="mv-status" class="fr-status" role="status" aria-live="polite">Loading…</p>
+    </div>
+
+    <div class="fr-step" id="step-overview" hidden>
+      <h2><span class="n">2</span> What happened when</h2>
+      <p>The colored strip labels each second; the trace below it is the signal. Drag across the chart to analyze one part in steps 3–6.</p>
+      <div class="fr-controls">
+        <label>Show <select id="mv-view"><option value="mag">total acceleration</option><option value="axes">the three axes</option><option value="body">body acceleration (gravity removed)</option></select></label>
+        <label>Analyze <select id="mv-pick"></select></label>
+      </div>
+      <figure class="fr-fig"><canvas id="mv-over" class="mv-over" role="img" aria-label="Overview of the recording with activity labels"></canvas>
+        <figcaption id="mv-sel-info"></figcaption></figure>
+      <div class="mv-legend" id="mv-legend"></div>
+      <table class="fr-table"><tbody id="mv-summary"></tbody></table>
+    </div>
+
+    <div class="fr-step" id="step-gait" hidden>
+      <h2><span class="n">3</span> Steps and gait</h2>
+      <p id="mv-gait-msg"></p>
+      <div id="mv-gait-body">
+        <figure class="fr-fig"><canvas id="mv-steps" role="img" aria-label="Vertical acceleration with detected steps"></canvas>
+          <figcaption>Each step makes the body rise and fall. The vertical part of the acceleration, filtered to the range of step rates, peaks once per step (dots).</figcaption></figure>
+        <div class="fr-two even">
+          <figure class="fr-fig"><canvas id="mv-intervals" role="img" aria-label="Time between successive steps"></canvas>
+            <figcaption>Time from each step to the next. A steady walker’s line is nearly flat.</figcaption></figure>
+          <figure class="fr-fig"><canvas id="mv-ac" role="img" aria-label="Autocorrelation of vertical acceleration"></canvas>
+            <figcaption>How similar the signal is to itself shifted in time. Peaks at one step and at one stride (two steps) measure regularity.</figcaption></figure>
+        </div>
+        <div class="fr-controls mv-height"><label>Your height (cm), for a rough speed: <input type="number" id="mv-height" min="100" max="220" step="1" value="170"></label></div>
+        <table class="fr-table"><tbody id="mv-gait-table"></tbody></table>
+      </div>
+    </div>
+
+    <div class="fr-step" id="step-freq" hidden>
+      <h2><span class="n">4</span> Rhythms and tremor</h2>
+      <p>Repeating movements show up as peaks in the spectrum: steps between about 1.5 and 3 Hz, shaking hands higher, from about 4 to 12 Hz.</p>
+      <figure class="fr-fig"><canvas id="mv-psd" role="img" aria-label="Power spectrum of body acceleration"></canvas>
+        <figcaption>Power spectrum of the selected part, summed over the three axes so it does not depend on how the phone is held (Welch’s method, 5-second windows). The vertical axis is logarithmic: each grid line is ten times the one below.</figcaption></figure>
+      <figure class="fr-fig"><canvas id="mv-spec" role="img" aria-label="Spectrogram of the whole recording"></canvas>
+        <figcaption>Spectrogram of the whole recording: the spectrum over time, brighter for more power (a 50 dB range). Walking makes a bright band with harmonics above it; a tremor makes a thin steady line.</figcaption></figure>
+      <table class="fr-table"><tbody id="mv-freq-table"></tbody></table>
+    </div>
+
+    <div class="fr-step" id="step-posture" hidden>
+      <h2><span class="n">5</span> Posture and turning</h2>
+      <p>Gravity tells the phone which way is down, so its angle can be tracked. In a trouser pocket, the phone follows the thigh: upright when standing, level when sitting.</p>
+      <figure class="fr-fig"><canvas id="mv-tilt" role="img" aria-label="Phone angles over time"></canvas>
+        <figcaption><span class="mv-key" style="--sw: var(--accent)"></span>Solid: angle of the phone’s long edge from vertical. <span class="mv-key dash" style="--sw: #2f8f9d"></span>Dashed: angle of the screen from level (0° = lying flat). Orange and purple bands: standing up and sitting down.</figcaption></figure>
+      <figure class="fr-fig" id="mv-yaw-fig"><canvas id="mv-yaw" role="img" aria-label="Turning speed about the vertical axis"></canvas>
+        <figcaption>From the gyroscope: how fast you turn about the vertical, whichever way the phone is held. Shaded: turns of 45° or more, with their total angle.</figcaption></figure>
+      <table class="fr-table"><tbody id="mv-posture-table"></tbody></table>
+    </div>
+
+    <div class="fr-step" id="step-events" hidden>
+      <h2><span class="n">6</span> Jumps, drops, and impacts</h2>
+      <p id="mv-events-msg"></p>
+      <div id="mv-events-body">
+        <figure class="fr-fig"><canvas id="mv-event-cv" role="img" aria-label="Close-up of a jump or drop"></canvas><figcaption id="mv-event-cap"></figcaption></figure>
+        <table class="fr-table"><tbody id="mv-events-table"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="measures" class="fr-explain">
+    <h2>What the phone measures</h2>
+    <ul>
+      <li><b>An accelerometer feels gravity.</b> Lying still on a table, the phone reads 1 g (9.81 m/s²) pointing up, because the table pushes it up against gravity.
+      In free fall, as in the air during a jump, it reads almost 0. So a recording always mixes two things: which way is down, and how the phone is speeding up or slowing down.</li>
+      <li><b>Separating them.</b> Gravity changes slowly as the phone tilts; body movement is faster. A low-pass filter at 0.3 Hz estimates gravity, and what is left is <i>body acceleration</i>.
+      Its part along gravity is the <i>vertical</i> acceleration, which carries the rise and fall of each step.</li>
+      <li><b>ENMO</b> (Euclidean norm minus one) is the total acceleration minus 1 g, with negative values set to 0, averaged in milli-g (mg). It is the standard measure of how much someone moves in large studies such as UK Biobank.</li>
+      <li><b>A gyroscope</b> measures how fast the phone rotates about each of its axes, in degrees per second. Combined with the direction of gravity, it gives the rate of turning about the vertical.</li>
+    </ul>
+  </section>
+
+  <section id="try" class="fr-explain">
+    <h2>Things to try</h2>
+    <ul>
+      <li><b>Walk and turn:</b> compare the step count and cadence with the simulated truth in step 2. Then select only the turn and see how the step peaks change while turning.</li>
+      <li><b>Walk at three speeds</b> with the phone in your pocket: slow, normal, and brisk. How do cadence and step regularity change? Most people are most regular at their usual pace.</li>
+      <li><b>Run:</b> the vertical acceleration grows several times, and in step 6 look for short near-0 g moments: at each stride you briefly leave the ground.</li>
+      <li><b>Hold still, then shake:</b> select the first half, then the second, and compare the tremor peak in step 4. Then hold your own phone out at arm’s length, then rest your forearm, and compare.</li>
+      <li><b>Three jumps:</b> jump height comes from flight time alone, h = g·t²/8. Tucking your knees in the air lengthens the flight without raising your body, so it inflates the estimate.</li>
+      <li><b>Drop onto a bed:</b> free fall reads 0 g no matter how the phone tumbles. How far did it fall? (d = g·t²/2.) Please drop your own phone only onto something soft.</li>
+      <li><b>Five sit-to-stands:</b> a common clinical test of leg strength. With the phone in a trouser pocket, the thigh’s angle shows each stand-up in step 5.</li>
+      <li><b>Change “Where the phone is”</b> after recording: the analysis is redone, and posture is only interpreted for the pocket.</li>
+    </ul>
+  </section>
+
+  <section id="research" class="fr-explain">
+    <h2>Related</h2>
+    <p>The signal processing here (filtering, spectra, autocorrelation) is taught step by step in my interactive courses on <a href="dsp.html">digital signal processing</a>
+    and <a href="rsn.html">random signals and noise</a>. To filter and resample a signal of your own, try the <a href="playground.html">signal playground</a>; the CSV you download here opens there too.</p>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Recording.</b> The browser’s <code>devicemotion</code> event delivers acceleration including gravity (m/s²) and rotation rate (°/s), usually about 60 times a second.
+      The samples are resampled to an even 50 per second; pauses longer than 0.25 s are marked as missing. If at least 3 seconds were still, the sensor’s scale is corrected so that stillness reads exactly 1 g.</li>
+      <li><b>Gravity and body acceleration.</b> A zero-phase Butterworth low-pass filter at 0.3 Hz gives gravity; subtracting it gives body acceleration, split into vertical and horizontal parts.
+      A faster filter (1.5 Hz) gives the phone’s angles for posture.</li>
+      <li><b>Activity, second by second.</b> For each second, a 3-second window gives the variability of the total acceleration and whether the vertical acceleration repeats with a step-like period (an autocorrelation peak above 0.35 between 0.25 and 0.8 s).
+      Steady repetition means walking, or running when the movement is large (SD above 0.45 g) or fast; little variability means still, small movements, or (in a pocket, with the thigh level) sitting. Single odd seconds are smoothed away.</li>
+      <li><b>Steps.</b> Within each walking or running bout, the vertical acceleration is band-pass filtered around the step rate, and its peaks are the steps, at least 60% of a typical step apart.
+      If the phone sways once per stride instead of once per step, as it can in a pocket, the missing steps are filled in between strides. Cadence and step-time variability use the time between steps;
+      step and stride regularity are the autocorrelation peaks at one and two step lengths (Moe-Nilssen and Helbostad, 2004).</li>
+      <li><b>Spectra.</b> Welch’s method averages the power spectra of overlapping 5-second Hann-windowed stretches of each axis, then sums the axes. The tremor band is 3.5–12 Hz; its displacement is estimated from its acceleration as a / (2πf)².</li>
+      <li><b>Turns, jumps, drops.</b> Turning speed is the rotation rate projected on gravity; stretches above 20°/s that add up to 45° or more are turns.
+      A jump is at least 0.2 s below 0.4 g, preceded by a push above 1.25 g and followed by a landing; without the push, it is a drop or fall. Flight time t gives the height of a jump as g·t²/8, the height of a fall as g·t²/2.</li>
+      <li><b>Intensity.</b> ENMO is averaged over 5-second epochs and compared with thresholds for moderate-to-vigorous activity from hip- or wrist-worn research monitors (Hildebrand et al., 2014).</li>
+    </ol>
+    <h3>Limitations</h3>
+    <ul>
+      <li>Phones are not research monitors: their sensors are less precise, their sampling is uneven, and browsers limit the rate. Measures of variability (step-time CV, tremor size) are the most affected.</li>
+      <li>Where the phone is matters. A phone in a hand moves with the arm, not the body, so steps can be missed or added, and intensity thresholds for wrist monitors only roughly apply.</li>
+      <li>The activity labels are simple rules, not a trained classifier. Stairs, cycling, and riding in a car are not recognized and will show as other labels.</li>
+      <li>This tool does not diagnose anything. If you are worried about your walking, balance, or a tremor, talk to a clinician.</li>
+    </ul>
+    <h3>Further reading</h3>
+    <ul class="fr-refs">
+      <li>Moe-Nilssen, R. &amp; Helbostad, J. L. (2004). Estimation of gait cycle characteristics by trunk accelerometry. <em>Journal of Biomechanics</em>, 37(1), 121–126. <a href="https://doi.org/10.1016/S0021-9290(03)00233-1">doi:10.1016/S0021-9290(03)00233-1</a></li>
+      <li>Zijlstra, W. &amp; Hof, A. L. (2003). Assessment of spatio-temporal gait parameters from trunk accelerations during human walking. <em>Gait &amp; Posture</em>, 18(2), 1–10. <a href="https://doi.org/10.1016/S0966-6362(02)00190-X">doi:10.1016/S0966-6362(02)00190-X</a></li>
+      <li>van Hees, V. T. et al. (2013). Separating movement and gravity components in an acceleration signal and implications for the assessment of human daily physical activity. <em>PLoS ONE</em>, 8(4), e61691. <a href="https://doi.org/10.1371/journal.pone.0061691">doi:10.1371/journal.pone.0061691</a></li>
+      <li>Hildebrand, M., van Hees, V. T., Hansen, B. H. &amp; Ekelund, U. (2014). Age group comparability of raw accelerometer output from wrist- and hip-worn monitors. <em>Medicine &amp; Science in Sports &amp; Exercise</em>, 46(9), 1816–1824. <a href="https://doi.org/10.1249/MSS.0000000000000289">doi:10.1249/MSS.0000000000000289</a></li>
+      <li>Bosco, C., Luhtanen, P. &amp; Komi, P. V. (1983). A simple method for measurement of mechanical power in jumping. <em>European Journal of Applied Physiology</em>, 50, 273–282. <a href="https://doi.org/10.1007/BF00422166">doi:10.1007/BF00422166</a></li>
+      <li>Bohannon, R. W. (2006). Reference values for the five-repetition sit-to-stand test: a descriptive meta-analysis of data from elders. <em>Perceptual and Motor Skills</em>, 103(1), 215–222. <a href="https://doi.org/10.2466/pms.103.1.215-222">doi:10.2466/pms.103.1.215-222</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>

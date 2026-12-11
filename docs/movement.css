@@ -1,0 +1,17 @@
+/* Movement analysis (builds on style.css and frp.css, which hold the shared tool controls) */
+.mv-proto-text { background: var(--bg); border: 1px solid var(--rule); border-radius: 0.7rem; padding: 0.6rem 0.9rem; font-size: 0.95rem; margin: 0.8rem 0 0; }
+.mv-count { font-variant-numeric: tabular-nums; color: var(--accent); min-height: 1.4em; margin: 0.6rem 0 0; font-weight: 500; }
+.mv-over { cursor: crosshair; touch-action: pan-y; }
+.mv-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.86rem; color: var(--ink-soft); margin: 0.5rem 0 0.4rem; }
+.mv-legend i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 0.15rem; margin-right: 0.35rem; vertical-align: -0.05em; }
+.mv-legend b { color: #c23b5a; }
+.mv-key { display: inline-block; width: 1.3rem; height: 0; border-top: 2px solid var(--sw); margin-right: 0.35rem; vertical-align: 0.25em; }
+.mv-key.dash { border-top-style: dashed; margin-left: 0.3rem; }
+.mv-height { margin: 0.9rem 0 0; }
+.mv-height input { width: 5rem; }
+.mv-drop { border: 1.5px dashed var(--rule); border-radius: 0.7rem; padding: 0.8rem 1rem; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; font-size: 0.95rem; color: var(--ink-soft); }
+.mv-drop label, .mv-drop input[type="file"] { max-width: 100%; }
+.mv-drop span { font-size: 0.86rem; }
+.mv-rec-grid { margin-top: 0.2rem; }
+.mv-rec-grid select { width: 100%; }
+#mv-start { font-weight: 500; }
