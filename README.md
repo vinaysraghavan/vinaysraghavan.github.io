@@ -11,8 +11,10 @@ Personal academic website of Vinay Raghavan, served by GitHub Pages from the `do
 | `docs/style.css` | Shared styles (palette, nav, footer, typography, research tiles, tool cards) |
 | `docs/dsp.html`, `docs/rsn.html`, `docs/ml.html` | Interactive course syllabi, **generated** by `course-builder/` (don't edit by hand) |
 | `docs/course.js`, `docs/dsp.js`, `docs/rsn.js`, `docs/ml.js`, `docs/dsp.css` | Demos and styles for the course pages |
-| `docs/eyetracking.html`, `docs/eyetracker.js`, `docs/eyetracker.css` | In-browser webcam eye tracker |
+| `docs/eyetracking.html`, `docs/eyetracker.js`, `docs/gaze-analyzer.js`, `docs/eyetracker.css` | In-browser webcam eye tracker, with a gaze data analyzer (step 5) that also reads files from other trackers |
 | `docs/speech.html`, `docs/speech.js`, `docs/speech-core.js`, `docs/speech.css` | In-browser speech analyzer |
+| `docs/glimpse.html`, `docs/glimpse.js`, `docs/glimpse.css` | Glimpsed vs masked speech explorer (uses `speech-core.js` for the filterbank) |
+| `docs/playground.html`, `docs/playground.js`, `docs/playground-dsp.js`, `docs/playground.css` | Signal playground |
 | `docs/audio/`, `docs/data/` | Example recordings and the CMU Pronouncing Dictionary used by the speech analyzer |
 | `docs/img/`, `docs/papers/`, `docs/Vinay_Raghavan_CV.pdf` | Images, paper PDFs, CV |
 | `docs/fonts/` | Self-hosted Newsreader (variable WOFF2, latin + latin-ext, SIL Open Font License), declared at the top of `style.css` |

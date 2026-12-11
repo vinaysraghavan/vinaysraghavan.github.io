@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signal playground · Vinay Raghavan</title>
+  <meta name="description" content="Generate, upload or record a signal, run it through filters and other processing steps, and compare the waveform, spectrum and spectrogram before and after. Everything runs in your browser.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/playground.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Signal playground · Vinay Raghavan">
+  <meta property="og:description" content="Generate, upload or record a signal, run it through filters and other processing steps, and compare the waveform, spectrum and spectrogram before and after. Everything runs in your browser.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/playground.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share-playground.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="playground.css">
+  <script type="module" src="playground.js"></script>
+</head>
+<body class="pg-page">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html">teaching</a></li>
+      <li><a href="tools.html" aria-current="page">tools</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="page-head">
+    <p class="crumb"><a href="tools.html">Tools</a></p>
+    <h1>Signal playground</h1>
+    <p>Make a signal, or bring your own, then pass it through a chain of processing steps and see what each one does to the waveform, the spectrum, and the sound.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 12 C6 12 8 3 13 3 C18 3 20 21 25 21 C30 21 32 3 37 3 C42 3 44 21 49 21 C54 21 56 4 61 5 C66 6 67 19 72 18 C77 17 78 7 83 8 C88 9 89 16 94 15 C99 14 100 10 105 11 C110 12 111 13 116 12 H140 C143 12 144 9 147 9 C150 9 151 15 154 15 C157 15 158 9 161 9 C164 9 165 15 168 15 C171 15 172 9 175 9 C178 9 179 15 182 15 C185 15 186 12 190 12 H256"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <div class="callout privacy">
+    <p><b>Private by design.</b> Everything runs in your browser. Files you open and sounds you record are processed on your device and never uploaded; this site has no server to send them to.</p>
+  </div>
+
+  <section id="pg-start" class="pg-start" aria-labelledby="pg-start-h">
+    <h2 id="pg-start-h">Start here</h2>
+    <p>Each experiment sets up a signal, a few processing steps and the right plots, with a note on what to look for. Change anything afterwards.</p>
+    <div class="pg-exps" id="pg-exps"></div>
+    <p class="pg-exp-note" id="pg-exp-note" aria-live="polite" hidden></p>
+  </section>
+
+  <div id="pg-app" class="pg-app">
+    <noscript><p>The signal playground needs JavaScript.</p></noscript>
+    <p id="pg-status" class="pg-status" role="status" aria-live="polite"></p>
+    <div class="pg-bench" id="pg-bench">
+      <div class="pg-col pg-controls">
+        <section class="pg-panel" id="pg-source" aria-labelledby="pg-source-h">
+          <h2 id="pg-source-h"><span class="n">1</span> Source</h2>
+          <div id="pg-src-body"></div>
+        </section>
+        <section class="pg-panel" id="pg-chain" aria-labelledby="pg-chain-h">
+          <h2 id="pg-chain-h"><span class="n">2</span> Processing</h2>
+          <p class="pg-explain">Steps run from top to bottom; each one works on the output of the one above. Turn a step off to see the signal without it.</p>
+          <ol class="pg-chain-list" id="pg-chain-list"></ol>
+          <div class="pg-add">
+            <label for="pg-add-sel">Add a step</label>
+            <div class="btn-row">
+              <select id="pg-add-sel"></select>
+              <button type="button" id="pg-add" class="primary">Add</button>
+              <button type="button" id="pg-clear" class="quiet">Remove all</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="pg-col pg-views" id="pg-views">
+        <section class="pg-panel" id="pg-look" aria-labelledby="pg-look-h">
+          <h2 id="pg-look-h"><span class="n">3</span> Look</h2>
+          <div class="pg-compare" id="pg-compare"></div>
+          <div class="pg-view" id="pg-panel-0"></div>
+          <div class="pg-view" id="pg-panel-1"></div>
+          <h3 class="pg-sub">Measurements</h3>
+          <div id="pg-measure" class="pg-measure"></div>
+        </section>
+        <section class="pg-panel" id="pg-listen" aria-labelledby="pg-listen-h">
+          <h2 id="pg-listen-h"><span class="n">4</span> Listen and export</h2>
+          <div id="pg-listen-body"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section id="pg-about" class="pg-about" aria-labelledby="pg-about-h">
+    <h2 id="pg-about-h">How it works</h2>
+    <ul>
+      <li><b>Spectra</b> use a radix-2 fast Fourier transform. Signals are zero-padded to a power of two, and amplitudes are scaled so a sine of amplitude 1 reads 0 dB.</li>
+      <li><b>Butterworth filters</b> are designed from the analog prototype with the bilinear transform (with the cutoff prewarped, so it lands exactly where you set it) and run as cascaded second-order sections, which stay accurate even at high orders. <b>FIR filters</b> are windowed sincs.</li>
+      <li><b>Signal-to-noise ratio</b> is measured when the clean signal is known: for generated signals, teaching examples, and anything after an “Add noise” step. The clean part is sent through the same steps on its own, and the noise is whatever differs. For linear steps this is exact; after nonlinear ones (clipping, rectifying, envelope, median) it is an estimate.</li>
+      <li><b>Limits.</b> Signals are capped at 1,048,576 samples, about 22 seconds of CD-quality audio. Spectrograms are only computed when shown.</li>
+    </ul>
+    <p>The ideas behind most steps are covered, with more interactive demos, in my courses on <a href="dsp.html">digital signal processing</a> and <a href="rsn.html">random signals and noise</a>.</p>
+  </section>
+</main>
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>

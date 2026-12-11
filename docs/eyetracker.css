@@ -111,3 +111,39 @@
 .et-stage[data-layout="corner"] .stage-buttons { justify-content: flex-start; }
 .et-stage:has(.stage-msg:not([hidden])) { cursor: default; }
 body.et-staging { overflow: hidden; }
+
+/* ——— Step 5: gaze data analyzer ——— */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ga h3 { margin: 1.5rem 0 0.5rem; font-style: normal; color: var(--ink); font-size: 1.1rem; }
+.ga .cap { font-size: 0.85rem; color: var(--ink-soft); margin: 0.35rem 0 0; }
+.ga canvas { width: 100%; display: block; border-radius: 0.3rem; }
+.ga-load { display: grid; gap: 0.3rem; margin: 0.5rem 0 0.75rem; font-size: 0.95rem; }
+.ga-load label { font-weight: 500; }
+.ga select, .ga input[type="file"], .ga input[type="number"], .ga input[type="text"] {
+  font: inherit; font-size: 0.92rem; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 0.4rem; padding: 0.2rem 0.4rem; max-width: 100%;
+}
+.ga input[type="number"] { width: 6.5rem; }
+.ga input[type="checkbox"], .ga input[type="range"] { accent-color: var(--accent); }
+.ga-params { border-top: 0; margin: 0.5rem 0 0.75rem; padding-top: 0; }
+.ga-params summary { color: var(--ink); font-style: normal; font-weight: 500; }
+.ga-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.25rem 1.25rem; font-size: 0.95rem; }
+.ga-grid label { display: block; font-weight: 500; margin: 0.5rem 0 0.2rem; }
+.ga-grid .et-note { margin: 0.3rem 0 0; font-size: 0.85rem; line-height: 1.45; }
+.ga-check label { display: flex; gap: 0.4rem; align-items: baseline; }
+.ga[data-algo="idt"] .ga-ivt, .ga[data-algo="ivt"] .ga-idt { display: none; }
+.ga-stats { width: 100%; border-collapse: collapse; font-size: 0.93rem; margin: 0.5rem 0; }
+.ga-stats th, .ga-stats td { text-align: left; vertical-align: top; padding: 0.4rem 0.75rem 0.4rem 0; border-bottom: 1px solid var(--rule); }
+.ga-stats th { font-weight: 400; color: var(--ink-soft); white-space: nowrap; width: 9.5rem; }
+.ga-stats td span { display: block; font-size: 0.85rem; color: var(--ink-soft); line-height: 1.4; }
+.ga-stats td b { font-weight: 500; }
+@media (max-width: 540px) { .ga-stats th { white-space: normal; width: 6.5rem; } }
+.ga-toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+.ga-toolbar .seg { margin-bottom: 0.5rem; }
+#ga-aoi[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+#ga-main { touch-action: none; }
+.ga-replay { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.5rem; }
+.ga-replay input { flex: 1; }
+.ga-aoi .et-columns input { width: 100%; min-width: 6rem; }
+.ga-small { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+.ga-small figure { margin: 0; }
+.ga-small figcaption { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.4; margin-top: 0.3rem; }

@@ -692,7 +692,7 @@ function renderRecordings(openId) {
     li.innerHTML = `<div class="rec-head"><b>Recording ${rec.id}</b> · ${rec.mode === 'dot' ? 'follow the dot' : 'free viewing'}${rec.image ? ' (image)' : ''}
       <span class="rec-meta">${st.duration_s.toFixed(1)} s · ${st.samples} samples (${st.rate_hz} per second) · ${st.valid_pct}% valid${extra}</span></div>
       <div class="rec-actions"><button type="button" data-act="csv">Download CSV</button><button type="button" data-act="json">Download JSON</button>
-      <button type="button" data-act="view" aria-expanded="false">Show</button><button type="button" data-act="del" class="quiet">Delete</button></div>
+      <button type="button" data-act="view" aria-expanded="false">Show</button><button type="button" data-act="analyze">Analyze</button><button type="button" data-act="del" class="quiet">Delete</button></div>
       <div class="rec-view" hidden><div class="seg" role="group" aria-label="Plot type"><button type="button" data-v="path" aria-pressed="true">Scanpath</button><button type="button" data-v="heat" aria-pressed="false">Heatmap</button></div>
       <canvas role="img" aria-label="Plot of recorded gaze positions on the screen"></canvas>
       <p class="cap"></p></div>`;
@@ -704,12 +704,19 @@ function renderRecordings(openId) {
     li.querySelector('[data-act="csv"]').onclick = () => downloadCSV(rec);
     li.querySelector('[data-act="json"]').onclick = () => downloadJSON(rec);
     vb.onclick = () => show(view.hidden);
+    li.querySelector('[data-act="analyze"]').onclick = () => announce(rec.id);
     li.querySelector('[data-act="del"]').onclick = () => { if (rec.saved || confirm('Delete this recording? It has not been downloaded.')) { S.recordings = S.recordings.filter(r => r !== rec); renderRecordings(); } };
     li.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { mode = b.dataset.v; li.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); caption(); drawResult(cv, rec, mode); });
     list.append(li);
     if (rec.id === openId) show(true);
   }
   ui.allBtn.disabled = !S.recordings.length;
+  announce();
+}
+
+// Tell the analyzer (gaze-analyzer.js, step 5) about the recordings; with an id, open that one there.
+function announce(analyze = null) {
+  document.dispatchEvent(new CustomEvent('et:recordings', { detail: { recordings: S.recordings, image: S.image, analyze } }));
 }
 
 /* ——— Setup ——— */

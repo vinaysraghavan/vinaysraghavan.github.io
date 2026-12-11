@@ -1,0 +1,80 @@
+/* Glimpsed and masked speech (builds on style.css) */
+body.gl-page { --measure: 62rem; }
+.gl-page :is(.page-head, #how, .privacy, .gl-explain) > :is(p, ul, ol, h3), .gl-step > p { max-width: 44rem; }
+.gl-page .privacy { font-size: 0.98rem; }
+.gl-page canvas { display: block; }
+
+/* Buttons and controls (as in the speech analyzer) */
+.gl-page button, .gl-file span {
+  font: inherit; font-size: 0.93rem; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 999px;
+  padding: 0.34rem 0.9rem; cursor: pointer; line-height: 1.3;
+}
+.gl-page button:hover:not(:disabled), .gl-file:hover span { border-color: var(--accent); }
+.gl-page button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.gl-page button.quiet { border-color: transparent; color: var(--ink-soft); background: transparent; padding-left: 0.5rem; padding-right: 0.5rem; }
+.gl-page button.quiet:hover:not(:disabled) { color: var(--accent); }
+.gl-page button:disabled { opacity: 0.5; cursor: not-allowed; }
+.gl-page :is(a, button, input, summary):focus-visible, .gl-file:focus-within span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gl-opts button[aria-pressed="true"], .gl-file[data-on="true"] span { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
+
+/* Steps */
+.gl-app { margin-top: 1.25rem; padding-top: 0; }
+.gl-step { border: 1px solid var(--rule); border-radius: 0.9rem; padding: 0.25rem 1.25rem 1rem; margin: 0 0 1.25rem; background: color-mix(in srgb, var(--bg-soft) 45%, var(--bg)); min-width: 0; }
+.gl-step h2 { font-size: 1.3rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-variant: normal; display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0.5rem; }
+.gl-step h2::after { display: none; }
+.gl-step h2 .n { display: inline-grid; place-items: center; flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--accent); color: var(--bg); font-size: 0.95rem; font-weight: 500; }
+.gl-sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+@media (max-width: 760px) { .gl-sources { grid-template-columns: 1fr; } }
+.gl-card { border: 1px solid var(--rule); border-radius: 0.7rem; padding: 0.2rem 0.95rem 0.6rem; background: var(--bg); min-width: 0; }
+.gl-card h3 { font-size: 1.05rem; margin: 0.7rem 0 0.45rem; font-style: normal; color: var(--ink); }
+.gl-opts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.45rem; }
+.gl-own { padding-top: 0.45rem; border-top: 1px dashed var(--rule); }
+.gl-rec .dot { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--accent); margin-right: 0.45em; vertical-align: 0.02em; }
+.gl-rec[data-recording="true"] { border-color: var(--accent); animation: gl-pulse 1.2s ease-in-out infinite; }
+.gl-rec[data-recording="true"] .dot { border-radius: 2px; }
+@keyframes gl-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .gl-rec[data-recording="true"] { animation: none; } }
+.gl-file { display: inline-block; position: relative; }
+.gl-file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.gl-file span { display: inline-block; }
+.gl-note { font-size: 0.9rem; color: var(--ink-soft); margin: 0.4rem 0 0; }
+.gl-status { font-size: 0.95rem; color: var(--ink-soft); margin: 0.6rem 0 0; min-height: 1.4em; }
+.gl-status[data-kind="bad"] { color: var(--accent); }
+
+/* Sliders */
+.gl-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 1.6rem; margin: 0.4rem 0 0.8rem; }
+@media (max-width: 640px) { .gl-controls { grid-template-columns: 1fr; } }
+.gl-slider label { display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 500; }
+.gl-slider output { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 500; }
+.gl-slider input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0.35rem 0 0; }
+
+/* Summary */
+.gl-summary { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 1rem; align-items: stretch; margin: 0 0 0.8rem; }
+@media (max-width: 640px) { .gl-summary { grid-template-columns: 1fr; } }
+.gl-stat { border: 1px solid var(--rule); border-radius: 0.7rem; padding: 0.7rem 0.9rem; background: var(--bg); align-self: start; }
+.gl-stat .k { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+.gl-stat .v { font-size: 2.3rem; line-height: 1.1; margin: 0.1rem 0; font-variant-numeric: tabular-nums; color: var(--accent); }
+.gl-stat .d { font-size: 0.85rem; color: var(--ink-soft); line-height: 1.4; }
+.gl-curve-wrap { margin: 0; min-width: 0; }
+#gl-curve { width: 100%; height: 170px; border: 1px solid var(--rule); border-radius: 0.7rem; background: var(--bg); }
+
+/* Cochleagrams */
+.gl-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; font-size: 0.88rem; color: var(--ink-soft); margin: 0.4rem 0; }
+.gl-legend .sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; margin-left: 0.4rem; }
+.gl-legend .sw:first-child { margin-left: 0; }
+.sw-glimpse { background: var(--accent); }
+.sw-masked { background: color-mix(in srgb, var(--ink-soft) 40%, var(--bg)); }
+.gl-plots { position: relative; border: 1px solid var(--rule); border-radius: 0.7rem; background: var(--bg); padding: 0.3rem 0 0.4rem; cursor: pointer; }
+.gl-row { margin: 0; }
+.gl-row-label { margin: 0.15rem 0 0.1rem 0.75rem; font-size: 0.85rem; color: var(--ink-soft); }
+.gl-row-label span { color: var(--ink); }
+.gl-row canvas { width: 100%; }
+.gl-cursor { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: 0.75; pointer-events: none; will-change: transform; }
+
+/* Listen */
+.gl-listen { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0.6rem 0 0; }
+.gl-ver { display: flex; align-items: center; gap: 0.1rem; white-space: nowrap; }
+
+/* Explanations */
+.gl-explain h3 { font-size: 1.08rem; }
+.gl-explain ul li { margin-bottom: 0.45rem; }

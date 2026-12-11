@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glimpsed and masked speech · Vinay Raghavan</title>
+  <meta name="description" content="Mix a voice with another talker or noise, and see and hear which parts of it are glimpsed (louder than the masker) and which are masked. Everything runs in your browser.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/glimpse.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Glimpsed and masked speech · Vinay Raghavan">
+  <meta property="og:description" content="Mix a voice with another talker or noise, and see and hear which parts of it are glimpsed (louder than the masker) and which are masked. Everything runs in your browser.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/glimpse.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share-glimpse.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="glimpse.css">
+  <script type="module" src="glimpse.js"></script>
+</head>
+<body class="gl-page">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html">teaching</a></li>
+      <li><a href="tools.html" aria-current="page">tools</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="page-head">
+    <p class="crumb"><a href="tools.html">Tools</a></p>
+    <h1>Glimpsed and masked speech</h1>
+    <p>Mix one voice with another, or with noise, and see which parts of it survive: the moments and frequencies where it is still louder than everything else.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 12 H22 C25 12 26 9 28 9 C30 9 31 15 33 15 C35 15 36 11 38 12 H52 C55 12 56 3 59 3 C62 3 63 21 66 21 C69 21 70 5 73 5 C76 5 77 18 80 18 C83 18 84 12 88 12 H104 C106 12 107 10 109 10 C111 10 112 14 114 14 C116 14 117 12 119 12 H140 C143 12 144 2 147 2 C150 2 151 22 154 22 C157 22 158 6 161 6 C164 6 165 16 168 16 C171 16 172 12 176 12 H194 C196 12 197 10 199 10 C201 10 202 14 204 13 H256"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <div class="callout privacy">
+    <p><b>Private by design.</b> Everything runs in your browser. Recordings and files you choose are analyzed on your device; they are never uploaded or stored, and this site has no server to send them to.</p>
+  </div>
+
+  <section id="gl-app" class="gl-app" aria-label="Glimpsed and masked speech">
+    <noscript><p>This tool needs JavaScript.</p></noscript>
+
+    <div class="gl-step" id="step-source">
+      <h2><span class="n">1</span> Choose a talker and a masker</h2>
+      <p>The <b>target</b> is the voice you are trying to follow. The <b>masker</b> is what competes with it: another talker, a crowd, or noise.</p>
+      <div class="gl-sources">
+        <div class="gl-card">
+          <h3 id="h-target">Target talker</h3>
+          <div class="gl-opts" role="group" aria-labelledby="h-target">
+            <button type="button" data-role="target" data-src="amb" aria-pressed="true">Ann Boulais</button>
+            <button type="button" data-role="target" data-src="dj" aria-pressed="false">Drew Johnson</button>
+          </div>
+          <div class="gl-opts gl-own">
+            <button type="button" class="gl-rec" data-role="target" aria-pressed="false"><span class="dot" aria-hidden="true"></span><span class="label">Record your voice</span></button>
+            <label class="gl-file"><input type="file" data-role="target" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm"><span>Upload a file</span></label>
+          </div>
+          <p class="gl-note">Recordings stop after 10 seconds; files are cut to 15 seconds.</p>
+        </div>
+        <div class="gl-card">
+          <h3 id="h-masker">Masker</h3>
+          <div class="gl-opts" role="group" aria-labelledby="h-masker">
+            <button type="button" data-role="masker" data-src="dj" aria-pressed="true">Drew Johnson</button>
+            <button type="button" data-role="masker" data-src="amb" aria-pressed="false">Ann Boulais</button>
+            <button type="button" data-role="masker" data-src="babble" aria-pressed="false" title="Four overlapping copies of the other reader, shifted in time, two of them played backward">Babble</button>
+            <button type="button" data-role="masker" data-src="ssn" aria-pressed="false" title="Random noise with the same long-term spectrum as the target">Speech-shaped noise</button>
+            <button type="button" data-role="masker" data-src="white" aria-pressed="false" title="Random noise with equal energy at every frequency">White noise</button>
+          </div>
+          <div class="gl-opts gl-own">
+            <button type="button" class="gl-rec" data-role="masker" aria-pressed="false"><span class="dot" aria-hidden="true"></span><span class="label">Record your voice</span></button>
+            <label class="gl-file"><input type="file" data-role="masker" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm"><span>Upload a file</span></label>
+          </div>
+          <p class="gl-note">The masker is trimmed or looped to the target’s length. If both are the same recording, the masker starts halfway through.</p>
+        </div>
+      </div>
+      <p id="gl-src-status" class="gl-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="gl-step" id="step-mix">
+      <h2><span class="n">2</span> Mix them and find the glimpses</h2>
+      <div class="gl-controls">
+        <div class="gl-slider">
+          <label for="gl-snr">Signal-to-noise ratio <output id="gl-snr-out" for="gl-snr">0 dB</output></label>
+          <input type="range" id="gl-snr" min="-15" max="15" step="1" value="0" aria-describedby="gl-snr-help">
+          <p id="gl-snr-help" class="gl-note">How much louder the target is than the masker, over the whole recording. At 0 dB they are equally loud; at −6 dB the masker has four times the target’s power.</p>
+        </div>
+        <div class="gl-slider">
+          <label for="gl-lc">Local criterion <output id="gl-lc-out" for="gl-lc">0 dB</output></label>
+          <input type="range" id="gl-lc" min="-10" max="10" step="1" value="0" aria-describedby="gl-lc-help">
+          <p id="gl-lc-help" class="gl-note">How much louder the target must be than the masker, in one small patch of time and frequency, for that patch to count as glimpsed.</p>
+        </div>
+      </div>
+
+      <div class="gl-summary">
+        <div class="gl-stat">
+          <div class="k">Glimpsed</div>
+          <div class="v" id="gl-pct">–</div>
+          <div class="d" id="gl-pct-d">of the time-frequency cells where the target has energy</div>
+        </div>
+        <figure class="gl-curve-wrap">
+          <canvas id="gl-curve" role="img" aria-label="Glimpse percentage as a function of signal-to-noise ratio"></canvas>
+          <figcaption class="gl-note">Glimpses at every SNR for this pair, at the current criterion. The dot is where you are.</figcaption>
+        </figure>
+      </div>
+
+      <div class="gl-legend" aria-hidden="true">
+        <span class="sw sw-glimpse"></span>glimpsed (target louder)
+        <span class="sw sw-masked"></span>masked (masker louder)
+      </div>
+      <div class="gl-plots" id="gl-plots">
+        <div class="gl-row">
+          <p class="gl-row-label">Target <span id="gl-t-name"></span></p>
+          <canvas id="gl-cv-target" role="img" aria-label="Cochleagram of the target talker"></canvas>
+        </div>
+        <div class="gl-row">
+          <p class="gl-row-label">Masker <span id="gl-m-name"></span></p>
+          <canvas id="gl-cv-masker" role="img" aria-label="Cochleagram of the masker"></canvas>
+        </div>
+        <div class="gl-row">
+          <p class="gl-row-label">Mixture, glimpses highlighted</p>
+          <canvas id="gl-cv-mix" role="img" aria-label="Cochleagram of the mixture with glimpsed cells highlighted"></canvas>
+        </div>
+        <div class="gl-cursor" id="gl-cursor" hidden></div>
+      </div>
+      <p class="gl-note">Each plot is a <b>cochleagram</b>: time runs left to right, and each row is one of 32 frequency bands spaced the way the cochlea spaces them, from 80 Hz at the bottom to 7 kHz at the top. Stronger shading is louder, on the same scale in all three. Click a plot to listen from that point.</p>
+    </div>
+
+    <div class="gl-step" id="step-listen">
+      <h2><span class="n">3</span> Listen</h2>
+      <p>Hear the mixture, each part alone, and the mixture split into its glimpsed and masked parts.</p>
+      <div class="gl-listen" id="gl-listen">
+        <div class="gl-ver"><button type="button" class="primary" data-play="mix">▶ Mixture</button><button type="button" class="quiet" data-dl="mix" aria-label="Download the mixture as WAV">↓ WAV</button></div>
+        <div class="gl-ver"><button type="button" data-play="target">▶ Target alone</button><button type="button" class="quiet" data-dl="target" aria-label="Download the target alone as WAV">↓ WAV</button></div>
+        <div class="gl-ver"><button type="button" data-play="masker">▶ Masker alone</button><button type="button" class="quiet" data-dl="masker" aria-label="Download the masker alone as WAV">↓ WAV</button></div>
+        <div class="gl-ver"><button type="button" data-play="glimpses">▶ Glimpses only</button><button type="button" class="quiet" data-dl="glimpses" aria-label="Download the glimpses only as WAV">↓ WAV</button></div>
+        <div class="gl-ver"><button type="button" data-play="masked">▶ Masked parts only</button><button type="button" class="quiet" data-dl="masked" aria-label="Download the masked parts only as WAV">↓ WAV</button></div>
+      </div>
+      <p id="gl-play-status" class="gl-status" role="status" aria-live="polite"></p>
+      <p class="gl-note"><b>Glimpses only</b> keeps the mixture in the highlighted cells and silences the rest. <b>Masked parts only</b> is the opposite. Both are taken from the mixture, so you hear exactly what reached the ear in those cells.</p>
+    </div>
+  </section>
+
+  <section id="about" class="gl-explain">
+    <h2>What you are seeing</h2>
+    <h3>What a glimpse is</h3>
+    <p>When two sounds overlap, they rarely overlap everywhere. Speech is lumpy: its energy comes in bursts, and at any moment it is concentrated in a few frequency bands. So even in a loud mixture, there are small patches of time and frequency where the voice you want is louder than everything else. These are <b>glimpses</b>. Everywhere else, the voice is <b>masked</b>: the competing sound dominates, and the target is hard to make out there.</p>
+    <h3>Fewer glimpses, yet still intelligible</h3>
+    <p>Turning the SNR down shrinks the glimpses, but speech is redundant. Each sound leaves traces across many bands and many milliseconds, and the words around it constrain what it could have been. Listeners with normal hearing can often follow a talker in steady noise at −6 dB SNR, when only about a quarter of the voice is glimpsed. The brain fills in the rest from what it does catch and from what it expects.</p>
+    <h3>The local criterion</h3>
+    <p>Each cell compares the target with the masker in that one band and that one 10-ms frame (the <i>local</i> SNR). The criterion is the threshold: at 0 dB, a cell is glimpsed when the target is louder than the masker there at all; at +3 dB, it must be about twice as powerful. A stricter criterion leaves fewer, cleaner glimpses. Raising the criterion by 3 dB has exactly the same effect as lowering the overall SNR by 3 dB, which is why the curve above simply shifts sideways when you move it.</p>
+    <h3>The ideal binary mask, and the glimpsing model</h3>
+    <p>The highlighted pattern is called an <b>ideal binary mask</b>: one bit per cell, 1 where the target dominates and 0 elsewhere (<a href="https://doi.org/10.1007/0-387-22794-6_12">Wang, 2005</a>). It is “ideal” because it needs the target and masker separately, which a real listener or hearing aid never has. Here I do, so I can compute it exactly. Applying it to a mixture makes speech remarkably clear, which is why it became a goal for speech separation algorithms. <a href="https://doi.org/10.1121/1.2166600">Cooke (2006)</a> proposed that listeners recognize speech in noise largely from these glimpses, and showed that the proportion of the voice that is glimpsed predicts how well people understand it.</p>
+  </section>
+
+  <section id="try" class="gl-explain">
+    <h2>Things to try</h2>
+    <ul>
+      <li>Set the SNR to −6 dB and play <b>glimpses only</b>. Most of the voice is gone, yet you can probably still follow it. Then play <b>masked parts only</b>, which holds most of the sound but much less of the target.</li>
+      <li>Compare maskers at the same SNR. Another single talker leaves many more glimpses than babble or speech-shaped noise, because a single voice has gaps and the other maskers fill them.</li>
+      <li>Try white noise: it puts most of its energy at high frequencies, so the low bands of the voice stay glimpsed even at low SNR.</li>
+      <li>Record yourself as the target, with one of the readers as the masker, and see which of your sounds survive best. Vowels usually do; quiet consonants like /f/ and /θ/ rarely do.</li>
+    </ul>
+  </section>
+
+  <section id="brain" class="gl-explain">
+    <h2>What this has to do with the brain</h2>
+    <p>My Ph.D. asked whether the brain treats these two kinds of speech differently. Recording directly from the auditory cortex of people listening to two talkers at once, we found that it does (<a href="https://doi.org/10.1371/journal.pbio.3002128">Raghavan et al., <em>PLoS Biology</em> 2023</a>). Early auditory cortex, in Heschl’s gyrus, encodes the mixture’s acoustics and the glimpsed phonemes of both talkers, whichever one the listener is attending to. The masked parts are restored later, in the superior temporal gyrus, and only for the attended talker. Glimpses come in for free; filling in what is masked takes attention.</p>
+    <p>That difference also helps decode which talker someone is listening to, one step toward hearing aids that follow the listener’s attention. More in my <a href="research.html#hearing">research on auditory attention</a>.</p>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Prepare the sounds.</b> Audio is converted to 16,000 samples a second. Both target and masker are scaled to the same average power, and the masker is then turned down (or up) to give the SNR you choose. The mixture is simply their sum.</li>
+      <li><b>Split them like the cochlea.</b> Target and masker each pass through 32 band-pass filters spaced on the <a href="https://en.wikipedia.org/wiki/Equivalent_rectangular_bandwidth">ERB scale</a>, from 80 Hz to 7 kHz, the same filterbank as in the <a href="speech.html">speech analyzer</a>. This is done once per pair; because filtering is linear, the mixture’s bands are just the scaled sum of the two.</li>
+      <li><b>Measure each cell.</b> The energy in each band is measured in 20-ms windows every 10 ms. A cell is glimpsed where the target’s energy exceeds the masker’s by more than the local criterion. The percentage counts only cells where the target has energy (within 40 dB of its loudest cell), so silent stretches don’t dilute it.</li>
+      <li><b>Resynthesize.</b> For <i>glimpses only</i>, each band of the mixture is multiplied by its row of the mask, with a 10-ms cross-fade wherever the mask switches on or off to avoid clicks, and the bands are added back up. <i>Masked parts only</i> uses the opposite mask. All versions share one loudness scale, so you can compare them.</li>
+      <li><b>Make the maskers.</b> Speech-shaped noise is random noise reshaped, band by band, to the target’s long-term spectrum. Babble sums four copies of the other reader, shifted in time, two of them reversed.</li>
+    </ol>
+    <h3>Limitations</h3>
+    <ul>
+      <li>Real ears are not ideal: hearing loss, reverberation, and the brain’s own limits all matter. The glimpse percentage is a rough guide to intelligibility, not a prediction for any one listener.</li>
+      <li>Time-reversed babble has the spectrum and rhythm of speech but no words, so it is easier to ignore than real competing talkers.</li>
+      <li>This is a tool for learning and exploration, not for clinical use.</li>
+    </ul>
+    <h3>Credits</h3>
+    <p>Example recordings: <i>The Gettysburg Address</i>, read by Ann Boulais and Drew Johnson for <a href="https://librivox.org/the-gettysburg-address-150th-anniversary-by-abraham-lincoln/">LibriVox</a> (public domain).</p>
+  </section>
+</main>
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>

@@ -17,7 +17,8 @@ NAV = [("research.html", "research"), ("publications.html", "publications"), ("t
 
 # Pages that live under a nav section without being in the nav themselves.
 SECTION = {"dsp.html": "teaching.html", "rsn.html": "teaching.html", "ml.html": "teaching.html",
-           "eyetracking.html": "tools.html", "speech.html": "tools.html"}
+           "eyetracking.html": "tools.html", "speech.html": "tools.html",
+           "glimpse.html": "tools.html", "playground.html": "tools.html"}
 
 # (href, label) for the row of pill links in the footer; hrefs without a scheme are site paths.
 FOOTER_LINKS = [("mailto:vinaysraghavan@gmail.com", "email"),

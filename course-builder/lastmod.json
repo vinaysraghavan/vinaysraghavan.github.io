@@ -1,10 +1,10 @@
 {
  "index.html": {
-  "sha": "5d1eb6fde060fb65",
+  "sha": "f929f762f5120794",
   "date": "2026-12-10"
  },
  "research.html": {
-  "sha": "3bd3839e3e1739e2",
+  "sha": "c2004c0a3fee9931",
   "date": "2026-12-10"
  },
  "publications.html": {
@@ -36,15 +36,23 @@
   "date": "2026-12-10"
  },
  "tools.html": {
-  "sha": "cb5e6cbb6bb4d521",
+  "sha": "70ea893537646f06",
   "date": "2026-12-10"
  },
  "eyetracking.html": {
-  "sha": "3dd19ab4d6699ff1",
+  "sha": "8916a93e7adefbca",
   "date": "2026-12-10"
  },
  "speech.html": {
   "sha": "5c929c2ed4433638",
+  "date": "2026-12-10"
+ },
+ "glimpse.html": {
+  "sha": "982c2f4a920b24d7",
+  "date": "2026-12-10"
+ },
+ "playground.html": {
+  "sha": "0edda07707cb695e",
   "date": "2026-12-10"
  }
 }

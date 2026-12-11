@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Webcam eye tracker · Vinay Raghavan</title>
-  <meta name="description" content="Calibrate a webcam eye tracker in your browser, record your own gaze, and download the data in screen pixel coordinates. Nothing leaves your device.">
+  <meta name="description" content="Calibrate a webcam eye tracker in your browser, record your own gaze, and analyze it: fixations, saccades, heatmaps, and areas of interest. Nothing leaves your device.">
   <link rel="canonical" href="https://vinaysraghavan.github.io/eyetracking.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Webcam eye tracker · Vinay Raghavan">
-  <meta property="og:description" content="Calibrate a webcam eye tracker in your browser, record your own gaze, and download the data in screen pixel coordinates. Nothing leaves your device.">
+  <meta property="og:description" content="Calibrate a webcam eye tracker in your browser, record your own gaze, and analyze it: fixations, saccades, heatmaps, and areas of interest. Nothing leaves your device.">
   <meta property="og:url" content="https://vinaysraghavan.github.io/eyetracking.html">
   <meta property="og:image" content="https://vinaysraghavan.github.io/img/share-eyetracking.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="eyetracker.css">
   <script type="module" src="eyetracker.js"></script>
+  <script type="module" src="gaze-analyzer.js"></script>
   
 </head>
 <body class="et-page">
@@ -40,7 +41,7 @@
   <header class="page-head">
     <p class="crumb"><a href="tools.html">Tools</a></p>
     <h1>Webcam eye tracker</h1>
-    <p>Calibrate an eye tracker using only your webcam, record where you look on the screen, and download your own data.</p>
+    <p>Calibrate an eye tracker using only your webcam, record where you look on the screen, and analyze it the way eye-movement researchers do.</p>
     <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
       <path d="M0 12 H70 L74 12 L78 6 L84 6 L88 12 H130 L134 18 L140 18 L144 12 H186 L190 7 L196 7 L200 12 H256"
             stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -116,6 +117,96 @@
       <p class="et-empty">Your recordings will appear here. They are kept only until you leave or reload this page, so download what you want to keep.</p>
       <ul id="et-recordings" class="et-recordings"></ul>
       <div class="et-actions"><button type="button" id="et-download-all" disabled>Download all recordings (JSON)</button></div>
+    </div>
+
+    <div class="et-step ga" id="step-analyze">
+      <h2><span class="n">5</span> Analyze</h2>
+      <p>Turn a recording into the measures eye-movement researchers use: <b>fixations</b> (when the eyes hold still), <b>saccades</b> (the quick jumps between them),
+      and how long you looked at each part of the screen. Analyze a recording from this session, or open one you downloaded earlier. A CSV from another eye tracker works too,
+      if it has columns for time and x and y in screen pixels.</p>
+      <div class="ga-load">
+        <label for="ga-file">Open a recording (JSON or CSV)</label>
+        <input type="file" id="ga-file" accept=".json,.csv,.tsv,.txt,application/json,text/csv" multiple>
+      </div>
+      <p id="ga-none" class="et-note">No recordings yet: record one above, or open a file.</p>
+      <div id="ga-pick-row" class="ga-load" hidden>
+        <label for="ga-pick">Recording to analyze</label>
+        <select id="ga-pick"></select>
+      </div>
+
+      <div id="ga-out" hidden>
+        <details class="ga-params" open>
+          <summary>Settings</summary>
+          <div class="ga-grid">
+            <div><label for="ga-dist">Viewing distance (cm)</label><input type="number" id="ga-dist" value="60" min="20" max="200" step="1">
+              <p class="et-note">From your eyes to the screen. With the screen width, it converts pixels to <i>degrees of visual angle</i>, the unit eye-movement research uses, so results don’t depend on screen size.</p></div>
+            <div><label for="ga-width">Screen width (cm)</label><input type="number" id="ga-width" value="34" min="10" max="300" step="0.5">
+              <p class="et-note">The visible width of your screen, measured with a ruler. The starting value is a guess.</p></div>
+            <div><label for="ga-algo">Fixation detection</label>
+              <select id="ga-algo"><option value="idt" selected>Dispersion (I-DT)</option><option value="ivt">Velocity (I-VT)</option></select>
+              <p class="et-note"><b>Dispersion</b> finds stretches where gaze stays within a small area for long enough. It copes well with slow, noisy data like a webcam’s, so it’s the default.
+              <b>Velocity</b> marks every sample moving slower than a threshold as part of a fixation. It’s the standard for fast research trackers, but at 30 frames a second, noise can look like movement.</p></div>
+            <div class="ga-idt"><label for="ga-disp">Maximum dispersion (°)</label><input type="number" id="ga-disp" value="1.5" min="0.2" max="10" step="0.1">
+              <p class="et-note">How far gaze may wander (horizontal plus vertical spread) and still count as one fixation. Research trackers use about 1°; webcam data usually needs 1.5–3°.</p></div>
+            <div class="ga-ivt"><label for="ga-vel">Velocity threshold (°/s)</label><input type="number" id="ga-vel" value="40" min="5" max="300" step="5">
+              <p class="et-note">Samples slower than this belong to fixations. Saccades reach hundreds of degrees per second; the dashed line in the time plot shows the threshold.</p></div>
+            <div><label for="ga-mindur">Minimum fixation (ms)</label><input type="number" id="ga-mindur" value="100" min="30" max="1000" step="10">
+              <p class="et-note">Shorter stretches are not counted. 100 ms is a common choice: the brain needs about that long to take in what it’s looking at.</p></div>
+            <div><label for="ga-maxgap">Bridge gaps up to (ms)</label><input type="number" id="ga-maxgap" value="75" min="0" max="500" step="5">
+              <p class="et-note">Brief dropouts shorter than this are filled in by joining the samples on either side. Longer gaps, like blinks, split the data, and no fixation spans them.</p></div>
+            <div class="ga-check"><label><input type="checkbox" id="ga-raw"> Use unsmoothed gaze</label>
+              <p class="et-note">The tracker smooths gaze with a One Euro filter. The raw values are noisier but keep the fastest movements.</p></div>
+          </div>
+          <p id="ga-deg" class="et-note"></p>
+        </details>
+
+        <p id="ga-status" class="et-status" role="status" aria-live="polite"></p>
+        <table class="ga-stats"><tbody id="ga-stats"></tbody></table>
+
+        <h3>Where you looked</h3>
+        <div class="ga-toolbar">
+          <div class="seg" role="group" aria-label="Plot type">
+            <button type="button" data-view="fix" aria-pressed="true">Fixations</button><button type="button" data-view="heat" aria-pressed="false">Heatmap</button><button type="button" data-view="raw" aria-pressed="false">Gaze signal</button>
+          </div>
+          <button type="button" id="ga-aoi" aria-pressed="false">Draw areas of interest</button>
+        </div>
+        <p id="ga-img-row" class="et-note" hidden><label for="ga-img">This recording used an image. Open it again to show it underneath:</label> <input type="file" id="ga-img" accept="image/*"></p>
+        <canvas id="ga-main" role="img" aria-label="Fixations, heatmap, or gaze signal drawn on the screen area"></canvas>
+        <p id="ga-main-cap" class="cap"></p>
+        <div class="ga-replay">
+          <button type="button" id="ga-play">▶ Replay</button>
+          <label class="visually-hidden" for="ga-replay">Show the recording up to</label>
+          <input type="range" id="ga-replay" min="0" max="1000" value="1000" aria-label="Show the recording up to this point">
+        </div>
+
+        <div id="ga-aoi-table" class="ga-aoi" hidden>
+          <h3>Areas of interest</h3>
+          <p class="et-note"><b>Dwell time</b> is the total duration of fixations inside an area (and its share of all fixation time). <b>First fixation</b> is when gaze first landed there.
+          <b>Entries</b> counts separate visits. Rename an area by editing its name.</p>
+          <table class="et-columns"><thead><tr><th scope="col">Area</th><th scope="col">Fixations</th><th scope="col">Dwell time</th><th scope="col">First fixation</th><th scope="col">Entries</th><th scope="col"><span class="visually-hidden">Delete</span></th></tr></thead><tbody></tbody></table>
+          <button type="button" id="ga-clear-aoi" class="quiet">Remove all areas</button>
+        </div>
+
+        <h3>Over time</h3>
+        <canvas id="ga-time" role="img" aria-label="Gaze position and velocity over time, with fixations shaded"></canvas>
+        <p class="cap">Top: horizontal (x) and vertical (y) gaze position, in degrees from the screen center. Bottom: how fast gaze was moving. Shaded bands are fixations. Gaps are lost data, such as blinks.</p>
+
+        <h3>Distributions</h3>
+        <div class="ga-small">
+          <figure><canvas id="ga-hfix" role="img" aria-label="Histogram of fixation durations"></canvas>
+            <figcaption>Fixation durations. Most fall between 150 and 400 ms, with a long tail.</figcaption></figure>
+          <figure><canvas id="ga-hamp" role="img" aria-label="Histogram of saccade amplitudes"></canvas>
+            <figcaption>Saccade sizes. Most saccades are small. In free viewing, most are under 15°.</figcaption></figure>
+          <figure><canvas id="ga-mseq" role="img" aria-label="Saccade peak velocity against amplitude"></canvas>
+            <figcaption>The <i>main sequence</i>: bigger saccades are faster. At 30 frames a second, a webcam sees only a frame or two of each saccade, so it underestimates peak speeds.</figcaption></figure>
+        </div>
+
+        <h3>Download the results</h3>
+        <div class="et-actions">
+          <button type="button" id="ga-x-fix">Fixations (CSV)</button><button type="button" id="ga-x-sac">Saccades (CSV)</button>
+          <button type="button" id="ga-x-aoi">Areas of interest (CSV)</button><button type="button" id="ga-x-png">Plot (PNG)</button>
+        </div>
+      </div>
     </div>
   </section>
 
