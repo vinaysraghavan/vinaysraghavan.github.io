@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brain viewer · Vinay Raghavan</title>
+  <meta name="description" content="Explore a 3D model of the human brain’s cortex: rotate and zoom, switch between the folded (pial) and inflated surface, and highlight brain regions, lobes, and functional networks to learn what they do.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/brain.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Brain viewer · Vinay Raghavan">
+  <meta property="og:description" content="Explore a 3D model of the human brain’s cortex: rotate and zoom, switch between the folded (pial) and inflated surface, and highlight brain regions, lobes, and functional networks to learn what they do.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/brain.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share-brain.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="frp.css">
+  <link rel="stylesheet" href="brain.css">
+  <script type="module" src="brain.js"></script>
+</head>
+<body class="fr-page br-page">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html">teaching</a></li>
+      <li><a href="tools.html" aria-current="page">tools</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="page-head">
+    <p class="crumb"><a href="tools.html">Tools</a></p>
+    <h1>Brain viewer</h1>
+    <p>The <b>cerebral cortex</b> is a sheet of neurons a few millimeters thick, crumpled to fit inside the skull. Turn this 3D model of it around,
+    smooth out its folds by <b>inflating</b> it, and highlight its regions, lobes, and large-scale networks to see where they are and what they do.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 12 C10 12 12 5 20 5 C28 5 28 19 36 19 C44 19 44 4 52 4 C60 4 60 20 68 20 C76 20 76 6 84 6 C92 6 92 17 100 17 C108 17 108 3 116 3 C124 3 124 18 132 18 C140 18 142 12 150 12 C162 12 166 9 178 9 C190 9 194 14 206 14 C218 14 222 11 234 11 C244 11 248 12 256 12"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <section id="br-app" class="fr-app" aria-label="Brain viewer">
+    <noscript><p>This viewer needs JavaScript.</p></noscript>
+    <div class="fr-step" id="step-view">
+      <h2><span class="n">1</span> Turn, zoom, and explore</h2>
+      <div class="br-controls">
+        <div><span class="br-lab">Surface</span><div class="fr-tabs" id="br-surface" role="group" aria-label="Surface">
+          <button type="button" data-v="pial">Pial (folded)</button><button type="button" data-v="inflated">Inflated</button></div></div>
+        <div class="fr-field br-morph"><label for="br-morph">Inflation <output id="br-morph-out">0%</output></label><input type="range" id="br-morph" min="0" max="100" value="0"></div>
+        <div><span class="br-lab">Show</span><div class="fr-tabs" id="br-hemis" role="group" aria-label="Hemispheres">
+          <button type="button" data-v="both">Both</button><button type="button" data-v="left">Left</button><button type="button" data-v="right">Right</button></div></div>
+        <div><span class="br-lab">Labels</span><div class="fr-tabs" id="br-atlas" role="group" aria-label="Labels">
+          <button type="button" data-v="regions">Regions</button><button type="button" data-v="lobes">Lobes</button><button type="button" data-v="networks">Networks</button><button type="button" data-v="none">None</button></div></div>
+      </div>
+      <div class="br-layout">
+        <div>
+          <div class="br-wrap" id="br-wrap">
+            <canvas id="br-canvas" tabindex="0" role="img" aria-label="3D model of the brain’s surface. Drag to turn it, scroll or pinch to zoom, click a region to select it. With the keyboard: arrow keys turn, plus and minus zoom, 0 resets, Escape clears the selection."></canvas>
+            <div id="br-names" class="br-names" aria-hidden="true"></div>
+            <div id="br-tip" class="br-tip" hidden></div>
+          </div>
+          <div class="br-views"><span class="br-lab">View from</span><div class="fr-tabs" id="br-views" role="group" aria-label="Views">
+            <button type="button" data-v="left">Left</button><button type="button" data-v="right">Right</button><button type="button" data-v="front">Front</button><button type="button" data-v="back">Back</button><button type="button" data-v="top">Top</button><button type="button" data-v="bottom">Bottom</button><button type="button" data-v="medial">Inner surface</button></div></div>
+          <p class="fr-note">Drag to turn · scroll or pinch to zoom · shift-drag, right-drag, or two fingers to move · click a region to select it.</p>
+          <div class="br-opts">
+            <label class="br-check"><input type="checkbox" id="br-names-on" checked> Names on the brain</label>
+            <label>Detail <select id="br-detail"><option value="5">Standard (20,000 points)</option><option value="6">High (82,000 points)</option></select></label>
+            <button type="button" class="quiet" id="br-reset">Reset</button>
+          </div>
+          <p id="br-status" class="fr-status" role="status" aria-live="polite">Loading…</p>
+        </div>
+        <aside class="br-side">
+          <div id="br-info" class="br-info" aria-live="polite"></div>
+          <div id="br-list" class="br-list"></div>
+          <p class="fr-note" id="br-atlas-src"></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="look" class="fr-explain">
+    <h2>What you are looking at</h2>
+    <p>This is <b>fsaverage</b>, the standard brain of the FreeSurfer software: not one person’s brain, but the average of 40 people’s cortical surfaces, aligned by their folding patterns.
+    Researchers map each person’s brain onto it so results from different people and studies line up, which is why so many brain images in papers look like this one.
+    Because it is an average, it is smoother than any real brain, and its surface areas are smaller.</p>
+    <ul>
+      <li><b>Pial surface.</b> The outer boundary of the cortex, where it meets the membranes around the brain: what the brain looks like.
+      The ridges are <b>gyri</b> (light gray) and the grooves between them are <b>sulci</b> (dark gray).</li>
+      <li><b>Inflated surface.</b> The same sheet blown up like a balloon until the folds smooth out, point for point.
+      Nothing is moved from one place to another, so a region keeps its neighbors, but the cortex that was hidden inside the sulci comes into view.
+      About two-thirds of the human cortex is buried in folds, which is why maps of brain activity are usually shown on inflated surfaces.</li>
+      <li><b>Hemispheres.</b> The two halves are mirror images in layout but not identical. Inflated hemispheres are pulled apart slightly so they don’t overlap.
+      Their inner (medial) surfaces face each other, so hide one hemisphere to see the other’s inner side.</li>
+    </ul>
+  </section>
+
+  <section id="labels" class="fr-explain">
+    <h2>Three ways to divide the cortex</h2>
+    <ul>
+      <li><b>Regions</b> follow the anatomy: the <b>Desikan–Killiany atlas</b> splits each hemisphere into 34 regions bounded by gyri and sulci.
+      It is the atlas most often used to report results by region. Its boundaries follow landmarks, not function, so one region can do several jobs.</li>
+      <li><b>Lobes</b> group those regions into the textbook frontal, parietal, temporal, and occipital lobes, plus the cingulate and the insula.</li>
+      <li><b>Networks</b> follow function: the <b>Yeo 7 networks</b> group together areas whose activity rises and falls together while people rest in an MRI scanner, measured in 1,000 people.
+      A network spans many regions and several lobes. Switch between Regions and Networks to compare the two maps.</li>
+    </ul>
+    <p>All three are averages. In any one person, boundaries shift by millimeters to centimeters, and descriptions of what a region does are simplified: most areas take part in many functions.</p>
+  </section>
+
+  <section id="try" class="fr-explain">
+    <h2>Things to try</h2>
+    <ul>
+      <li>Select the <b>Transverse temporal gyrus</b> (primary auditory cortex) on the pial surface, then inflate. It is almost invisible from outside.</li>
+      <li>Select the <b>Insula</b>. On the pial surface it is completely covered; it appears when you inflate the brain.</li>
+      <li>Select the <b>Pericalcarine cortex</b> (primary visual cortex), then use <b>Inner surface</b>: it lines the calcarine sulcus at the back of the medial side.</li>
+      <li>Follow the <b>Precentral</b> and <b>Postcentral gyri</b> from top to bottom: the motor and touch strips, mapped from the feet (top, inner side) to the face (bottom).</li>
+      <li>Under <b>Networks</b>, select the <b>Default mode</b> network and look at both the outer and inner surfaces: it links the medial prefrontal cortex, the posterior cingulate and precuneus, and the angular gyrus.</li>
+    </ul>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p>The surfaces and labels come from FreeSurfer’s fsaverage subject at two resolutions (fsaverage5 and fsaverage6), packed into small binary files.
+    Each point has a position on both the pial and inflated surfaces, so the viewer can morph between them smoothly. Shading comes from sulcal depth, which records how far each point lies above or below an average surface.
+    The viewer draws with WebGL in your browser and needs no plug-ins. Clicking finds the point under the cursor from a depth image of the scene, then looks up its label.
+    Surface areas are measured on the pial surface; “in sulci” counts the part of a region deeper than average.</p>
+    <h3>Further reading</h3>
+    <ul class="fr-refs">
+      <li>Dale, A. M., Fischl, B. &amp; Sereno, M. I. (1999). Cortical surface-based analysis I: segmentation and surface reconstruction. <em>NeuroImage</em>, 9(2), 179–194. <a href="https://doi.org/10.1006/nimg.1998.0395">doi:10.1006/nimg.1998.0395</a></li>
+      <li>Fischl, B., Sereno, M. I. &amp; Dale, A. M. (1999). Cortical surface-based analysis II: inflation, flattening, and a surface-based coordinate system. <em>NeuroImage</em>, 9(2), 195–207. <a href="https://doi.org/10.1006/nimg.1998.0396">doi:10.1006/nimg.1998.0396</a></li>
+      <li>Fischl, B., Sereno, M. I., Tootell, R. B. H. &amp; Dale, A. M. (1999). High-resolution intersubject averaging and a coordinate system for the cortical surface. <em>Human Brain Mapping</em>, 8(4), 272–284. <a href="https://doi.org/10.1002/(SICI)1097-0193(1999)8:4%3C272::AID-HBM10%3E3.0.CO;2-4">doi:10.1002/(SICI)1097-0193(1999)8:4&lt;272::AID-HBM10&gt;3.0.CO;2-4</a></li>
+      <li>Desikan, R. S. et al. (2006). An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest. <em>NeuroImage</em>, 31(3), 968–980. <a href="https://doi.org/10.1016/j.neuroimage.2006.01.021">doi:10.1016/j.neuroimage.2006.01.021</a></li>
+      <li>Yeo, B. T. T. et al. (2011). The organization of the human cerebral cortex estimated by intrinsic functional connectivity. <em>Journal of Neurophysiology</em>, 106(3), 1125–1165. <a href="https://doi.org/10.1152/jn.00338.2011">doi:10.1152/jn.00338.2011</a></li>
+      <li>Zilles, K., Armstrong, E., Schleicher, A. &amp; Kretschmann, H.-J. (1988). The human pattern of gyrification in the cerebral cortex. <em>Anatomy and Embryology</em>, 179(2), 173–179. <a href="https://doi.org/10.1007/BF00304699">doi:10.1007/BF00304699</a></li>
+    </ul>
+    <p class="fr-note">Surfaces and atlases: FreeSurfer (<a href="https://surfer.nmr.mgh.harvard.edu/">surfer.nmr.mgh.harvard.edu</a>), distributed under the <a href="https://surfer.nmr.mgh.harvard.edu/fswiki/FreeSurferSoftwareLicense">FreeSurfer license</a>.
+    The descriptions of each region are simplified summaries for learning, not clinical guidance.</p>
+  </section>
+</main>
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>

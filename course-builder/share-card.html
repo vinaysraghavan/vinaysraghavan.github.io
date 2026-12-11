@@ -129,11 +129,21 @@
     <path stroke="currentColor" d="M50 90 H150" opacity="0.35"/></g></svg>
 </template>
 
+<template id="brain">
+  <svg viewBox="0 0 160 100"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M30 62 C18 60 14 46 22 38 C22 26 34 18 46 22 C54 12 72 12 80 20 C92 16 106 24 106 36 C116 42 114 58 102 62 C98 72 82 74 74 68 C64 74 48 72 44 64 C40 66 34 66 30 62 Z"/>
+          <path d="M46 22 C50 32 44 40 52 46 M80 20 C76 30 84 36 80 46 M30 50 C40 48 46 54 56 52 C66 50 70 58 82 56 M64 40 C68 44 66 50 70 52" opacity="0.6"/>
+          <path class="acc" d="M80 20 C76 30 84 36 80 46 C88 46 96 42 106 36 C106 24 92 16 80 20 Z"/>
+          <ellipse cx="136" cy="46" rx="18" ry="24" opacity="0.8"/><path class="acc" d="M136 22 C146 26 152 36 152 44 C142 44 136 36 136 22 Z"/>
+        </g></svg>
+</template>
+
 <script>
   const CARDS = {
     speech: ["Tool · runs in your browser", "Speech analyzer", "See how your voice breaks down into frequencies, pitch, formants, words, and phonemes.", "speech"],
     eyetracking: ["Tool · runs in your browser", "Webcam eye tracker", "Record where you look with only your webcam, then find your fixations and saccades.", "eye"],
     frp: ["Tool · runs in your browser", "Fixation-related potentials", "Separate the overlapping brain responses to each fixation, and see what averaging gets wrong.", "frp"],
+    brain: ["Tool · runs in your browser", "Brain viewer", "Turn, zoom, and inflate a 3D cortex, and highlight its regions, lobes, and networks.", "brain"],
     movement: ["Tool · runs in your browser", "Movement analysis", "Record your phone’s motion sensors: steps, gait, tremor, posture, turns, and jumps.", "movement"],
     saliency: ["Tool · runs in your browser", "Saliency maps", "What draws the eye in a picture: low-level contrast, mid-level regions, and faces and objects.", "saliency"],
     glimpse: ["Tool · runs in your browser", "Glimpsed and masked speech", "Mix two voices and hear which moments of speech survive the overlap.", "glimpse"],
