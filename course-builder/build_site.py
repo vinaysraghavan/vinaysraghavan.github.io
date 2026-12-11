@@ -30,7 +30,7 @@ COURSES = {"dsp.html": "build_dsp.py", "rsn.html": "build_rsn.py", "ml.html": "b
 # Sitemap order; pages not listed here are added after these, alphabetically. 404.html is never listed.
 SITEMAP_ORDER = ["index.html", "research.html", "publications.html", "talks.html", "teaching.html", "cv.html",
                  "dsp.html", "rsn.html", "ml.html", "neuro.html", "tools.html", "eyetracking.html", "speech.html",
-                 "glimpse.html", "playground.html", "frp.html"]
+                 "glimpse.html", "playground.html", "frp.html", "saliency.html"]
 # Remembers each page's content hash and the date it last changed, for the sitemap's <lastmod>.
 LASTMOD = HERE / "lastmod.json"
 

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saliency maps · Vinay Raghavan</title>
+  <meta name="description" content="See what draws the eye in a picture, at three levels: low-level contrast in brightness, color and orientation; mid-level regions that stand out as objects; and high-level faces, people and objects. Try the examples or your own images. Everything runs in your browser.">
+  <link rel="canonical" href="https://vinaysraghavan.github.io/saliency.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Saliency maps · Vinay Raghavan">
+  <meta property="og:description" content="See what draws the eye in a picture, at three levels: low-level contrast in brightness, color and orientation; mid-level regions that stand out as objects; and high-level faces, people and objects. Try the examples or your own images. Everything runs in your browser.">
+  <meta property="og:url" content="https://vinaysraghavan.github.io/saliency.html">
+  <meta property="og:image" content="https://vinaysraghavan.github.io/img/share-saliency.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b5562f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' font-style='italic' fill='%23f7f1e8' text-anchor='middle'%3Evr%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="frp.css">
+  <link rel="stylesheet" href="saliency.css">
+  <script type="module" src="saliency.js"></script>
+</head>
+<body class="fr-page sa-page">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="home" href="./">Vinay Raghavan</a>
+    <ul>
+      <li><a href="research.html">research</a></li>
+      <li><a href="publications.html">publications</a></li>
+      <li><a href="talks.html">talks</a></li>
+      <li><a href="teaching.html">teaching</a></li>
+      <li><a href="tools.html" aria-current="page">tools</a></li>
+      <li><a href="cv.html">cv</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+  <header class="page-head">
+    <p class="crumb"><a href="tools.html">Tools</a></p>
+    <h1>Saliency maps</h1>
+    <p>Some parts of a picture grab your eyes before you know what you are looking at. Others matter because of what they are.
+    This tool estimates where people are likely to look in an image at three levels: <b>low-level</b> contrast in brightness, color, and orientation;
+    <b>mid-level</b> regions that stand out as whole objects; and <b>high-level</b> meaning: faces, people, and things.</p>
+    <svg class="wave" viewBox="0 0 256 24" fill="none" aria-hidden="true">
+      <path d="M0 20.0 L2 20.0 L4 20.0 L6 20.0 L8 20.0 L10 20.0 L12 20.0 L14 20.0 L16 20.0 L18 20.0 L20 20.0 L22 20.0 L24 20.0 L26 20.0 L28 20.0 L30 20.0 L32 20.0 L34 20.0 L36 20.0 L38 20.0 L40 20.0 L42 19.9 L44 19.7 L46 19.4 L48 18.6 L50 17.4 L52 15.5 L54 13.1 L56 10.2 L58 7.4 L60 5.4 L62 4.7 L64 5.4 L66 7.4 L68 10.2 L70 13.1 L72 15.5 L74 17.4 L76 18.6 L78 19.4 L80 19.7 L82 19.9 L84 20.0 L86 20.0 L88 20.0 L90 19.9 L92 19.9 L94 19.8 L96 19.6 L98 19.4 L100 19.0 L102 18.5 L104 17.9 L106 17.2 L108 16.3 L110 15.4 L112 14.5 L114 13.6 L116 12.9 L118 12.5 L120 12.3 L122 12.5 L124 12.9 L126 13.6 L128 14.5 L130 15.4 L132 16.3 L134 17.2 L136 17.9 L138 18.5 L140 19.0 L142 19.4 L144 19.6 L146 19.8 L148 19.9 L150 19.9 L152 20.0 L154 20.0 L156 20.0 L158 20.0 L160 20.0 L162 19.9 L164 19.8 L166 19.4 L168 18.5 L170 16.8 L172 14.3 L174 11.4 L176 9.0 L178 8.1 L180 9.0 L182 11.4 L184 14.3 L186 16.8 L188 18.5 L190 19.4 L192 19.8 L194 19.9 L196 19.9 L198 19.9 L200 19.9 L202 19.7 L204 19.6 L206 19.3 L208 18.9 L210 18.4 L212 17.9 L214 17.3 L216 16.7 L218 16.2 L220 15.9 L222 15.8 L224 15.9 L226 16.2 L228 16.7 L230 17.3 L232 17.9 L234 18.4 L236 18.9 L238 19.3 L240 19.6 L242 19.7 L244 19.9 L246 19.9 L248 20.0 L250 20.0 L252 20.0 L254 20.0 L256 20.0"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </header>
+
+  <div class="callout privacy">
+    <p><b>Private by design.</b> Your images are analyzed in your browser and never leave your device. To find faces and objects,
+    the page downloads two small detection models (about 5 MB, once) from Google’s MediaPipe servers; no image is sent with that request.</p>
+  </div>
+
+  <section id="sa-app" class="fr-app" aria-label="Saliency maps">
+    <noscript><p>This tool needs JavaScript.</p></noscript>
+
+    <div class="fr-step" id="step-image">
+      <h2><span class="n">1</span> Choose an image</h2>
+      <p>Start with an example: each one is built so that a different level wins. Or use a photo of your own.</p>
+      <div class="fr-tabs" id="sa-examples" role="group" aria-label="Example images"></div>
+      <div class="sa-drop" id="sa-drop">
+        <label>Your own image: <input type="file" id="sa-file" accept="image/*"></label>
+        <span>or drop one here.</span>
+      </div>
+      <p id="sa-status" class="fr-status" role="status" aria-live="polite">Loading…</p>
+    </div>
+
+    <div class="fr-step" id="step-maps">
+      <h2><span class="n">2</span> Where the eyes go</h2>
+      <p>The heat map shows the <b id="sa-view-name">Combined</b> map over the image: brighter means more likely to be looked at.
+      The numbers are the model’s predicted first five fixations: it picks the strongest spot, then moves on, as if that spot had already been seen.</p>
+      <div class="fr-controls">
+        <label class="fr-inline"><input type="checkbox" id="sa-peaks" checked> Show predicted first fixations</label>
+        <label class="fr-inline"><input type="checkbox" id="sa-detect" checked> Detect faces and objects</label>
+        <label>Heat map opacity <input type="range" id="sa-opacity" min="0" max="1" step="0.05" value="0.75"></label>
+      </div>
+      <figure class="fr-fig sa-main"><canvas id="sa-main" role="img" aria-label="Saliency heat map over the image"></canvas></figure>
+      <div class="sa-scale"><span>less</span><i></i><span>more likely to be looked at</span></div>
+      <div class="sa-thumbs" role="group" aria-label="Choose which map to show">
+        <button type="button" data-view="low"><canvas id="sa-th-low" role="img" aria-label="Low-level saliency map"></canvas><span>Low level</span></button>
+        <button type="button" data-view="mid"><canvas id="sa-th-mid" role="img" aria-label="Mid-level saliency map"></canvas><span>Mid level</span></button>
+        <button type="button" data-view="high"><canvas id="sa-th-high" role="img" aria-label="High-level saliency map"></canvas><span>High level</span></button>
+        <button type="button" data-view="combined"><canvas id="sa-th-combined" role="img" aria-label="Combined saliency map"></canvas><span>Combined</span></button>
+      </div>
+      <h3>Mix the levels</h3>
+      <p class="fr-note">The combined map is a weighted sum of the three levels and a center bias. Set a weight to 0 to leave a level out.</p>
+      <div class="fr-grid">
+        <div class="fr-field"><label for="sa-w-low">Low level <output id="sa-w-low-out">1</output></label><input type="range" id="sa-w-low" min="0" max="2" step="0.1" value="1"></div>
+        <div class="fr-field"><label for="sa-w-mid">Mid level <output id="sa-w-mid-out">1</output></label><input type="range" id="sa-w-mid" min="0" max="2" step="0.1" value="1"></div>
+        <div class="fr-field"><label for="sa-w-high">High level <output id="sa-w-high-out">1.5</output></label><input type="range" id="sa-w-high" min="0" max="2" step="0.1" value="1.5"></div>
+        <div class="fr-field"><label for="sa-w-center">Center bias <output id="sa-w-center-out">0.3</output></label><input type="range" id="sa-w-center" min="0" max="2" step="0.1" value="0.3">
+          <p class="fr-note">People look near the middle of a picture more often, whatever is there.</p></div>
+      </div>
+    </div>
+
+    <div class="fr-step" id="step-inside">
+      <h2><span class="n">3</span> Inside each level</h2>
+      <h3>Low level: three kinds of contrast</h3>
+      <p>Each map shows where a feature differs from its surroundings, compared across several scales. A spot that is unlike its neighbors in any of them stands out.</p>
+      <div class="sa-three">
+        <figure class="fr-fig"><canvas id="sa-p-intensity" role="img" aria-label="Intensity contrast map"></canvas><figcaption><b>Brightness:</b> lighter or darker than the surround.</figcaption></figure>
+        <figure class="fr-fig"><canvas id="sa-p-color" role="img" aria-label="Color contrast map"></canvas><figcaption><b>Color:</b> red against green, blue against yellow.</figcaption></figure>
+        <figure class="fr-fig"><canvas id="sa-p-orientation" role="img" aria-label="Orientation contrast map"></canvas><figcaption><b>Orientation:</b> edges tilted differently from those nearby.</figcaption></figure>
+      </div>
+      <h3>Mid level: regions</h3>
+      <div class="fr-two even">
+        <figure class="fr-fig"><canvas id="sa-p-regions" role="img" aria-label="The image divided into regions, each colored by its mid-level saliency"></canvas>
+          <figcaption>The image is cut into about 200 regions of similar color (white outlines). Each region scores high if its color differs from the image’s border, is rare in the image, and sits in one compact place.</figcaption></figure>
+        <figure class="fr-fig"><canvas id="sa-p-boxes" role="img" aria-label="Faces, people, and objects found in the image"></canvas>
+          <figcaption><b>High level:</b> faces, people, and objects the detectors found. <span id="sa-det-list"></span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="levels" class="fr-explain">
+    <h2>Three levels of saliency</h2>
+    <ul>
+      <li><b>Low level</b> is about features, not things. A red bar among green ones, or one tilted line among upright ones, “pops out” at once,
+      however many others there are. The model follows Itti, Koch, and Niebur (1998): it compares each feature at the center of a spot with its surround, at several scales,
+      and favors maps with one strong winner over maps with many similar peaks.</li>
+      <li><b>Mid level</b> is about wholes. We see surfaces and objects, not pixels, and a plain object on a busy background can draw the eye even though
+      its inside has no edges at all. The model groups pixels into regions and scores whole regions, so a salient object lights up evenly, not just at its outline.</li>
+      <li><b>High level</b> is about meaning. Faces draw the eyes within a fraction of a second, even when they are small and low in contrast, and so do people,
+      animals, and text (Cerf et al. 2008). The model finds faces and objects with trained detectors and weights them by how strongly each kind attracts gaze.</li>
+    </ul>
+    <p>In the “face vs. a bright patch” example, the low-level map is drawn to the colored square, and the high-level map to the face. Real viewers mostly look at the face.
+    Models that learn from eye-tracking data, such as DeepGaze, beat all three hand-built levels by combining them, which is why the weights here are yours to set.</p>
+  </section>
+
+  <section id="try" class="fr-explain">
+    <h2>Things to try</h2>
+    <ul>
+      <li><b>Color pop-out:</b> compare the color map in step 3 with the brightness and orientation maps. Which one finds the red bar?</li>
+      <li><b>An object in clutter:</b> compare the low and mid levels. Why does the low level light up the clutter, and the mid level the plain shape?</li>
+      <li><b>A face vs. a bright patch:</b> set the high-level weight to 0, then to 2. Where does the first predicted fixation go?</li>
+      <li><b>Your own photo:</b> raise the center bias. For many photos it predicts gaze surprisingly well on its own, because photographers center what matters.</li>
+    </ul>
+  </section>
+
+  <section id="research" class="fr-explain">
+    <h2>Where this comes from</h2>
+    <p>In my research on <a href="research.html#vision">natural vision</a>, people and monkeys watched movies while we recorded their brain activity and eye movements.
+    What draws the eyes, and how new each view is from one fixation to the next, shapes the brain’s response to every fixation
+    (<a href="https://doi.org/10.1523/JNEUROSCI.0826-26.2026">Raghavan et al., <em>Journal of Neuroscience</em> 2026</a>).
+    To see where you actually look at an image, try my <a href="eyetracking.html">webcam eye tracker</a>.</p>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Low level.</b> The image is shrunk to 256 pixels across and split into brightness, two color-opponent channels (red–green and blue–yellow), and four Gabor orientation channels.
+      Each is built into a 7-level Gaussian pyramid; center–surround maps are differences between fine (center) and coarse (surround) levels.
+      Each map is normalized to favor a single strong peak, and the three feature types are averaged.</li>
+      <li><b>Mid level.</b> The image is shrunk to 200 pixels across, converted to the CIELAB color space, and cut into about 200 SLIC superpixels.
+      Each region gets three scores: its color distance from the regions along the image border (the least different side is ignored, so objects that touch one edge survive),
+      its color contrast with the rest of the image, weighted by size and nearness, and how compact the spread of its color is. Their product is its saliency.</li>
+      <li><b>High level.</b> MediaPipe’s BlazeFace detector finds faces, and its EfficientDet-Lite0 detector finds 80 kinds of object. Each detection adds a Gaussian blob:
+      faces get weight 1, animals 0.6, people 0.55 (centered on where the head should be), and other objects 0.3, scaled by the detector’s confidence.</li>
+      <li><b>Combined.</b> A weighted sum of the three maps (each scaled to 0–1) and a centered Gaussian. The predicted fixations take the highest point, suppress the area around it
+      (inhibition of return), and repeat.</li>
+    </ol>
+    <h3>Limitations</h3>
+    <ul>
+      <li>These are hand-built models for learning, not state-of-the-art predictors. Models trained on eye-tracking data predict real fixations better.</li>
+      <li>The face detector is tuned for faces that are fairly large in the frame; small faces in crowds can be missed. Text is not detected.</li>
+      <li>Where people look also depends on their task: searching for something, or reading a sign, overrides much of what is shown here.</li>
+    </ul>
+    <h3>Further reading</h3>
+    <ul class="fr-refs">
+      <li>Itti, L., Koch, C. &amp; Niebur, E. (1998). A model of saliency-based visual attention for rapid scene analysis. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, 20(11), 1254–1259. <a href="https://doi.org/10.1109/34.730558">doi:10.1109/34.730558</a></li>
+      <li>Cheng, M.-M., Mitra, N. J., Huang, X., Torr, P. H. S. &amp; Hu, S.-M. (2015). Global contrast based salient region detection. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, 37(3), 569–582. <a href="https://doi.org/10.1109/TPAMI.2014.2345401">doi:10.1109/TPAMI.2014.2345401</a></li>
+      <li>Cerf, M., Harel, J., Einhäuser, W. &amp; Koch, C. (2008). Predicting human gaze using low-level saliency combined with face detection. <em>Advances in Neural Information Processing Systems</em>, 20.</li>
+      <li>Judd, T., Ehinger, K., Durand, F. &amp; Torralba, A. (2009). Learning to predict where humans look. <em>IEEE International Conference on Computer Vision</em>, 2106–2113. <a href="https://doi.org/10.1109/ICCV.2009.5459462">doi:10.1109/ICCV.2009.5459462</a></li>
+      <li>Kümmerer, M., Bethge, M. &amp; Wallis, T. S. A. (2022). DeepGaze III: Modeling free-viewing human scanpaths with deep learning. <em>Journal of Vision</em>, 22(5), 7. <a href="https://doi.org/10.1167/jov.22.5.7">doi:10.1167/jov.22.5.7</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  Vinay Raghavan · Dept. of Biomedical Engineering, City College of New York
+  <ul class="links">
+      <li><a href="mailto:vinaysraghavan@gmail.com">email</a></li>
+      <li><a href="https://scholar.google.com/citations?user=uYoQgFgAAAAJ">google scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-4387-0781">orcid</a></li>
+      <li><a href="https://github.com/vinaysraghavan">github</a></li>
+      <li><a href="https://www.linkedin.com/in/vinaysraghavan">linkedin</a></li>
+      <li><a href="Vinay_Raghavan_CV.pdf">cv (pdf)</a></li>
+    </ul>
+</footer>
+
+</body>
+</html>

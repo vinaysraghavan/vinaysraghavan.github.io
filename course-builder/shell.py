@@ -19,7 +19,7 @@ NAV = [("research.html", "research"), ("publications.html", "publications"), ("t
 SECTION = {"dsp.html": "teaching.html", "rsn.html": "teaching.html", "ml.html": "teaching.html", "neuro.html": "teaching.html",
            "eyetracking.html": "tools.html", "speech.html": "tools.html",
            "glimpse.html": "tools.html", "playground.html": "tools.html",
-           "frp.html": "tools.html"}
+           "frp.html": "tools.html", "saliency.html": "tools.html"}
 
 # (href, label) for the row of pill links in the footer; hrefs without a scheme are site paths.
 FOOTER_LINKS = [("mailto:vinaysraghavan@gmail.com", "email"),
