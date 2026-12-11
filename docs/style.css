@@ -147,11 +147,29 @@ h2 {
   align-items: center;
   gap: 0.75rem;
 }
+/* Section headings end in a short wave that trails off into a rule. The wave cycles through four shapes
+   (echoing the hero wave) so neighboring sections look different. The ::after is masked: the wave shape on the
+   left in the accent color, then a 1px line in the rule color. */
+:root {
+  --wave-spikes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 16'%3E%3Cpath d='M1 8 H10 L14 4 L18 12 L22 2 L26 14 L30 5 L34 11 L38 8 H63' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --wave-sine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 16'%3E%3Cpath d='M1 8 H12 C15 8 16 3 19 3 C22 3 23 13 26 13 C29 13 30 3 33 3 C36 3 37 13 40 13 C43 13 44 8 47 8 H63' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --wave-blips: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 16'%3E%3Cpath d='M1 8 H12 L16 3 L20 13 L24 8 H32 C35 8 36 4 39 4 C42 4 43 12 46 12 C49 12 50 8 53 8 H63' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --wave-damped: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 16'%3E%3Cpath d='M1 8 H6 L10 1 L14 15 L18 3 L22 13 L26 5 L30 11 L34 7 L38 9 L42 8 H63' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+h2 { --wave: var(--wave-spikes); }
+section:nth-of-type(4n+2) h2 { --wave: var(--wave-sine); }
+section:nth-of-type(4n+3) h2 { --wave: var(--wave-blips); }
+section:nth-of-type(4n) h2 { --wave: var(--wave-damped); }
 h2::after {
   content: "";
   flex: 1;
-  height: 1px;
-  background: var(--rule);
+  min-width: 5rem;
+  height: 1rem;
+  background: linear-gradient(to right, var(--accent) 4rem, var(--rule) 4rem);
+  -webkit-mask: var(--wave) left center / 4rem 1rem no-repeat,
+                linear-gradient(var(--rule), var(--rule)) right center / calc(100% - 4rem + 1px) 1px no-repeat;
+          mask: var(--wave) left center / 4rem 1rem no-repeat,
+                linear-gradient(var(--rule), var(--rule)) right center / calc(100% - 4rem + 1px) 1px no-repeat;
 }
 
 h3 {
