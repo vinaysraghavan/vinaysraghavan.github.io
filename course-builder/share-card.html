@@ -121,11 +121,20 @@
     <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M16 90 H36"/><path d="M50 90 H74"/><path d="M90 90 H110"/><path d="M124 90 H144"/></g></svg>
 </template>
 
+<template id="movement">
+  <svg viewBox="0 0 160 100"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+    <rect x="12" y="20" width="28" height="50" rx="6" stroke="currentColor"/>
+    <path class="acc" d="M50 50 H58 L62 36 L67 62 L72 34 L77 60 L82 36 L87 62 L92 36 L97 60 L102 38 L106 50 H114"/>
+    <path stroke="currentColor" d="M118 50 H124 L126 84 L130 84 L132 18 L136 50 H150" opacity="0.8"/>
+    <path stroke="currentColor" d="M50 90 H150" opacity="0.35"/></g></svg>
+</template>
+
 <script>
   const CARDS = {
     speech: ["Tool · runs in your browser", "Speech analyzer", "See how your voice breaks down into frequencies, pitch, formants, words, and phonemes.", "speech"],
     eyetracking: ["Tool · runs in your browser", "Webcam eye tracker", "Record where you look with only your webcam, then find your fixations and saccades.", "eye"],
     frp: ["Tool · runs in your browser", "Fixation-related potentials", "Separate the overlapping brain responses to each fixation, and see what averaging gets wrong.", "frp"],
+    movement: ["Tool · runs in your browser", "Movement analysis", "Record your phone’s motion sensors: steps, gait, tremor, posture, turns, and jumps.", "movement"],
     saliency: ["Tool · runs in your browser", "Saliency maps", "What draws the eye in a picture: low-level contrast, mid-level regions, and faces and objects.", "saliency"],
     glimpse: ["Tool · runs in your browser", "Glimpsed and masked speech", "Mix two voices and hear which moments of speech survive the overlap.", "glimpse"],
     playground: ["Tool · runs in your browser", "Signal playground", "Generate, filter, and resample signals, and see what every step does.", "playground"],
