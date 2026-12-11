@@ -10,7 +10,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const S = {
   data: null,            // { eeg, events, label }
   res: null,             // fit results
-  view: { q: 0, c: 0, t: 100, base: true },
+  view: { q: 0, c: 0, t: 100, base: false },
   stale: false,
 };
 
@@ -327,7 +327,7 @@ async function runCompare() {
     const { eeg, events } = await getReal();
     status('#fr-c-status', 'Fitting…'); await new Promise(r => setTimeout(r, 20));
     // Fixed settings, the same as the estimator's defaults.
-    C.pp ??= preprocess(eeg, { hp: 0.5, lp: 40, fsOut: 100 });
+    C.pp ??= preprocess(eeg, { hp: 0.5, lp: 40, fsOut: 100, reref: true });
     const pp = C.pp, bad = (C.bad ??= badSamples(pp, 150)), fs = pp.fs, lmin = Math.round(-0.2 * fs), lmax = Math.round(0.8 * fs);
     const spec = Object.fromEntries(C_TYPES.map(t => [t, { use: true, covs: t === 'saccade' && C.amp ? ['saccade_amp_deg'] : [] }]));
     const preds = makePredictors(events, fs, pp.data[0].length, spec);
@@ -335,7 +335,7 @@ async function runCompare() {
     const avgs = preds.map(p => (p.cov ? null : epochAverage(pp.data, bad, p.idx, lmin, lmax)));
     const times = Array.from({ length: lmax - lmin + 1 }, (_, l) => ((lmin + l) / fs) * 1000);
     C.lat ??= { dotFix: latency(events, 'dot', 'fixation'), sacFix: latency(events, 'saccade', 'fixation', 150) };
-    const msg = `${preds.filter(p => !p.cov).map(p => `${p.idx.length} ${p.type}s`).join(', ')}; plain averages and one regression for all of them, from the same cleaned data (high-pass 0.5 Hz, low-pass 40 Hz, ridge 0.01, window −200 to 800 ms, baseline −100 to 0 ms). The model explains ${fmt(100 * fit.best.ev, 1)}% of held-out EEG.`;
+    const msg = `${preds.filter(p => !p.cov).map(p => `${p.idx.length} ${p.type}s`).join(', ')}; plain averages and one regression for all of them, from the same cleaned data (high-pass 0.5 Hz, low-pass 40 Hz, ridge 0.01, average reference, window −200 to 800 ms, no baseline correction). The model explains ${fmt(100 * fit.best.ev, 1)}% of held-out EEG.`;
     C.fits[key] = { preds, fit, avgs, times, msg };
     const sel = $('#fr-c-chan');
     if (sel.disabled) { sel.innerHTML = pp.chans.map((ch, i) => `<option value="${i}">${esc(ch)}</option>`).join(''); sel.disabled = false; C.c = Math.max(0, pp.chans.indexOf('Oz')); sel.value = C.c; }
@@ -346,12 +346,11 @@ async function runCompare() {
   // The checkbox may have changed while fitting; catch up if it did.
   if (C.fits[key] && !C.fits[C.amp ? 'amp' : 'plain']) runCompare();
 }
-function baseline(y, times) { let s = 0, k = 0; times.forEach((t, l) => { if (t < 0 && t >= -100 && Number.isFinite(y[l])) { s += y[l]; k++; } }); const m = k ? s / k : 0; return Float64Array.from(y, v => v - m); }
 function drawCompare() {
   const F = C.fits[C.amp ? 'amp' : 'plain']; if (!F) return;
   status('#fr-c-status', F.msg);
   const { preds, fit, avgs, times } = F, pp = C.pp, c = C.c, small = innerWidth < 600, { dotFix, sacFix } = C.lat;
-  const curves = preds.map((p, q) => ({ p, est: baseline(fit.trf[q][c], times), avg: avgs[q] ? baseline(avgs[q][c], times) : null }));
+  const curves = preds.map((p, q) => ({ p, est: fit.trf[q][c], avg: avgs[q] ? avgs[q][c] : null }));
   const rms = (a, b) => Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / a.length);
   const bands = { dot: [dotFix[0], dotFix[2]], saccade: [sacFix[0], sacFix[2]], fixation: [-sacFix[2], -sacFix[0]] };
   $('#fr-c-amp-fig').hidden = !C.amp;
