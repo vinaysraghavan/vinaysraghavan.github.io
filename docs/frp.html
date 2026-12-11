@@ -82,8 +82,6 @@
             <p class="fr-note">The model has one unknown per channel per time step, so fewer samples make it faster. 100 Hz is plenty for these responses.</p></div>
           <div class="fr-field"><label for="fr-rej">Leave out data beyond (µV)</label><input type="number" id="fr-rej" value="150" min="0" step="10">
             <p class="fr-note">Stretches where any channel goes past this (blinks, movement) are dropped from the fit, with 100 ms either side. 0 keeps everything.</p></div>
-          <div class="fr-field fr-check"><label><input type="checkbox" id="fr-reref" checked> Average reference</label>
-            <p class="fr-note">Subtracts the mean of these 33 channels at each moment. The recording is already referenced to the average of all 129, so this changes little.</p></div>
         </div>
       </details>
       <details class="fr-params" open>
@@ -116,7 +114,7 @@
       <div class="fr-controls">
         <label>Response <select id="fr-r-pred"></select></label>
         <label>Channel <select id="fr-r-chan"></select></label>
-        <label class="fr-inline"><input type="checkbox" id="fr-r-base"> Baseline-correct</label>
+        <label class="fr-inline"><input type="checkbox" id="fr-r-base" checked> Baseline-correct</label>
       </div>
       <p class="fr-note" id="fr-pred-desc"></p>
 
@@ -165,7 +163,7 @@
 
   <section id="real" class="fr-explain">
     <h2>Averaging vs regression on real data</h2>
-    <p>The <a href="#step-data">recording</a> has a simple, fixed kind of overlap. A dot appears; about 200 ms later the eyes start a saccade; a few tens of milliseconds after that they land and a fixation begins. Blinks come at their own times, and their artifact is several times bigger than any brain response. Averaging the EEG around any one of these events also averages the responses to the others, at whatever delay they usually follow or precede it. Regression with all four event types in one model credits each part of the EEG to the event that caused it. It can do this because the delays vary from trial to trial, and because the small corrective saccades and fixations have no dot before them.</p>
+    <p>In this <a href="#step-data">recording</a>, events come in a fixed order: the dot appears, the eyes start moving about 200 ms later, and they land 20–75 ms after that. Blinks happen on their own. An average around one event also picks up the responses to the others. Regression fits all four at once and gives each part of the EEG to the event that caused it.</p>
     <div class="fr-controls">
       <label>Channel <select id="fr-c-chan" disabled><option>Oz</option></select></label>
       <label class="fr-inline"><input type="checkbox" id="fr-c-amp" disabled> Let the saccade response grow with saccade amplitude</label>
@@ -173,19 +171,19 @@
     <div class="fr-two even">
       <figure class="fr-fig">
         <canvas id="fr-c-dot" role="img" aria-label="Response locked to the dot appearing: plain average compared with regression"></canvas>
-        <figcaption><b>Dot appearing.</b> Shaded: when the eyes land on it (middle 80% of trials).</figcaption>
+        <figcaption><b>Dot appears.</b> Shaded: when the eyes land.</figcaption>
       </figure>
       <figure class="fr-fig">
         <canvas id="fr-c-saccade" role="img" aria-label="Response locked to saccade onset: plain average compared with regression"></canvas>
-        <figcaption><b>Saccade onset.</b> Shaded: when the fixation that ends it begins.</figcaption>
+        <figcaption><b>Saccade starts.</b> Shaded: when the eyes land.</figcaption>
       </figure>
       <figure class="fr-fig">
         <canvas id="fr-c-fixation" role="img" aria-label="Response locked to fixation onset: plain average compared with regression"></canvas>
-        <figcaption><b>Fixation onset.</b> Shaded: when the saccade into it began. For fixations on a new dot, the dot appeared 200–290 ms before time 0.</figcaption>
+        <figcaption><b>Fixation starts.</b> Shaded: when the saccade began.</figcaption>
       </figure>
       <figure class="fr-fig">
         <canvas id="fr-c-blink" role="img" aria-label="Response locked to blink onset: plain average compared with regression"></canvas>
-        <figcaption><b>Blink onset</b> (when the eye tracker loses the pupil). Its scale differs from the other plots.</figcaption>
+        <figcaption><b>Blink starts.</b> Note the larger scale.</figcaption>
       </figure>
       <figure class="fr-fig" id="fr-c-amp-fig" hidden>
         <canvas id="fr-c-ampc" role="img" aria-label="Change in the saccade response per standard deviation of saccade amplitude"></canvas>
@@ -195,48 +193,45 @@
     <div class="fr-legend" id="fr-c-legend"></div>
     <p id="fr-c-status" class="fr-status" role="status" aria-live="polite">Loading…</p>
     <p id="fr-c-sum" class="fr-note"></p>
-    <p>Things to look for:</p>
+    <h3>What to look for</h3>
     <ul>
-      <li><b>Oz, saccade vs fixation.</b> The average locked to the saccade looks like a delayed copy of the one locked to the fixation. Most of it is the fixation’s visual response to the new view (the <i>lambda response</i>, about 100 ms after the eyes land), arriving 20–75 ms after the saccade starts. The regression gives that response to the fixation, where it starts rising sooner after the eyes land, and leaves the saccade with a smaller, mostly negative response around 80 ms.</li>
-      <li><b>Oz or Pz, locked to the dot.</b> Right when the eyes move, the average dips and then has extra positivity, up to about 600 ms. The regression’s dot response is smaller there: that part belonged to the saccade and the fixation.</li>
-      <li><b>Fp1 or Fp2, saccade vs fixation.</b> Over the front of the head the two regression responses come out large and opposite. This is the model’s weak spot. The eyes land only 20–75 ms after they start moving, and with the large eye-movement artifacts here, the model can’t tell well which of the two caused what. Their sum is reliable; the split is not. Removing eye artifacts with ICA first, as is standard, helps.</li>
-      <li><b>Fp1, blink.</b> The biggest signal in the recording, around 35 µV, and it starts just before time 0: the lid begins to close before the eye tracker loses the pupil. Blinks don’t follow other events at a fixed delay, so here the average and the regression nearly agree. Modelling them still matters: with blinks in the model it predicts about three times as much of the held-out EEG (12% instead of 4%), and their artifact stays out of the other responses.</li>
-      <li><b>Tick the saccade amplitude box.</b> Its effect at the back of the head is small, and the model predicts held-out EEG slightly worse with it (see the line under the plots): with 280 saccades, it adds more noise than signal here.</li>
+      <li><b>Oz, saccade and fixation.</b> The two averages look alike, because both contain the brain’s response to the new view. Regression gives that response to the fixation.</li>
+      <li><b>Oz or Pz, dot.</b> The average dips when the eyes move and stays higher afterwards. Regression removes most of that: it belonged to the saccade and the fixation.</li>
+      <li><b>Fp1, saccade and fixation.</b> Regression gives them large, opposite responses. Over the front of the head, where eye artifacts are big, the two events are too close together to separate. Trust their sum, not the split.</li>
+      <li><b>Fp1, blink.</b> About 35 µV, the biggest signal here. Average and regression agree, because blinks don’t line up with other events. Still, adding blinks triples how much of the EEG the model predicts (from 4% to 12%).</li>
+      <li><b>Saccade amplitude.</b> Tick the box: the effect is small, and predictions get slightly worse.</li>
     </ul>
-    <p>The model is only as good as the events in it. Leave an event type out (in <a href="#step-model">step 2</a>, untick it) and the regression has nothing to credit that event’s response to; the others’ responses then drift back toward their plain averages.</p>
   </section>
 
   <section id="try" class="fr-explain">
     <h2>Things to try</h2>
     <ul>
-      <li><b>Untick blink</b> and estimate again. Prediction accuracy drops from a mean correlation of 0.29 to 0.20. Fp1 goes from the best-predicted channel (r = 0.66) to an ordinary one: blink artifacts are the most predictable thing in this EEG.</li>
-      <li><b>Untick saccade</b> instead. Prediction barely changes (0.29 to 0.28). A fixation follows each saccade so closely that the data can hardly tell their responses apart.</li>
-      <li><b>Set the ridge penalty to cross-validation.</b> It picks 0.01, the default: with hundreds of events of each type, a light penalty is enough.</li>
-      <li><b>Add saccade amplitude</b> as a covariate for saccades. Look at its response over the back of the head and over the front: bigger eye movements change both the visual response and the electrical artifacts from the eyes.</li>
-      <li><b>Look at the plain average locked to the fixation at Pz</b> (baseline correction is off by default). It climbs by about 3 µV before time 0: the saccade and, for new dots, the dot’s response are already under way.</li>
+      <li><b>Untick blink</b> in step 2 and estimate again. Accuracy falls from r = 0.31 to 0.21, mostly over the front of the head.</li>
+      <li><b>Untick saccade</b> instead. Accuracy barely changes (0.31 to 0.30): saccades and fixations are too close together to tell apart.</li>
+      <li><b>Set the ridge penalty to cross-validation.</b> It picks 0.01, the default.</li>
+      <li><b>Turn baseline correction off</b> and look at the fixation average at Pz. It rises by about 4 µV before time 0, because the saccade and the dot’s response are already under way.</li>
     </ul>
   </section>
 
   <section id="research" class="fr-explain">
     <h2>Where this comes from</h2>
-    <p>This is the approach I use to study fixation-related brain activity in two settings. In <a href="research.html#reading">natural reading</a>, people read sentences while we recorded EEG and eye movements; the text-, speech-, and meaning-related features of each fixated word were encoded concurrently in fixation-locked EEG (<a href="https://doi.org/10.1016/j.isci.2025.112798">Raghavan &amp; Parra, <em>iScience</em> 2025</a>). In <a href="research.html#vision">natural vision</a>, people and monkeys watched movies while we recorded scalp and intracranial EEG and eye movements; novelty from one fixation to the next, measured with a deep network, modulated fixation-related responses in both species (<a href="https://doi.org/10.1523/JNEUROSCI.0826-26.2026">Raghavan et al., <em>Journal of Neuroscience</em> 2026</a>).</p>
+    <p>I use this method in two projects. In <a href="research.html#reading">reading</a>, the spelling, sound and meaning of each word shape the EEG after the eyes land on it (<a href="https://doi.org/10.1016/j.isci.2025.112798">Raghavan &amp; Parra, <em>iScience</em> 2025</a>). In <a href="research.html#vision">natural vision</a>, how new each view is shapes the response to each fixation, in people and monkeys (<a href="https://doi.org/10.1523/JNEUROSCI.0826-26.2026">Raghavan et al., <em>Journal of Neuroscience</em> 2026</a>).</p>
   </section>
 
   <section id="how">
     <h2>How it works</h2>
     <ol>
-      <li><b>Clean.</b> Channels are filtered with zero-phase Butterworth filters (2nd-order high-pass and 4th-order low-pass, each run forward and backward), optionally re-referenced to the average, and resampled. Stretches past the rejection threshold are marked bad, with 100 ms either side.</li>
-      <li><b>Build the predictors.</b> Each event type gets an <i>intercept</i> predictor (1 at every onset) and one predictor per chosen covariate (that event’s z-score at its onset). Each predictor is copied once for every time lag in the window, so the model has one unknown per predictor per lag per channel.</li>
-      <li><b>Fit.</b> The responses are the ridge-regression solution w = (XᵀX + λI)⁻¹XᵀY, solved for all channels at once, with bad samples left out. The matrices are built directly from the event list, without ever writing down the full design matrix. Covariate responses are “per standard deviation”, and each intercept response is for an event with average covariates.</li>
-      <li><b>Validate.</b> For each penalty λ, each contiguous fold of the recording is predicted from a model fit to the rest. The prediction’s correlation with the EEG and the share of variance it explains are worked out exactly from per-fold sums, without predicting sample by sample. When cross-validation chooses the penalty, it uses variance explained, because correlation ignores scale and so can’t tell when a penalty shrinks the responses. The final fit uses all the data.</li>
-      <li><b>Compare.</b> The plain average uses the same cleaned data, events and window, skipping bad samples. Baseline correction, off by default, subtracts the mean over the window before 0 ms (or −100 ms to 0 if the window starts earlier).</li>
+      <li><b>Clean.</b> Each channel is filtered (zero-phase Butterworth) and resampled. Stretches past the rejection threshold are dropped, with 100 ms either side.</li>
+      <li><b>Model.</b> Each event type gets one response shape per channel over the chosen window. A covariate adds a second shape that scales with the event’s value (as a z-score).</li>
+      <li><b>Fit.</b> Ridge regression, w = (XᵀX + λI)⁻¹XᵀY, for all channels at once.</li>
+      <li><b>Validate.</b> Each stretch of the recording is predicted from a fit to the rest. When cross-validation picks the penalty, it uses variance explained.</li>
+      <li><b>Compare.</b> The plain average uses the same data, events and window. Baseline correction subtracts the mean of the 100 ms before time 0.</li>
     </ol>
     <h3>Limitations</h3>
     <ul>
-      <li>The model is linear: it assumes overlapping responses simply add up, and that covariates scale responses in a straight line. Nonlinear (spline) covariates, as in the unfold toolbox, aren’t included.</li>
-      <li>Eye movements also create electrical artifacts from the eyeball and eyelids, which are large over the front of the head. Clean them with ICA before using this tool, or treat frontal channels with caution.</li>
-      <li>The fit runs in your browser. Long windows at high sampling rates with many predictors (more than about a thousand unknowns per channel) get slow.</li>
-      <li>This is a tool for learning and exploring data, not a replacement for a full analysis pipeline with statistics across participants.</li>
+      <li>The model is linear: overlapping responses are assumed to add up.</li>
+      <li>Eye artifacts were not removed, so treat frontal channels with caution.</li>
+      <li>One participant: this is for learning, not a full analysis.</li>
     </ul>
     <h3>Further reading</h3>
     <ul class="fr-refs">
