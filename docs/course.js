@@ -132,6 +132,12 @@
   function legend(ctx, items, right, top) {
     ctx.font = '11px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    /* A translucent panel behind the legend, so it stays readable over data. */
+    if (items.length) {
+      const tw = Math.max(...items.map(([label]) => ctx.measureText(label).width)) + 34;
+      ctx.save(); ctx.globalAlpha = 0.82; ctx.fillStyle = C.bg;
+      ctx.fillRect(right - tw, top, tw, items.length * 15 + 2); ctx.restore();
+    }
     items.forEach(([label, color, dash], i) => {
       const y = top + 8 + i * 15;
       ctx.fillStyle = C.muted; ctx.fillText(label, right - 26, y);

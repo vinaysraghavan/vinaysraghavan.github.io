@@ -24,23 +24,23 @@
   "date": "2026-12-10"
  },
  "dsp.html": {
-  "sha": "e9c7e0e7ac92e634",
-  "date": "2026-12-10"
+  "sha": "ee851bcf2f98addc",
+  "date": "2026-12-11"
  },
  "rsn.html": {
-  "sha": "8ff7cf27dce7807d",
-  "date": "2026-12-10"
+  "sha": "54a230d5ce581748",
+  "date": "2026-12-11"
  },
  "ml.html": {
-  "sha": "17b63aeef10574f6",
-  "date": "2026-12-10"
+  "sha": "b548f1b99503c0d1",
+  "date": "2026-12-11"
  },
  "neuro.html": {
-  "sha": "b66aaab3b0de3769",
+  "sha": "e8b4e9e5b84de030",
   "date": "2026-12-11"
  },
  "ling.html": {
-  "sha": "8d9a0f92475488c8",
+  "sha": "1d615738b04745be",
   "date": "2026-12-11"
  },
  "tools.html": {

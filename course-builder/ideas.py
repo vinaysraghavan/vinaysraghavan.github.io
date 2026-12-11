@@ -34,9 +34,10 @@ DSP = {
   "noiseshape": (
     "On simple or quiet signals, rounding error follows the signal and sounds like distortion. A little random dither turns it into steady, benign noise, "
     "and noise shaping pushes that noise toward frequencies where it matters less.",
-    "Which gives the least noise below 1 kHz: plain rounding, dither, or noise shaping? Why?",
-    "Noise shaping. It feeds the rounding error back through a filter that pushes the noise spectrum toward high frequencies. "
-    "The total noise power is actually larger, but much less of it lands at low frequencies."),
+    "At 3 bits, which leaves less error below 1 kHz: dither alone, or dither with noise shaping? Why?",
+    "Dither with noise shaping, by about 7 dB in the demo. It feeds each rounding error back and subtracts it from the next sample, "
+    "which pushes the error spectrum toward high frequencies. The total error power is actually larger (overall SNR about 3 dB worse), "
+    "but much less of it lands below 1 kHz. Plain rounding also leaves little error there, but that error is distortion (harmonics), not benign noise."),
   "lti": (
     "A system is linear if scaling and adding inputs scales and adds the outputs, and time-invariant if delaying the input simply delays the output. "
     "Together, these mean that one measurement, the impulse response, predicts the output for every input.",
@@ -96,7 +97,7 @@ DSP = {
     "The transition band becomes about half as wide, and the delay of (N − 1)/2 samples roughly doubles. The stopband attenuation is set by the window, not the length."),
   "firshapes": (
     "Other filter shapes are built from lowpass prototypes: a highpass is an all-pass minus a lowpass, and a bandpass is the difference of two lowpasses. "
-    "Every linear-phase filter delays all frequencies by the same (N − 1)/2 samples.",
+    "A symmetric (linear-phase) filter with N taps delays all frequencies by the same (N − 1)/2 samples.",
     "A 101-tap linear-phase bandpass filter runs at f<sub>s</sub> = 1000 Hz. What is its delay?",
     "(101 − 1)/2 = 50 samples, which is 50 ms, at every frequency."),
   "iir": (
@@ -360,7 +361,7 @@ ML = {
     "No. With an extra center you can always do at least as well, so the best cost never increases with k. That is why you look for an elbow, rather than the minimum."),
   "gmm": (
     "A Gaussian mixture models data as coming from several Gaussians with their own means, shapes, and weights. "
-    "EM alternates soft assignment (each point's responsibility to each component) with refitting each component, and every iteration raises the likelihood.",
+    "EM alternates soft assignment (each point's responsibility to each component) with refitting each component, and no iteration can lower the likelihood.",
     "How does k-means relate to a Gaussian mixture?",
     "k-means is the limit of EM for a mixture with equal weights and equal, round covariances shrinking to zero. Soft assignments become hard, and the M-step becomes taking means."),
   "mlp": (
@@ -381,7 +382,7 @@ ML = {
     "The difference is in the variance, or power, which a linear function of raw samples cannot measure."),
   "conv1d": (
     "A convolution layer slides the same small filter across the whole signal, so it can detect a pattern wherever it occurs. "
-    "Its weights are an FIR filter learned from data; trained to detect a known shape in white noise, it converges toward the matched filter.",
+    "Its weights are an FIR filter learned from data; trained to detect a known shape in white noise, it learns a filter close to the matched filter.",
     "A 1-D CNN has 3 layers, each with kernel length 9 and no pooling or dilation. How many input samples does one output depend on (its receptive field)?",
     "Each layer adds 8 samples: 1 + 3 × 8 = 25 samples."),
   "forecast": (
@@ -527,15 +528,15 @@ NEURO = {
 LING = {
   "zipf": (
     "A few words are extremely common and most are rare: the r-th most frequent word occurs roughly 1/r as often as the most frequent (Zipf’s law). "
-    "Vocabulary keeps growing as you read more (Heaps’ law), so any model will meet words it has never seen, and about half the distinct words in a text occur only once.",
+    "Vocabulary keeps growing as you read more (Heaps’ law), so any model will meet words it has never seen, and often half or more of the distinct words in a text occur only once.",
     "The most common word in a corpus occurs 60,000 times. Under Zipf’s law, about how often does the 10th most common word occur? And the 1,000th?",
     "f ∝ 1/r, so the 10th occurs about 60,000/10 = 6,000 times and the 1,000th about 60,000/1,000 = 60 times."),
   "bpe": (
     "Byte-pair encoding starts from single characters and repeatedly merges the most frequent adjacent pair into a new token. "
     "Common words end up as one token and rare words as a few familiar pieces, so the model never meets a truly unknown word. More merges mean a bigger vocabulary but shorter sequences.",
     "The corpus is “low low low lower newest newest”. With end-of-word marks _, which pair does BPE merge first?",
-    "Counting pairs over all words: (l, o) occurs 4 times (three “low” plus “lower”), as does (o, w); (w, _) 3 times; (e, s), (s, t), (t, _) twice each. "
-    "The first merge is l+o (or o+w; ties are broken by a fixed rule), giving the token “lo”."),
+    "Counting pairs over all words: (l, o) and (o, w) occur 4 times each (three “low” plus “lower”); (w, _) and (w, e) 3 times each (“lower” once, “newest” twice); the other pairs in “newest” twice each. "
+    "The first merge is l+o or o+w, a tie broken by a fixed rule (for example, alphabetical order picks l+o, giving the token “lo”)."),
   "editdist": (
     "The edit distance between two strings is the fewest insertions, deletions, and substitutions that turn one into the other. "
     "Dynamic programming finds it by filling a table where each cell, the distance between two prefixes, comes from its three neighbors, so the cost is the product of the lengths instead of exponential.",
@@ -543,9 +544,9 @@ LING = {
     "“cat” → “cut” is 1 (substitute a with u). “cat” → “act” is 2: for example, substitute c→a and a→c. (Allowing a transposition as one edit would make it 1.)"),
   "spell": (
     "A noisy-channel corrector picks the word w that maximizes P(w) × P(typo | w): how common the word is, times how likely that typo is from it. "
-    "Edit distance gives the candidates and a simple error model; the frequency prior breaks ties, and the balance between them decides corrections that are close calls.",
+    "Edit distance gives the candidates and a simple error model (in the demo, each edit multiplies the chance of the typo by 2 to the minus penalty); the frequency prior breaks ties, and the balance between them decides corrections that are close calls.",
     "“acress” is one edit from “actress”, “across”, “acres”, and “access”. If all edits are equally likely, which correction does the model choose, and what could change its mind?",
-    "With equal error probabilities, the prior decides: the most frequent word, “across”. A better error model (some letters are confused more often, like c/t adjacent errors) or context (“the acress won an award”) could favor “actress”."),
+    "With equal error probabilities, the prior decides: the most frequent word, “across”. A better error model (some typos, such as dropping a letter or hitting a neighboring key, are much more common than others) or context (“the acress won an award”) could favor “actress”."),
   "ngram": (
     "An n-gram model predicts each word from the previous n − 1 words, estimating the probability by counting. "
     "Higher orders capture more context but see each context fewer times: on a small text they soon stop improving on new sentences, and their samples start copying the training text word for word.",
@@ -558,6 +559,7 @@ LING = {
     "(0 + 1)/(10 + 1,000) ≈ 0.001. Add-one gives almost all the probability mass of a rare context to unseen words, which is why smaller k or interpolation works better."),
   "entropy": (
     "Entropy measures uncertainty in bits. With 26 letters and a space all equally likely, each letter would carry log₂ 27 ≈ 4.75 bits; real text needs far fewer because letters and words are predictable from context. "
+    "Shannon (1951), using people as predictors, estimated roughly 0.6 to 1.3 bits per letter for English. "
     "Estimates made on the same text a model was fitted to are too low, because long contexts are mostly seen once; held-out text gives an honest estimate.",
     "A source emits A with probability 1/2 and B and C with probability 1/4 each. What is its entropy?",
     "H = ½·1 + ¼·2 + ¼·2 = 1.5 bits per symbol."),
@@ -588,7 +590,7 @@ LING = {
     "Either “her” is a determiner and “duck” a noun (her pet duck) or “her” is a pronoun and “duck” a verb (she ducked). Each word alone is ambiguous, but the two readings fix both tags together."),
   "cfg": (
     "A context-free grammar builds phrases from smaller phrases with rules such as NP → NP PP. "
-    "The CKY algorithm finds every phrase that can cover every span of words, from short spans to the whole sentence. Prepositional phrases can attach in many places, so the number of parses grows very fast.",
+    "The CKY algorithm finds every phrase that can cover every span of words, from short spans to the whole sentence. Prepositional phrases can attach in many places, so the number of parses grows very fast: 2, 5, 14, 42 for one to four phrases after the object (the Catalan numbers).",
     "“I saw the man with the telescope” has two parses. What does each one mean?",
     "Verb attachment: I used the telescope to see the man. Noun attachment: I saw the man who had the telescope."),
   "pcfg": (
@@ -605,7 +607,8 @@ LING = {
     "Each dependency must be held in memory from the first word until its partner arrives. "
     "Center-embedded sentences keep many dependencies open at once and make them long, which is why they are hard to read; languages tend to order words so that dependencies stay short.",
     "In “the rat the cat chased died”, which dependencies are open while reading “cat”?",
-    "Two: “rat” is waiting for its verb (“died”), and “cat” is waiting for its verb (“chased”). In the right-branching “the cat chased the rat that died”, no more than one or two are ever open."),
+    "Three: “rat” is waiting for its verb (“died”), “cat” is waiting for its verb (“chased”), and the relative clause still has to attach back to “rat” (through “chased”). "
+    "In the right-branching “the cat chased the rat that died”, no more than two are ever open."),
   "cooc": (
     "Words that appear in similar contexts tend to have similar meanings. Counting each word’s neighbors gives it a vector, and cosine similarity compares them. "
     "Raw counts are dominated by common words; positive pointwise mutual information keeps only contexts that occur more often than chance.",
@@ -618,14 +621,14 @@ LING = {
     "The offset woman − man is small compared with the vector for “king”, so the result is still closest to “king”. Analogy tests exclude the three input words, which makes them look better than the geometry alone would."),
   "w2v": (
     "Skip-gram learns word vectors by predicting each word’s neighbors, pushing real word–context pairs together and random pairs apart (negative sampling). "
-    "It ends up close to factorizing a shifted PMI matrix, so prediction and counting learn much the same thing.",
+    "At its optimum it implicitly factorizes a PMI matrix shifted by log 5 (Levy & Goldberg, 2014), so prediction and counting learn much the same thing.",
     "With 5 negative samples per true pair and a window of 2 on each side, how many dot products does skip-gram compute for each word in the text?",
     "4 context words × (1 true + 5 negative) = 24 dot products per word."),
   "attention": (
     "Attention lets each word build its representation from the others: its query is compared with every word’s key, a softmax turns the scores into weights, and the output is the weighted sum of their values. "
     "The weights depend on the content, so the same pronoun can attend to different words in different sentences.",
     "Scores for three words are 2, 1, and 0. What are the softmax weights? What happens if all scores are doubled?",
-    "e², e¹, e⁰ normalized: about 0.67, 0.24, 0.09. Doubling gives 0.87, 0.12, 0.02: sharper. This is why scores are scaled by 1/√d."),
+    "e², e¹, e⁰ normalized: about 0.67, 0.24, 0.09. Doubling gives 0.87, 0.12, 0.02: sharper. Dot products grow with the vector size d, so transformers divide them by √d to keep the softmax from becoming almost all-or-nothing."),
   "cohort": (
     "As a word is heard, the set of words that match it so far (the cohort) shrinks until only one is left at the uniqueness point. "
     "The entropy of the cohort measures how uncertain the listener is, and the surprisal of each sound measures how unexpected it is; both predict the brain’s response to speech. "
@@ -639,7 +642,7 @@ LING = {
     "A model with onsets only predicts held-out EEG with r = 0.10; adding surprisal gives r = 0.11. Is the surprisal response real?",
     "Possibly: small gains are typical for EEG. It needs a test, such as comparing across participants or against shuffled surprisal values, to show the gain is more than chance."),
   "bleu": (
-    "BLEU compares a candidate with reference translations by the share of its 1- to 4-word sequences found in a reference (clipped so that repeats cannot score twice), times a penalty for being too short. "
+    "BLEU compares a candidate with reference translations: for n = 1 to 4, the share of its n-word sequences found in a reference (clipped so that repeats cannot score twice), combined by a geometric mean and multiplied by a penalty for being too short. "
     "It rewards matching words and order, but not meaning: a good paraphrase can score low and a scrambled sentence can keep its single-word matches.",
     "The candidate “the the the the” is compared with the reference “the cat is on the mat”. What is its clipped 1-gram precision?",
     "“the” appears twice in the reference, so only 2 of the 4 candidate words count: 2/4 = 0.5."),

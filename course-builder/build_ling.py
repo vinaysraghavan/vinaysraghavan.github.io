@@ -22,8 +22,7 @@ x, segs = 0, []
 for i, n in enumerate(WORDS):
     if x + n > 256:
         break
-    y = 12 if i % 7 != 6 else 12
-    segs.append(f"M{x} {y} L{x + n} {y}")
+    segs.append(f"M{x} 12 L{x + n} 12")
     x += n + 5
 WAVE = " ".join(segs)
 
@@ -49,7 +48,11 @@ build(DOCS, "ling.html", head, foot, WEEKS,
   readings=['D. Jurafsky &amp; J. H. Martin, <a href="https://web.stanford.edu/~jurafsky/slp3/"><em>Speech and Language Processing</em></a>, 3rd edition draft (main text, free online)',
             'J. Eisenstein, <em>Introduction to Natural Language Processing</em> (deeper treatment of the algorithms)',
             'S. Bird, E. Klein &amp; E. Loper, <a href="https://www.nltk.org/book/"><em>Natural Language Processing with Python</em></a> (free online, for the labs)',
-            "Selected papers for weeks 4, 8, 11, and 12: surprisal and reading times, dependency length, speech and EEG, and bias in embeddings"],
+            "Selected papers. Week 4: J. Hale (2001), “A probabilistic Earley parser as a psycholinguistic model”; N. J. Smith &amp; R. Levy (2013), “The effect of word predictability on reading time is logarithmic”. "
+            "Week 8: E. Gibson (1998), “Linguistic complexity: locality of syntactic dependencies”; R. Futrell, K. Mahowald &amp; E. Gibson (2015), “Large-scale evidence of dependency length minimization in 37 languages”. "
+            "Week 10: O. Levy &amp; Y. Goldberg (2014), “Neural word embedding as implicit matrix factorization”; A. Vaswani et al. (2017), “Attention is all you need”. "
+            "Week 11: M. P. Broderick et al. (2018), “Electrophysiological correlates of semantic dissimilarity reflect the comprehension of natural, narrative speech”; C. Brodbeck, L. E. Hong &amp; J. Z. Simon (2018), “Rapid transformation from auditory to linguistic representations of continuous speech”. "
+            "Week 12: K. Papineni et al. (2002), “BLEU: a method for automatic evaluation of machine translation”; T. Bolukbasi et al. (2016), “Man is to computer programmer as woman is to homemaker?”; H. Gonen &amp; Y. Goldberg (2019), “Lipstick on a pig”"],
   project=dict(
     goal="Use a computational model to answer a question about language, and test it honestly.",
     about="""Students pick a question and a public dataset, write a one-page proposal in week 11, use the week 13 classes as supervised work sessions,

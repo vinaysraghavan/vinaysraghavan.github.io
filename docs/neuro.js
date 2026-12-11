@@ -19,19 +19,22 @@
     for (let i = 0; i < a.length; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; }
     return sab / Math.sqrt(saa * sbb || 1);
   }
-  /* Solve A x = b by Gaussian elimination with partial pivoting (A: array of rows; copied). */
-  function solve(A, b) {
-    const n = b.length, M = A.map((row, i) => [...row, b[i]]);
+  /* Solve A x = b for one or more right-hand sides bs, by Gaussian elimination with partial pivoting (A: array of rows; copied). */
+  function solveMany(A, bs) {
+    const n = A.length, m = bs.length, M = A.map((row, i) => Float64Array.from([...row, ...bs.map(b => b[i])]));
     for (let c = 0; c < n; c++) {
       let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
       [M[c], M[p]] = [M[p], M[c]];
-      const d = M[c][c] || 1e-12;
-      for (let r = c + 1; r < n; r++) { const f = M[r][c] / d; if (f) for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+      const d = M[c][c] || 1e-12, Mc = M[c];
+      for (let r = c + 1; r < n; r++) { const Mr = M[r], f = Mr[c] / d; if (f) for (let k = c; k < n + m; k++) Mr[k] -= f * Mc[k]; }
     }
-    const x = new Array(n).fill(0);
-    for (let r = n - 1; r >= 0; r--) { let s = M[r][n]; for (let k = r + 1; k < n; k++) s -= M[r][k] * x[k]; x[r] = s / (M[r][r] || 1e-12); }
-    return x;
+    return range(m, q => {
+      const x = new Array(n).fill(0);
+      for (let r = n - 1; r >= 0; r--) { let s = M[r][n + q]; for (let k = r + 1; k < n; k++) s -= M[r][k] * x[k]; x[r] = s / (M[r][r] || 1e-12); }
+      return x;
+    });
   }
+  const solve = (A, b) => solveMany(A, [b])[0];
   /* Ridge regression: columns of X (array of Float64Arrays, one per feature) → weights. */
   function ridge(X, y, lam = 0, idx = null) {
     const P = X.length, A = range(P, () => new Array(P).fill(0)), b = new Array(P).fill(0);
@@ -56,7 +59,10 @@
       for (let it = 0; it < 200; it++) {
         const w = new Float64Array(p);
         for (let i = 0; i < p; i++) { let s = 0; for (let j = 0; j < p; j++) s += Cv[i][j] * v[j]; w[i] = s; }
-        const nrm = Math.hypot(...w) || 1; lam = nrm; v = Array.from(w, x => x / nrm);
+        const nrm = Math.hypot(...w) || 1, nv = Array.from(w, x => x / nrm);
+        let d = 0; for (let i = 0; i < p; i++) d = Math.max(d, Math.abs(nv[i] - v[i]));
+        lam = nrm; v = nv;
+        if (d < 1e-7) break; /* converged */
       }
       vecs.push(v); vals.push(lam);
       for (let i = 0; i < p; i++) for (let j = 0; j < p; j++) Cv[i][j] -= lam * v[i] * v[j];
@@ -73,6 +79,13 @@
   }
   const reseed = { type: 'button', label: '↻ Run again', click: T => { T.seed = (T.seed || 1) + 1; T.draw(); } };
   const rng = (T, k = 1) => mulberry32((T.seed || 1) * 7919 + k);
+  /* Cache a slow computation on the tool, keyed by the settings it depends on, so that other controls redraw quickly.
+     Keeps the last few results per name, so toggling a control back and forth is instant. */
+  const memo = (T, name, key, fn) => {
+    const c = (T.memo = T.memo || {}), list = (c[name] = c[name] || []), hit = list.find(e => e.key === key);
+    if (hit) return hit.v;
+    const v = fn(); list.unshift({ key, v }); if (list.length > 4) list.pop(); return v;
+  };
   const pal = () => [C.accent, C.c2, C.c3, C.ink, C.muted];
   const vline = (c, X, Y, x, y0, y1, color, dash = [4, 3], w = 1.25) => { c.strokeStyle = color; c.lineWidth = w; c.setLineDash(dash); seg(c, X(x), Y(y0), X(x), Y(y1)); c.setLineDash([]); };
   const hline = (c, X, Y, y, x0, x1, color, dash = [4, 3], w = 1.25) => { c.strokeStyle = color; c.lineWidth = w; c.setLineDash(dash); seg(c, X(x0), Y(y), X(x1), Y(y)); c.setLineDash([]); };
@@ -114,8 +127,8 @@
       { k: 'w', type: 'range', label: 'Pulse duration', min: 2, max: 200, step: 1, v: 100, f: v => v + ' ms' },
     ],
     canvases: [
-      { id: 'v', label: 'Membrane potential (mV) during and after a current pulse (dashed: the steady-state level IR and one time constant τ after onset)', h: 220 },
-      { id: 'i', label: 'Injected current (pA)', h: 80 },
+      { id: 'v', label: 'Membrane potential (mV) during and after a current pulse, from rest at −70 mV. Grey dashed line: rest + IR, the level a long pulse approaches. Teal dashed marker: one time constant τ after onset, where the voltage has covered 63% of the way', h: 220 },
+      { id: 'i', label: 'Injected current (pA) vs. time (ms)', h: 80 },
     ],
     draw: (s, cv, T) => {
       const tauM = s.R * s.Cm / 1000, dV = s.I * s.R / 1000, t0 = 20, t1 = t0 + s.w, tmax = 320, EL = -70;
@@ -128,7 +141,9 @@
         after: (c, X, Y) => { hline(c, X, Y, EL + dV, t0, tmax, C.muted); if (t0 + tauM < t1) vline(c, X, Y, t0 + tauM, EL, EL + dV * (1 - 1 / Math.E), C.c2); },
       });
       plot(cv.i, { xlim: [0, tmax], ylim: [Math.min(0, s.I) - 20, Math.max(0, s.I) + 20], ny: 2, series: [{ x: t, y: t.map(x => (x >= t0 && x < t1 ? s.I : 0)), color: C.c2, step: true }] });
-      T.out.textContent = `τ = RC = ${round(tauM, 1)} ms. Steady change IR = ${round(dV, 1)} mV; by the end of the pulse the membrane reaches ${round(100 * (1 - Math.exp(-s.w / tauM)), 0)}% of it.`;
+      const frac = 1 - Math.exp(-s.w / tauM);
+      T.out.textContent = `τ = RC = ${round(tauM, 1)} ms (R sets how far, R and C together set how fast). Steady change IR = ${round(dV, 1)} mV; by the end of the ${s.w}-ms pulse the membrane reaches ${round(100 * frac, 0)}% of it` +
+        (frac < 0.9 ? ', because the pulse is too short for the membrane to charge (shorter than about 2τ).' : '.');
     },
   };
 
@@ -140,8 +155,8 @@
       { k: 'temp', type: 'range', label: 'Temperature', min: 0, max: 40, step: 1, v: 37, f: v => v + ' °C' },
     ],
     canvases: [
-      { id: 'line', label: 'Equilibrium potentials of each ion (Nernst) and the resting potential (Goldman–Hodgkin–Katz), in mV', h: 120 },
-      { id: 'k', label: 'Resting potential and E_K as extracellular potassium changes (log scale, 1–140 mM)', h: 210 },
+      { id: 'line', label: 'Equilibrium potential of each ion (Nernst, dashed) and the resting potential (Goldman–Hodgkin–Katz, solid), in mV. Fixed concentrations (mM, inside/outside): K⁺ 140/varied, Na⁺ 15/145, Cl⁻ 10/110', h: 130 },
+      { id: 'k', label: 'Resting potential (solid) and E_K (dashed) as extracellular K⁺ changes (log scale, 1–140 mM); dot = current setting', h: 210 },
     ],
     draw: (s, cv, T) => {
       const RTF = 8.314 * (273.15 + s.temp) / 96485 * 1000, Ki = 140, Nao = 145, Nai = 15, Clo = 110, Cli = 10;
@@ -149,18 +164,20 @@
       const ghk = Ko => RTF * Math.log((Ko + s.pNa * Nao + s.pCl * Cli) / (Ki + s.pNa * Nai + s.pCl * Clo));
       const V = ghk(s.Ko), marks = [['E_K', EK(s.Ko), C.c2], ['E_Cl', ECl, C.c3], ['E_Na', ENa, C.muted], ['V_rest', V, C.accent]];
       plot(cv.line, {
-        xlim: [-130, 90], ylim: [0, 1], yticks: [], xlabel: 'mV',
-        after: (c, X, Y) => marks.forEach(([n, v, col], i) => { vline(c, X, Y, v, 0.05, 0.75, col, n === 'V_rest' ? [] : [4, 3], n === 'V_rest' ? 2.5 : 1.5); label(c, `${n} ${round(v, 0)}`, X(v), Y(0.78 + 0.0 * i) - (i % 2) * 12, col, 'center'); }),
+        xlim: [-140, 90], ylim: [0, 1], yticks: [], xlabel: 'membrane potential (mV)',
+        /* Label rows: E_K and E_Na share the bottom row (always far apart), E_Cl and V_rest each get their own, since they can sit within a few mV of each other. */
+        after: (c, X, Y) => marks.forEach(([n, v, col], i) => { vline(c, X, Y, v, 0.02, 0.45, col, n === 'V_rest' ? [] : [4, 3], n === 'V_rest' ? 2.5 : 1.5); label(c, `${n} ${round(v, 0)}`, X(v), Y(0.5) - [0, 1, 0, 2][i] * 13, col, 'center'); }),
       });
       const lx = linspace(0, Math.log10(140), 120);
       plot(cv.k, {
-        xlim: [0, Math.log10(140)], ylim: [-130, 20], xlabel: '[K⁺]out (mM)', ylabel: 'mV', xticks: [0, Math.log10(2), Math.log10(5), 1, Math.log10(20), Math.log10(50), 2], xfmt: v => round(10 ** v, 0),
+        xlim: [0, Math.log10(140)], ylim: [-140, 20], xlabel: 'extracellular K⁺ (mM)', ylabel: 'mV', xticks: [0, Math.log10(2), Math.log10(5), 1, Math.log10(20), Math.log10(50), 2], xfmt: v => round(10 ** v, 0),
         series: [{ x: lx, y: lx.map(l => EK(10 ** l)), color: C.c2, dash: [5, 4] }, { x: lx, y: lx.map(l => ghk(10 ** l)) }],
         legend: [['E_K (Nernst)', C.c2, [5, 4]], ['V_rest (GHK)', C.accent]],
         after: (c, X, Y) => { c.fillStyle = C.accent; c.beginPath(); c.arc(X(Math.log10(s.Ko)), Y(V), 4, 0, TAU); c.fill(); },
       });
       T.out.textContent = `At ${s.temp} °C, RT/F = ${round(RTF, 1)} mV. E_K = ${round(EK(s.Ko), 1)} mV, E_Na = ${round(ENa, 1)} mV, E_Cl = ${round(ECl, 1)} mV. ` +
-        `Resting potential = ${round(V, 1)} mV, ${round(V - EK(s.Ko), 1)} mV above E_K.`;
+        `Resting potential = ${round(V, 1)} mV, ${round(Math.abs(V - EK(s.Ko)), 1)} mV ${V >= EK(s.Ko) ? 'above' : 'below'} E_K` +
+        (Math.abs(V - EK(s.Ko)) < 5 ? ': close to E_K, because K⁺ dominates the permeability.' : ': the other ions, weighted by their permeabilities, pull it away from E_K.');
     },
   };
 
@@ -168,23 +185,26 @@
   TOOLS.hhgates = {
     controls: [{ k: 'V', type: 'range', label: 'Clamp step to', min: -90, max: 60, step: 5, v: 0, f: v => v + ' mV' }],
     canvases: [
-      { id: 'inf', label: 'Steady-state gate opening vs. voltage: m (Na⁺ activation), h (Na⁺ inactivation), n (K⁺ activation)', half: true, h: 210 },
-      { id: 'tau', label: 'Gate time constants (ms) vs. voltage: m is several times faster than h and n', half: true, h: 210 },
-      { id: 'g', label: 'Voltage clamp: conductances (mS/cm²) after stepping from −65 mV at t = 1 ms. Na⁺ = 120 m³h, K⁺ = 36 n⁴', h: 210 },
+      { id: 'inf', label: 'Steady-state opening x∞ (0–1) of each gate vs. voltage: m (Na⁺ activation), h (Na⁺ inactivation), n (K⁺ activation). Dashed = clamp voltage', half: true, h: 210 },
+      { id: 'tau', label: 'Gate time constants τ (ms) vs. voltage: m is several times faster than h and n. Dashed = clamp voltage', half: true, h: 210 },
+      { id: 'g', label: 'Voltage clamp: conductances (mS/cm², fixed scale) after stepping from −65 mV at t = 1 ms. g_Na = 120 m³h, g_K = 36 n⁴', h: 210 },
     ],
     draw: (s, cv, T) => {
       const Vs = linspace(-100, 60, 161), cols = [C.accent, C.c3, C.c2];
       plot(cv.inf, { xlim: [-100, 60], ylim: [0, 1], xlabel: 'mV', series: [mInf, hInf, nInf].map((f, i) => ({ x: Vs, y: Vs.map(f), color: cols[i] })),
         legend: [['m', cols[0]], ['h', cols[1]], ['n', cols[2]]], after: (c, X, Y) => vline(c, X, Y, s.V, 0, 1, C.muted) });
       plot(cv.tau, { xlim: [-100, 60], ylim: [0, 10], xlabel: 'mV', ylabel: 'ms', series: [mTau, hTau, nTau].map((f, i) => ({ x: Vs, y: Vs.map(f), color: cols[i] })),
+        legend: [['τm', cols[0]], ['τh', cols[1]], ['τn', cols[2]]],
         after: (c, X, Y) => vline(c, X, Y, s.V, 0, 10, C.muted) });
       const t = linspace(0, 12, 481), V0 = -65;
       const gate = (f, ft, x) => (x < 1 ? f(V0) : f(s.V) - (f(s.V) - f(V0)) * Math.exp(-(x - 1) / ft(s.V)));
       const gNa = t.map(x => 120 * gate(mInf, mTau, x) ** 3 * gate(hInf, hTau, x)), gK = t.map(x => 36 * gate(nInf, nTau, x) ** 4);
-      const top = Math.max(5, ...gNa, ...gK) * 1.1, pk = gNa.indexOf(Math.max(...gNa));
-      plot(cv.g, { xlim: [0, 12], ylim: [0, top], xlabel: 'time (ms)', series: [{ x: t, y: gNa }, { x: t, y: gK, color: C.c2 }], legend: [['g_Na', C.accent], ['g_K', C.c2]] });
-      T.out.textContent = `At ${s.V} mV: m∞ = ${round(mInf(s.V), 2)}, h∞ = ${round(hInf(s.V), 2)}, n∞ = ${round(nInf(s.V), 2)}; τm = ${round(mTau(s.V), 2)} ms, τh = ${round(hTau(s.V), 1)} ms, τn = ${round(nTau(s.V), 1)} ms. ` +
-        `g_Na peaks at ${round(gNa[pk], 1)} mS/cm² ${round(t[pk] - 1, 2)} ms after the step, then inactivates; g_K climbs to ${round(gK[gK.length - 1], 1)}.`;
+      /* Fixed scale (the largest peak, at +60 mV, is about 46 mS/cm²) so that steps to different voltages can be compared by eye. */
+      const pk = gNa.indexOf(Math.max(...gNa));
+      plot(cv.g, { xlim: [0, 12], ylim: [0, 50], xlabel: 'time (ms)', ylabel: 'mS/cm²', series: [{ x: t, y: gNa }, { x: t, y: gK, color: C.c2 }], legend: [['g_Na', C.accent], ['g_K', C.c2]] });
+      T.out.textContent = `At ${s.V} mV: m∞ = ${round(mInf(s.V), 2)}, h∞ = ${round(hInf(s.V), 3)}, n∞ = ${round(nInf(s.V), 2)}; τm = ${round(mTau(s.V), 2)} ms, τh = ${round(hTau(s.V), 1)} ms, τn = ${round(nTau(s.V), 1)} ms. ` +
+        (s.V <= -65 ? 'This step does not depolarize the membrane, so neither conductance turns on.'
+          : `g_Na peaks at ${round(gNa[pk], 1)} mS/cm² ${round(t[pk] - 1, 2)} ms after the step, then inactivates as h closes; g_K climbs to ${round(gK[gK.length - 1], 1)} mS/cm² and stays there.`);
     },
   };
 
@@ -213,13 +233,13 @@
   TOOLS.hh = {
     controls: [
       { k: 'proto', type: 'select', label: 'Stimulus', v: 'one', opts: [['one', 'One 1-ms pulse'], ['two', 'Two 1-ms pulses'], ['step', 'Sustained step (40 ms)']] },
-      { k: 'amp', type: 'range', label: 'Current', min: 0, max: 60, step: 0.5, v: 10, f: v => v + ' µA/cm²' },
-      { k: 'gap', type: 'range', label: 'Gap between pulses', min: 2, max: 30, step: 0.5, v: 12, f: v => v + ' ms' },
+      { k: 'amp', type: 'range', label: 'Stimulus current', min: 0, max: 60, step: 0.5, v: 10, f: v => v + ' µA/cm²' },
+      { k: 'gap', type: 'range', label: 'Gap between pulse onsets (two pulses only)', min: 2, max: 30, step: 0.5, v: 20, f: v => v + ' ms' },
       { k: 'block', type: 'select', label: 'Drug', v: 'none', opts: [['none', 'None'], ['na', 'Block Na⁺ channels (TTX)'], ['k', 'Block K⁺ channels (TEA)']] },
     ],
     canvases: [
-      { id: 'v', label: 'Membrane potential (mV) of the Hodgkin–Huxley model', h: 220 },
-      { id: 'g', label: 'Gates: m (Na⁺ activation), h (Na⁺ inactivation), n (K⁺ activation)', h: 140 },
+      { id: 'v', label: 'Membrane potential (mV) of the Hodgkin–Huxley model vs. time (ms), starting at rest (−65 mV)', h: 220 },
+      { id: 'g', label: 'Gate openings (0–1): m (Na⁺ activation), h (Na⁺ inactivation), n (K⁺ activation)', h: 140 },
       { id: 'i', label: 'Injected current (µA/cm²)', h: 70 },
     ],
     draw: (s, cv, T) => {
@@ -227,10 +247,15 @@
       plot(cv.v, { xlim: [0, 60], ylim: [-90, 55], xlabel: 'time (ms)', ylabel: 'mV', series: [{ x: out.t, y: out.V }] });
       plot(cv.g, { xlim: [0, 60], ylim: [0, 1], ny: 2, series: [{ x: out.t, y: out.m }, { x: out.t, y: out.h, color: C.c3 }, { x: out.t, y: out.n, color: C.c2 }], legend: [['m', C.accent], ['h', C.c3], ['n', C.c2]] });
       plot(cv.i, { xlim: [0, 60], ylim: [0, Math.max(5, s.amp) * 1.2], ny: 2, series: [{ x: out.t, y: out.I, color: C.c2 }] });
-      const peak = Math.max(...out.V);
-      T.out.textContent = spikes.length
-        ? `${spikes.length} action potential${spikes.length > 1 ? 's' : ''}, first at ${round(spikes[0], 2)} ms, peaking at ${round(peak, 1)} mV.` + (s.proto === 'step' && spikes.length > 1 ? ` Firing rate ≈ ${round(1000 * (spikes.length - 1) / (spikes[spikes.length - 1] - spikes[0]), 0)} Hz.` : '')
-        : `No action potential: the membrane peaks at ${round(peak, 1)} mV and returns to rest.`;
+      const peak = Math.max(...out.V), vEnd = out.V[out.t.findIndex(x => x >= 44)];
+      let note = '';
+      if (s.block === 'na') note = ' With Na⁺ channels blocked there is no positive feedback, so no current can fire a spike.';
+      else if (s.proto === 'two' && spikes.length === 1 && spikes[0] < 5 + s.gap) note = ` The second pulse, ${s.gap} ms after the first, fails: the membrane is still refractory.`;
+      else if (s.proto === 'two' && spikes.length >= 2) note = ' Both pulses fire: the membrane had recovered by the second.';
+      if (s.proto === 'step') note += (spikes.length > 1 ? ` Firing rate ≈ ${round(1000 * (spikes.length - 1) / (spikes[spikes.length - 1] - spikes[0]), 0)} Hz.` : '') + ` Near the end of the step the membrane sits at ${round(vEnd, 1)} mV.`;
+      T.out.textContent = (spikes.length
+        ? `${spikes.length} action potential${spikes.length > 1 ? 's' : ''}, first at ${round(spikes[0], 2)} ms, peaking at ${round(peak, 1)} mV.`
+        : `No action potential: the membrane peaks at ${round(peak, 1)} mV and returns toward rest.`) + note;
     },
   };
 
@@ -253,14 +278,14 @@
   TOOLS.lif = {
     controls: [
       { k: 'I', type: 'range', label: 'Input current', min: 0, max: 5, step: 0.05, v: 2.5, f: v => v + ' nA' },
-      { k: 'noise', type: 'range', label: 'Input noise', min: 0, max: 8, step: 0.5, v: 0, f: v => v + ' mV' },
+      { k: 'noise', type: 'range', label: 'Voltage noise (standard deviation)', min: 0, max: 8, step: 0.5, v: 0, f: v => v + ' mV' },
       { k: 'tau', type: 'range', label: 'Membrane time constant τ', min: 5, max: 50, step: 1, v: 20, f: v => v + ' ms' },
       { k: 'tref', type: 'range', label: 'Refractory period', min: 0, max: 10, step: 0.5, v: 2, f: v => v + ' ms' },
       reseed,
     ],
     canvases: [
-      { id: 'v', label: 'Leaky integrate-and-fire neuron: membrane potential (mV); dashed = threshold. Spikes are drawn as vertical lines', h: 200 },
-      { id: 'fi', label: 'Firing rate vs. input current (f–I curve): line = noise-free formula, dots = simulation at the current noise level', h: 200 },
+      { id: 'v', label: 'Leaky integrate-and-fire neuron: membrane potential (mV), first 300 ms. Rest −70 mV, dashed = threshold (−50 mV), reset to −65 mV. Spikes are drawn as vertical lines', h: 200 },
+      { id: 'fi', label: 'Firing rate (Hz) vs. input current (f–I curve): line = noise-free formula, dots = simulation at the current noise level, dashed = current input', h: 200 },
     ],
     draw: (s, cv, T) => {
       const r = rng(T), sim = lifSim(s.I, s, r), show = 300, ns = Math.round(show / sim.dt);
@@ -273,7 +298,7 @@
         series: [{ x: Is, y: Is.map(I => lifRate(I, s)), color: C.c2 }, { x: pts, y: simR, type: 'dots', r: 3.5 }],
         after: (c, X, Y) => vline(c, X, Y, s.I, 0, top, C.muted) });
       const isi = sim.spikes.slice(1).map((v, i) => v - sim.spikes[i]), cvisi = isi.length > 2 ? Math.sqrt(variance(isi)) / mean(isi) : NaN;
-      T.out.textContent = `Rheobase (Vth − EL)/R = 2 nA. Rate = ${sim.spikes.length} Hz (formula without noise: ${round(lifRate(s.I, s), 1)} Hz)` +
+      T.out.textContent = `Rheobase (V_th − E_L)/R = 20 mV / 10 MΩ = 2 nA. Rate over 1 s = ${sim.spikes.length} Hz (formula without noise: ${round(lifRate(s.I, s), 1)} Hz)` +
         (isi.length > 2 ? `, ISI CV = ${round(cvisi, 2)}.` : '.') + ` Maximum rate = 1/refractory period = ${s.tref ? round(1000 / s.tref, 0) + ' Hz' : 'unlimited'}.`;
     },
   };
@@ -282,12 +307,12 @@
   function fhnFixed(I) { let v = -1.2; for (let k = 0; k < 60; k++) { const f = v - v ** 3 / 3 - (v + FHN.a) / FHN.b + I, df = 1 - v * v - 1 / FHN.b; v -= f / df; } return [v, (v + FHN.a) / FHN.b]; }
   TOOLS.fhn = {
     controls: [
-      { k: 'I', type: 'range', label: 'Input current I', min: 0, max: 1.5, step: 0.01, v: 0 },
-      { k: 'kick', type: 'range', label: 'Initial kick to v', min: 0, max: 2, step: 0.05, v: 0.5 },
+      { k: 'I', type: 'range', label: 'Input current I (dimensionless)', min: 0, max: 1.5, step: 0.01, v: 0 },
+      { k: 'kick', type: 'range', label: 'Initial kick to v, away from rest', min: 0, max: 2, step: 0.05, v: 0.5 },
     ],
     canvases: [
-      { id: 'pp', label: 'Phase plane: v-nullcline (cubic), w-nullcline (straight line), fixed point (ring) and the trajectory from the kicked state', half: true, square: true, h: 280 },
-      { id: 'v', label: 'Voltage-like variable v over time', half: true, h: 280 },
+      { id: 'pp', label: 'Phase plane: v-nullcline (cubic curve), w-nullcline (straight line), fixed point (filled = stable, open = unstable) and the trajectory from the kicked state', half: true, square: true, h: 280 },
+      { id: 'v', label: 'Voltage-like variable v over time (the model is dimensionless)', half: true, h: 280 },
     ],
     draw: (s, cv, T) => {
       const [v0, w0] = fhnFixed(s.I), dt = 0.05, n = 4000;
@@ -297,7 +322,7 @@
       plot(cv.pp, { xlim: [-2.5, 2.5], ylim: [-1, 2.5], xlabel: 'v', ylabel: 'w',
         series: [{ x: V, y: V.map(x => x - x ** 3 / 3 + s.I), color: C.c2 }, { x: V, y: V.map(x => (x + FHN.a) / FHN.b), color: C.c3 }, { x: vv, y: ww, width: 1.5 }],
         after: (c, X, Y) => { c.strokeStyle = C.ink; c.lineWidth = 2; c.beginPath(); c.arc(X(v0), Y(w0), 5, 0, TAU); if (stable) { c.fillStyle = C.ink; c.fill(); } c.stroke(); } });
-      plot(cv.v, { xlim: [0, n * dt], ylim: [-2.5, 2.5], xlabel: 'time', series: [{ x: tv, y: vv }] });
+      plot(cv.v, { xlim: [0, n * dt], ylim: [-2.5, 2.5], xlabel: 'time', ylabel: 'v', series: [{ x: tv, y: vv }] });
       const late = vv.slice(n / 2), osc = Math.max(...late) - Math.min(...late) > 1, spiked = Math.max(...vv) - v0 > 1.5;
       T.out.textContent = `Fixed point at v = ${round(v0, 2)}, w = ${round(w0, 2)}: ${stable ? 'stable (filled)' : 'unstable (open)'}. ` +
         (osc ? 'The neuron fires repetitively: the trajectory settles onto a closed loop (a limit cycle).' : spiked ? 'One spike, then back to rest: the kick crossed the threshold region of the cubic.' : 'No spike: the kick decays back to rest.');
@@ -326,12 +351,12 @@
       { k: 'type', type: 'select', label: 'Synapse', v: 'ampa', opts: [['ampa', 'Excitatory, fast (AMPA)'], ['nmda', 'Excitatory, slow (NMDA, Mg²⁺ block)'], ['gaba', 'Inhibitory (GABA-A, reversal −75 mV)']] },
       { k: 'count', type: 'range', label: 'Input spikes', min: 1, max: 8, step: 1, v: 1 },
       { k: 'gap', type: 'range', label: 'Interval between them', min: 2, max: 60, step: 1, v: 10, f: v => v + ' ms' },
-      { k: 'w', type: 'range', label: 'Synaptic strength (× leak)', min: 0.05, max: 2, step: 0.05, v: 0.3 },
-      { k: 'EL', type: 'range', label: 'Resting potential', min: -90, max: -30, step: 1, v: -70, f: v => v + ' mV' },
+      { k: 'w', type: 'range', label: 'Peak synaptic conductance (× leak conductance)', min: 0.05, max: 2, step: 0.05, v: 0.3 },
+      { k: 'EL', type: 'range', label: 'Resting potential of the cell', min: -90, max: -30, step: 1, v: -70, f: v => v + ' mV' },
     ],
     canvases: [
-      { id: 'v', label: 'Postsynaptic potential (mV): solid = this input; dashed = the single-spike response added up linearly', h: 220 },
-      { id: 'g', label: 'Effective synaptic conductance (relative to the leak; includes the Mg²⁺ block for NMDA)', h: 120 },
+      { id: 'v', label: 'Postsynaptic membrane potential (mV) vs. time (ms): solid = this input; dashed = the single-spike response added up linearly', h: 220 },
+      { id: 'g', label: 'Effective synaptic conductance (× leak conductance; includes the Mg²⁺ block for NMDA) vs. time (ms)', h: 120 },
     ],
     draw: (s, cv, T) => {
       const a = synSim(s, s.count), one = synSim(s, 1), step = a.t[1] - a.t[0];
@@ -341,9 +366,10 @@
       plot(cv.g, { xlim: [0, 250], ylim: [0, Math.max(0.05, ...a.G) * 1.15], ny: 2, series: [{ x: a.t, y: a.G, color: C.c2 }] });
       const pk = a.V.reduce((b, v) => (Math.abs(v - s.EL) > Math.abs(b - s.EL) ? v : b), s.EL) - s.EL;
       const pkL = lin.reduce((b, v) => (Math.abs(v - s.EL) > Math.abs(b - s.EL) ? v : b), s.EL) - s.EL;
-      const drive = SYN[s.type].E - s.EL;
-      T.out.textContent = `Peak change ${pk >= 0 ? '+' : ''}${round(pk, 2)} mV` + (s.count > 1 ? ` (linear sum would give ${pkL >= 0 ? '+' : ''}${round(pkL, 2)} mV)` : '') +
-        `. Driving force at rest: E_syn − V = ${round(drive, 0)} mV.`;
+      const drive = SYN[s.type].E - s.EL, ratio = Math.abs(pkL) > 1e-6 ? pk / pkL : 1;
+      T.out.textContent = `Peak change ${pk >= 0 ? '+' : ''}${round(pk, 2)} mV` + (s.count > 1 ? ` (linear sum would give ${pkL >= 0 ? '+' : ''}${round(pkL, 2)} mV, so summation reaches ${round(100 * ratio, 0)}% of linear)` : '') +
+        `. Driving force at rest: E_syn − V = ${round(drive, 0)} mV` + (Math.abs(drive) < 1 ? ': the synapse opens channels but barely moves the voltage (it can still shunt other inputs).' : drive > 0 ? ', so the synapse depolarizes.' : ', so the synapse hyperpolarizes.') +
+        (s.type === 'nmda' ? ` Mg²⁺ block at rest leaves ${round(100 / (1 + Math.exp(-0.062 * s.EL) / 3.57), 0)}% of NMDA channels unblocked.` : '');
     },
   };
 
@@ -374,11 +400,11 @@
     controls: [
       { k: 'x', type: 'range', label: 'Synapse distance from soma', min: 0, max: 990, step: 10, v: 400, f: v => v + ' µm' },
       { k: 'd', type: 'range', label: 'Dendrite diameter', min: 0.5, max: 6, step: 0.1, v: 2, f: v => v + ' µm' },
-      { k: 'Rm', type: 'range', label: 'Membrane resistivity', min: 2000, max: 50000, step: 1000, v: 20000, f: v => round(v / 1000, 0) + ' kΩ·cm²' },
+      { k: 'Rm', type: 'range', label: 'Membrane resistivity R_m (sets τ = R_m C_m)', min: 2000, max: 50000, step: 1000, v: 20000, f: v => round(v / 1000, 0) + ' kΩ·cm²' },
     ],
     canvases: [
-      { id: 't', label: 'Voltage at the synapse and at the soma after a brief synaptic current (mV)', h: 210 },
-      { id: 'x', label: 'Peak depolarization along the 1-mm dendrite (soma at 0 µm; dashed = synapse)', h: 180 },
+      { id: 't', label: 'Depolarization (mV above rest) at the synapse and at the soma after a brief synaptic current (peak 0.05 nA, 0.5 ms to peak)', h: 210 },
+      { id: 'x', label: 'Peak depolarization (mV) along the 1-mm dendrite, sealed at the far end (soma at 0 µm; dashed = synapse)', h: 180 },
     ],
     draw: (s, cv, T) => {
       const o = cableSim(s), top = Math.max(...o.vSyn, 0.01) * 1.1;
@@ -403,9 +429,9 @@
       reseed,
     ],
     canvases: [
-      { id: 'r', label: 'Spike trains on 30 trials (first 1 s)', h: 200 },
-      { id: 'isi', label: 'Interspike intervals (ms): histogram; dashed = exponential with the same rate', half: true, h: 200 },
-      { id: 'cnt', label: 'Spike counts in the window over 500 trials; dashed = Poisson distribution', half: true, h: 200 },
+      { id: 'r', label: 'Spike trains on 30 trials (first 1 s); each row is one trial, each tick one spike', h: 200 },
+      { id: 'isi', label: 'Interspike intervals (ms) from 200 s of spiking: histogram as probability density; dashed = exponential with the same rate (pure Poisson)', half: true, h: 200 },
+      { id: 'cnt', label: 'Spike counts in the counting window over 500 trials (fraction of trials); dashed = Poisson distribution with the same mean', half: true, h: 200 },
     ],
     draw: (s, cv, T) => {
       const r = rng(T), tr = s.tref / 1000, trains = range(30, () => poissonTrain(r, s.rate, 1, tr));
@@ -419,8 +445,11 @@
       const maxc = Math.max(...counts) + 2, cx = range(maxc + 1, k => k), ch = cx.map(k => counts.filter(c => c === k).length / 500);
       let lp = Math.exp(-s.rate * s.T); const pp = cx.map(k => { const v = lp; lp *= s.rate * s.T / (k + 1); return v; });
       plot(cv.cnt, { xlim: [-0.5, maxc + 0.5], ylim: [0, Math.max(...ch, ...pp) * 1.15], xlabel: 'spike count', series: [{ x: cx, y: ch, type: 'bars', w: 1, alpha: 0.5, color: C.c2 }, { x: cx, y: pp, color: C.ink, dash: [4, 3] }] });
-      const cvi = Math.sqrt(variance(isi)) / mean(isi);
-      T.out.textContent = `Mean count ${round(m, 1)}, variance ${round(vr, 1)}: Fano factor = ${round(vr / m, 2)}. ISI coefficient of variation = ${round(cvi, 2)} (exactly Poisson: both 1).`;
+      const cvi = isi.length > 1 ? Math.sqrt(variance(isi)) / mean(isi) : NaN, ff = m > 0 ? vr / m : NaN;
+      const tooFast = s.tref > 0 && s.tref >= 1000 / s.rate;
+      T.out.textContent = `Mean count ${round(m, 1)}, variance ${round(vr, 1)}: Fano factor = ${Number.isFinite(ff) ? round(ff, 2) : '—'}. ISI coefficient of variation (CV) = ${Number.isFinite(cvi) ? round(cvi, 2) : '—'}. ` +
+        (tooFast ? `The refractory period is as long as the mean interval (${round(1000 / s.rate, 1)} ms), so the neuron cannot fire at ${s.rate} Hz: it fires like a clock at 1/refractory = ${round(1000 / s.tref, 0)} Hz.`
+          : 'A Poisson process gives 1 for both; values below 1 mean more regular than Poisson.');
     },
   };
 
@@ -429,12 +458,12 @@
     controls: [
       { k: 'n', type: 'range', label: 'Trials', min: 1, max: 300, step: 1, v: 20 },
       { k: 'method', type: 'select', label: 'Estimate', v: 'bins', opts: [['bins', 'Histogram (bins)'], ['gauss', 'Gaussian kernel']] },
-      { k: 'w', type: 'range', label: 'Bin width / kernel width', min: 1, max: 150, step: 1, v: 20, f: v => v + ' ms' },
+      { k: 'w', type: 'range', label: 'Bin width (histogram) or standard deviation (Gaussian kernel)', min: 1, max: 150, step: 1, v: 20, f: v => v + ' ms' },
       reseed,
     ],
     canvases: [
-      { id: 'r', label: 'Spike rasters (up to 40 trials shown); shaded = stimulus on', h: 180 },
-      { id: 'p', label: 'Estimated firing rate (Hz); dashed = true rate', h: 220 },
+      { id: 'r', label: 'Spike rasters (up to 40 trials shown); shaded = stimulus on (0.27–0.77 s)', h: 180 },
+      { id: 'p', label: 'Estimated firing rate (Hz), averaged over all trials; dashed = true rate', h: 220 },
     ],
     draw: (s, cv, T) => {
       const r = rng(T), dt = 0.001, n = 1000, rate = range(n, i => psthRate(i * dt));
@@ -443,15 +472,16 @@
       const cnt = new Float64Array(n); trains.forEach(tr => tr.forEach(t => { cnt[Math.min(n - 1, Math.floor(t / dt))]++; }));
       let est;
       if (s.method === 'bins') {
-        const b = s.w; est = range(n, i => { const k0 = Math.floor(i / b) * b; let c = 0; for (let k = k0; k < Math.min(n, k0 + b); k++) c += cnt[k]; return c / (s.n * Math.min(b, n - k0) * dt); });
+        const b = Math.max(1, Math.round(s.w)); est = range(n, i => { const k0 = Math.floor(i / b) * b; let c = 0; for (let k = k0; k < Math.min(n, k0 + b); k++) c += cnt[k]; return c / (s.n * Math.min(b, n - k0) * dt); });
       } else {
-        const sg = s.w, K = range(8 * sg + 1, j => Math.exp(-(((j - 4 * sg) / sg) ** 2) / 2));
+        const sg = Math.max(1, Math.round(s.w)), K = range(8 * sg + 1, j => Math.exp(-(((j - 4 * sg) / sg) ** 2) / 2));
         est = range(n, i => { let c = 0, z = 0; for (let j = 0; j < K.length; j++) { const k = i + j - 4 * sg; if (k >= 0 && k < n) { c += K[j] * cnt[k]; z += K[j]; } } return c / (s.n * dt * z); });
       }
       const t = range(n, i => (i + 0.5) * dt), rms = Math.sqrt(mean(est.map((v, i) => (v - rate[i]) ** 2)));
       plot(cv.p, { xlim: [0, 1], ylim: [0, Math.max(130, Math.min(400, Math.max(...est) * 1.05))], xlabel: 'time (s)', ylabel: 'Hz',
         series: [{ x: t, y: rate, color: C.ink, dash: [4, 3] }, { x: t, y: est, step: s.method === 'bins' }] });
-      T.out.textContent = `${trains.reduce((a, tr) => a + tr.length, 0)} spikes in ${s.n} trial${s.n > 1 ? 's' : ''}. Root-mean-square error vs. the true rate: ${round(rms, 1)} Hz.`;
+      T.out.textContent = `${trains.reduce((a, tr) => a + tr.length, 0)} spikes in ${s.n} trial${s.n > 1 ? 's' : ''}. Root-mean-square error vs. the true rate: ${round(rms, 1)} Hz. ` +
+        (s.method === 'bins' ? `A ${s.w}-ms bin smooths about as much as a Gaussian kernel with SD ${round(s.w / Math.sqrt(12), 1)} ms (same spread).` : `This kernel smooths about as much as ${round(s.w * Math.sqrt(12), 0)}-ms bins (same spread), but without their jagged steps.`);
     },
   };
 
@@ -490,7 +520,7 @@
       { k: 'n', type: 'range', label: 'Trials per stimulus (for the estimate)', min: 5, max: 1000, step: 5, v: 20 },
       reseed,
     ],
-    canvases: [{ id: 'p', label: 'Spike-count distributions for the two stimuli: bars = exact (Poisson), dots = observed in the trials', h: 230 }],
+    canvases: [{ id: 'p', label: 'Probability of each spike count in the window for the two stimuli: bars = exact (Poisson), dots = fraction observed in the trials', h: 230 }],
     draw: (s, cv, T) => {
       const T_ = s.T / 1000, la = s.ra * T_, lb = s.rb * T_, maxn = Math.ceil(Math.max(la, lb) + 5 * Math.sqrt(Math.max(la, lb, 1)) + 3);
       const pois = l => { let p = Math.exp(-l); return range(maxn + 1, k => { const v = p; p *= l / (k + 1); return v; }); };
@@ -503,8 +533,10 @@
         series: [{ x: ks.map(k => k - 0.2), y: pa, type: 'bars', w: 0.4, alpha: 0.45 }, { x: ks.map(k => k + 0.2), y: pb, type: 'bars', w: 0.4, alpha: 0.45, color: C.c2 },
           { x: ks.map(k => k - 0.2), y: ha, type: 'dots', r: 3 }, { x: ks.map(k => k + 0.2), y: hb, type: 'dots', r: 3, color: C.c2 }],
         legend: [['stimulus A', C.accent], ['stimulus B', C.c2]] });
-      T.out.textContent = `Mutual information: exact ${round(mi(pa, pb), 3)} bits; estimated from ${s.n} trials per stimulus ${round(mi(ha, hb), 3)} bits. ` +
-        `An ideal observer picks the right stimulus ${round(100 * acc, 1)}% of the time.`;
+      const ex = mi(pa, pb), es = mi(ha, hb);
+      T.out.textContent = `Mutual information (maximum 1 bit for two stimuli): exact ${round(ex, 3)} bits; estimated from ${s.n} trials per stimulus ${round(es, 3)} bits` +
+        (es - ex > 0.02 ? `, ${round(es - ex, 3)} bits too high (limited-sampling bias). ` : '. ') +
+        `An ideal observer picks the right stimulus ${round(100 * acc, 1)}% of the time (50% = guessing).`;
     },
   };
 
@@ -559,38 +591,46 @@
     return range(nb, i => range(L, j => { const u = (f(j) - (a + i * sp)) * Math.PI / (2 * sp); return Math.abs(u) < Math.PI ? 0.5 * (1 + Math.cos(u)) : 0; }));
   }
   const KB = cosBasis(G_KL, 7, false), HB = cosBasis(G_HL, 7, true);
-  function glmSimulate(x, hfun, r, b0 = Math.log(0.02 * G_DT)) {
-    const n = x.length, y = new Uint8Array(n), hk = range(G_HL, j => hfun((j + 1) * G_DT));
+  /* Bernoulli spiking in 2-ms bins with rate exp(drive). History is summed over the spikes of the last 100 ms only. */
+  function glmSimulate(x, hfun, r, b0 = Math.log(0.02 * G_DT), k = glmTrue.k) {
+    const n = x.length, y = new Uint8Array(n), hk = range(G_HL, j => hfun((j + 1) * G_DT)), recent = [];
     for (let i = 0; i < n; i++) {
-      let g = b0; for (let j = 0; j < G_KL && j <= i; j++) g += glmTrue.k[j] * x[i - j];
-      for (let j = 0; j < G_HL && j < i; j++) if (y[i - 1 - j]) g += hk[j];
-      y[i] = r() < 1 - Math.exp(-Math.exp(g)) ? 1 : 0;
+      let g = b0; for (let j = 0; j < G_KL && j <= i; j++) g += k[j] * x[i - j];
+      while (recent.length && i - 1 - recent[0] >= G_HL) recent.shift();
+      for (const t of recent) g += hk[i - 1 - t];
+      if (r() < 1 - Math.exp(-Math.exp(g))) { y[i] = 1; recent.push(i); }
     }
     return y;
   }
+  /* Design matrix, row-major (n × P): constant, stimulus bases, and (optionally) spike-history bases. */
   function glmDesign(x, y, useH) {
-    const n = x.length, cols = [Float64Array.from({ length: n }, () => 1)];
-    KB.forEach(bk => { const c = new Float64Array(n); for (let i = 0; i < n; i++) { let v = 0; for (let j = 0; j < G_KL && j <= i; j++) v += bk[j] * x[i - j]; c[i] = v; } cols.push(c); });
-    if (useH) HB.forEach(bh => { const c = new Float64Array(n); for (let i = 0; i < n; i++) { let v = 0; for (let j = 0; j < G_HL && j < i; j++) if (y[i - 1 - j]) v += bh[j]; c[i] = v; } cols.push(c); });
-    return cols;
+    const n = x.length, P = 1 + KB.length + (useH ? HB.length : 0), X = new Float64Array(n * P);
+    for (let i = 0; i < n; i++) X[i * P] = 1;
+    KB.forEach((bk, b) => { const nz = range(G_KL, j => j).filter(j => bk[j] > 1e-12); for (let i = 0; i < n; i++) { let v = 0; for (const j of nz) if (j <= i) v += bk[j] * x[i - j]; X[i * P + 1 + b] = v; } });
+    /* Each spike adds the history bases to the bins that follow it. */
+    if (useH) for (let i0 = 0; i0 < n; i0++) if (y[i0]) for (let j = 0; j < G_HL && i0 + 1 + j < n; j++) { const row = (i0 + 1 + j) * P + 1 + KB.length; HB.forEach((bh, b) => { X[row + b] += bh[j]; }); }
+    return { X, P, n };
   }
-  function glmFit(cols, y, n) {
-    const P = cols.length; let w = new Array(P).fill(0); w[0] = Math.log(Math.max(1e-3, mean(Array.from(y.subarray(0, n)))));
+  /* Newton's method on the Poisson log-likelihood, using the first n rows. */
+  function glmFit(D, y, n) {
+    const { X, P } = D; let w = new Array(P).fill(0); w[0] = Math.log(Math.max(1e-3, mean(Array.from(y.subarray(0, n)))));
+    const H = new Float64Array(P * P), g = new Float64Array(P);
     for (let it = 0; it < 25; it++) {
-      const g = new Array(P).fill(0), H = range(P, () => new Array(P).fill(0));
+      H.fill(0); g.fill(0);
       for (let i = 0; i < n; i++) {
-        let eta = 0; for (let p = 0; p < P; p++) eta += w[p] * cols[p][i];
+        const o = i * P; let eta = 0; for (let p = 0; p < P; p++) eta += w[p] * X[o + p];
         const mu = Math.exp(Math.min(eta, 20)), d = y[i] - mu;
-        for (let p = 0; p < P; p++) { const xp = cols[p][i]; if (!xp) continue; g[p] += d * xp; const mx = mu * xp; for (let q = p; q < P; q++) H[p][q] += mx * cols[q][i]; }
+        for (let p = 0; p < P; p++) { const xp = X[o + p]; if (!xp) continue; g[p] += d * xp; const mx = mu * xp; for (let q = p; q < P; q++) H[p * P + q] += mx * X[o + q]; }
       }
-      for (let p = 0; p < P; p++) { for (let q = 0; q < p; q++) H[p][q] = H[q][p]; H[p][p] += 1e-3; }
-      const step = solve(H, g); let mx = 0; step.forEach(v => { mx = Math.max(mx, Math.abs(v)); });
+      const Hm = range(P, p => range(P, q => (q >= p ? H[p * P + q] : H[q * P + p]) + (p === q ? 1e-3 : 0)));
+      const step = solve(Hm, Array.from(g)); let mx = 0; step.forEach(v => { mx = Math.max(mx, Math.abs(v)); });
       const sc = mx > 2 ? 2 / mx : 1; w = w.map((v, p) => v + sc * step[p]);
-      if (mx < 1e-4) break;
+      if (mx < 1e-2) break; /* Newton converges quadratically: the next step would be ~1e-4. */
     }
     return w;
   }
-  const glmLL = (cols, y, w, i0, i1) => { let ll = 0; for (let i = i0; i < i1; i++) { let eta = 0; for (let p = 0; p < w.length; p++) eta += w[p] * cols[p][i]; ll += y[i] * eta - Math.exp(Math.min(eta, 20)); } return ll; };
+  const glmLL = (D, y, w, i0, i1) => { const { X, P } = D; let ll = 0; for (let i = i0; i < i1; i++) { let eta = 0; for (let p = 0; p < P; p++) eta += w[p] * X[i * P + p]; ll += y[i] * eta - Math.exp(Math.min(eta, 20)); } return ll; };
+  const shortISIs = yy => { let c = 0, last = -99; yy.forEach((v, i) => { if (v) { if (i - last <= 1) c++; last = i; } }); return c; };
   TOOLS.glm = {
     controls: [
       { k: 'hist', type: 'select', label: 'Neuron’s spike-history effect', v: 'refr', opts: [['refr', 'Refractory'], ['burst', 'Bursting'], ['adapt', 'Refractory + slow adaptation'], ['none', 'None (Poisson)']] },
@@ -599,27 +639,33 @@
       reseed,
     ],
     canvases: [
-      { id: 'k', label: 'Stimulus filter: dashed = true, solid = fitted', half: true, h: 200 },
-      { id: 'h', label: 'Spike-history effect as a gain on the firing rate (1 = no effect): dashed = true, solid = fitted', half: true, h: 200 },
-      { id: 'r', label: 'Responses to the same 1-s stimulus: 10 trials of the real neuron (top) and 10 from the fitted model (bottom)', h: 230 },
+      { id: 'k', label: 'Stimulus filter (weight on the stimulus at each time before the present): dashed = true, solid = fitted', half: true, h: 200 },
+      { id: 'h', label: 'Spike-history effect as a gain on the firing rate (1 = no effect, 0 = silenced) vs. time after a spike: dashed = true, solid = fitted', half: true, h: 200 },
+      { id: 'r', label: 'Responses to the same new 1-s stimulus: 10 trials of the real neuron (top, dark) and 10 from the fitted model (bottom, orange)', h: 230 },
     ],
     draw: (s, cv, T) => {
-      const r = rng(T), hfun = glmTrue.h[s.hist], ntr = Math.round(s.dur * 1000 / G_DT), nte = Math.round(20000 / G_DT), n = ntr + nte;
-      const x = Float64Array.from({ length: n }, () => randn(r)), y = glmSimulate(x, hfun, r), cols = glmDesign(x, y, s.useH), w = glmFit(cols, y, ntr);
-      const homog = Math.log(Math.max(1e-6, mean(Array.from(y.subarray(0, ntr))))), nsp = y.subarray(ntr).reduce((a, v) => a + v, 0);
-      const ll0 = range(nte, i => y[ntr + i] * homog - Math.exp(homog)).reduce((a, v) => a + v, 0), bits = (glmLL(cols, y, w, ntr, n) - ll0) / (Math.max(1, nsp) * Math.LN2);
+      const hfun = glmTrue.h[s.hist], ntr = Math.round(s.dur * 1000 / G_DT), nte = Math.round(20000 / G_DT), n = ntr + nte, key = [s.hist, s.dur, T.seed || 1].join();
+      /* Training data plus 20 s of held-out data; simulated once per neuron, duration, and seed. */
+      const { x, y } = memo(T, 'data', key, () => { const r = rng(T); const x = Float64Array.from({ length: n }, () => randn(r)); return { x, y: glmSimulate(x, hfun, r) }; });
+      const { w, bits } = memo(T, 'fit', key + ',' + s.useH, () => {
+        const D = glmDesign(x, y, s.useH), w = glmFit(D, y, ntr);
+        const homog = Math.log(Math.max(1e-6, mean(Array.from(y.subarray(0, ntr))))), nsp = y.subarray(ntr).reduce((a, v) => a + v, 0);
+        const ll0 = range(nte, i => y[ntr + i] * homog - Math.exp(homog)).reduce((a, v) => a + v, 0);
+        return { w, bits: (glmLL(D, y, w, ntr, n) - ll0) / (Math.max(1, nsp) * Math.LN2) };
+      });
       const kfit = range(G_KL, j => KB.reduce((a, b, i) => a + w[1 + i] * b[j], 0)), lags = range(G_KL, j => -j * G_DT);
-      plot(cv.k, { xlim: [-(G_KL - 1) * G_DT, 0], ylim: span([glmTrue.k, kfit]), xlabel: 'time before (ms)', series: [{ x: lags, y: glmTrue.k, color: C.ink, dash: [4, 3] }, { x: lags, y: kfit }] });
+      plot(cv.k, { xlim: [-(G_KL - 1) * G_DT, 0], ylim: span([glmTrue.k, kfit]), xlabel: 'time before the present (ms)', series: [{ x: lags, y: glmTrue.k, color: C.ink, dash: [4, 3] }, { x: lags, y: kfit }] });
       const ht = range(G_HL, j => (j + 1) * G_DT), hfit = range(G_HL, j => (s.useH ? HB.reduce((a, b, i) => a + w[1 + KB.length + i] * b[j], 0) : 0));
       const gt = ht.map(t => Math.exp(hfun(t))), gf = hfit.map(Math.exp);
-      plot(cv.h, { xlim: [0, G_HL * G_DT], ylim: [0, Math.max(2, ...gt, ...gf) * 1.1], xlabel: 'time after a spike (ms)', series: [{ x: ht, y: gt, color: C.ink, dash: [4, 3] }, { x: ht, y: gf }] });
-      const frozen = Float64Array.from({ length: 500 }, () => randn(r)), real = range(10, () => glmSimulate(frozen, hfun, r));
+      plot(cv.h, { xlim: [0, G_HL * G_DT], ylim: [0, Math.min(6, Math.max(2, ...gt, ...gf) * 1.1)], xlabel: 'time after a spike (ms)', series: [{ x: ht, y: gt, color: C.ink, dash: [4, 3] }, { x: ht, y: gf }] });
+      const r = rng(T, 3), frozen = Float64Array.from({ length: 500 }, () => randn(r)), real = range(10, () => glmSimulate(frozen, hfun, r));
       const modelH = t => { const j = Math.round(t / G_DT) - 1; return j >= 0 && j < G_HL ? hfit[j] : 0; };
-      const kSave = glmTrue.k; glmTrue.k = kfit; const model = range(10, () => glmSimulate(frozen, modelH, r, w[0])); glmTrue.k = kSave;
+      const model = range(10, () => glmSimulate(frozen, modelH, r, w[0], kfit));
       const toTimes = yy => { const o = []; yy.forEach((v, i) => { if (v) o.push(i * G_DT / 1000); }); return o; };
       raster(cv.r, [...real.map(toTimes), ...model.map(toTimes)], 1, { divider: 10, colorOf: k => (k < 10 ? C.ink : C.accent) });
-      const viol = model.reduce((a, yy) => { let c = 0, last = -99; yy.forEach((v, i) => { if (v) { if (i - last <= 1) c++; last = i; } }); return a + c; }, 0);
-      T.out.textContent = `Held-out data: the model gains ${round(bits, 2)} bits per spike over a constant rate. Model spikes within 2 ms of the previous one (10 trials): ${viol}.`;
+      const vm = model.reduce((a, yy) => a + shortISIs(yy), 0), vr = real.reduce((a, yy) => a + shortISIs(yy), 0);
+      T.out.textContent = `Held-out data: the model gains ${round(bits, 2)} bits per spike over a constant firing rate (higher is better). ` +
+        `Spikes in adjacent 2-ms bins over the 10 trials: model ${vm}, real neuron ${vr}` + (vm > 2 * vr + 3 ? ': the model fires again too soon after a spike, missing the refractory period.' : '.');
     },
   };
 
@@ -628,13 +674,13 @@
   const sig = (x, a, th) => 1 / (1 + Math.exp(-a * (x - th))) - 1 / (1 + Math.exp(a * th));
   TOOLS.ei = {
     controls: [
-      { k: 'P', type: 'range', label: 'External drive to E', min: 0, max: 4, step: 0.05, v: 1.5 },
-      { k: 'wEE', type: 'range', label: 'E → E strength', min: 8, max: 20, step: 0.5, v: 16 },
-      { k: 'tI', type: 'range', label: 'Inhibitory time constant', min: 2, max: 40, step: 1, v: 10, f: v => v + ' ms' },
+      { k: 'P', type: 'range', label: 'External drive to E (dimensionless)', min: 0, max: 4, step: 0.05, v: 1.5 },
+      { k: 'wEE', type: 'range', label: 'E → E coupling strength', min: 8, max: 20, step: 0.5, v: 16 },
+      { k: 'tI', type: 'range', label: 'Inhibitory time constant τ_I (τ_E = 10 ms)', min: 2, max: 40, step: 1, v: 10, f: v => v + ' ms' },
     ],
     canvases: [
-      { id: 't', label: 'Activity of the excitatory (E) and inhibitory (I) populations (Wilson–Cowan model)', half: true, h: 260 },
-      { id: 'pp', label: 'The same activity in the E–I plane: a loop means a rhythm', half: true, square: true, h: 260 },
+      { id: 't', label: 'Activity (fraction of each population firing) of the excitatory (E) and inhibitory (I) populations vs. time (Wilson–Cowan model)', half: true, h: 260 },
+      { id: 'pp', label: 'The same activity in the E–I plane: a closed loop means a rhythm, a spiral into a point means steady activity', half: true, square: true, h: 260 },
     ],
     draw: (s, cv, T) => {
       const dt = 0.05, tmax = 400, n = tmax / dt, tE = 10; let E = 0.1, I = 0.05; const t = [], es = [], is = [];
@@ -645,53 +691,72 @@
       }
       plot(cv.t, { xlim: [0, tmax], ylim: [0, 0.55], xlabel: 'time (ms)', series: [{ x: t, y: es }, { x: t, y: is, color: C.c2 }], legend: [['E', C.accent], ['I', C.c2]] });
       plot(cv.pp, { xlim: [0, 0.55], ylim: [0, 0.55], xlabel: 'E', ylabel: 'I', series: [{ x: es, y: is }] });
-      const half = es.slice(es.length / 2), amp = Math.max(...half) - Math.min(...half);
-      let peaks = []; for (let i = es.length / 2 + 1; i < es.length - 1; i++) if (es[i] > es[i - 1] && es[i] >= es[i + 1] && es[i] > Math.min(...half) + amp / 2) peaks.push(t[i]);
+      const half = es.slice(es.length / 2), lo = Math.min(...half), amp = Math.max(...half) - lo;
+      const peaks = []; for (let i = es.length / 2 + 1; i < es.length - 1; i++) if (es[i] > es[i - 1] && es[i] >= es[i + 1] && es[i] > lo + amp / 2) peaks.push(t[i]);
       const f = peaks.length > 1 ? 1000 * (peaks.length - 1) / (peaks[peaks.length - 1] - peaks[0]) : 0;
       T.out.textContent = amp > 0.02 && f ? `The network oscillates at about ${round(f, 0)} Hz: excitation builds, recruits inhibition, which shuts it down, and the cycle repeats.` : `The network settles to steady activity (E = ${round(es[es.length - 1], 3)}, I = ${round(is[is.length - 1], 3)}).`;
     },
   };
 
+  /* Song, Miller & Abbott (2000)-style additive STDP onto a conductance-based integrate-and-fire neuron, in 1-ms steps.
+     Event-driven: input spike times are drawn in advance, and the potentiation traces decay lazily, so the cost grows with
+     the number of spikes rather than with (inputs × time steps). */
   function stdpSim(s, r) {
-    const N = 100, half = 50, rate = 10, dt = 1, steps = Math.round(s.dur * 1000), gmax = 0.1, tauEx = 5, tauM = 20;
-    const w = new Float64Array(N).fill(gmax * 0.5), Pre = new Float64Array(N), Aplus = 0.005 * gmax, Aminus = Aplus * s.ratio, tp = 20, tm = 20;
-    let v = -70, gEx = 0, Post = 0, nPost = 0; const hist = [], c = s.c, dp = Math.exp(-dt / tp), dm = Math.exp(-dt / tm), de = Math.exp(-dt / tauEx);
+    const N = 100, half = 50, steps = Math.round(s.dur * 1000), gmax = 0.1, tauM = 20, p = 10 / 1000, sc = Math.sqrt(s.c);
+    const Aplus = 0.005 * gmax, Aminus = Aplus * s.ratio, dm = Math.exp(-1 / 20), de = Math.exp(-1 / 5);
+    const pw = Float64Array.from({ length: 2000 }, (_, d) => Math.exp(-d / 20)), dec = d => (d < 2000 ? pw[d] : 0);
+    /* Every input fires at 10 Hz. Group 1 shares common events (each input joins one with probability √c, giving pairwise
+       correlation c) plus independent spikes at 10·(1 − √c) Hz; group 2 is independent. */
+    const evS = [], evI = [], geo = q => 1 + Math.floor(Math.log(1 - r()) / Math.log(1 - q));
+    if (sc > 0) for (let k = geo(p) - 1; k < steps; k += geo(p)) for (let i = 0; i < half; i++) if (r() < sc) { evS.push(k); evI.push(i); }
+    for (let i = 0; i < N; i++) { const q = i < half ? p * (1 - sc) : p; if (q > 0) for (let k = geo(q) - 1; k < steps; k += geo(q)) { evS.push(k); evI.push(i); } }
+    const start = new Int32Array(steps + 1); evS.forEach(k => { start[k + 1]++; }); for (let k = 0; k < steps; k++) start[k + 1] += start[k];
+    const fill = start.slice(0, steps), who = new Int32Array(evS.length); evS.forEach((k, e) => { who[fill[k]++] = evI[e]; });
+    const w = new Float64Array(N).fill(gmax * 0.5), pre = new Float64Array(N), tl = new Int32Array(N), last = new Int32Array(N).fill(-1);
+    let v = -70, gEx = 0, post = 0, nPost = 0; const hist = [], cum = [];
     for (let k = 0; k < steps; k++) {
-      const common = r() < rate * dt / 1000;
-      let spikeInput = 0;
-      for (let i = 0; i < N; i++) {
-        const fire = i < half ? (c > 0 && common ? r() < Math.sqrt(c) : r() < rate * dt / 1000 * (1 - Math.sqrt(c))) || false : r() < rate * dt / 1000;
-        Pre[i] *= dp;
-        if (fire) { spikeInput += w[i]; Pre[i] += Aplus; w[i] = Math.max(0, w[i] - Post * 1); }
+      if (k % 1000 === 0) { hist.push(Array.from(w, x => x / gmax)); cum.push(nPost); }
+      let input = 0;
+      for (let e = start[k]; e < start[k + 1]; e++) {
+        const i = who[e]; if (last[i] === k) continue; last[i] = k;
+        input += w[i];
+        pre[i] = pre[i] * dec(k - tl[i]) + Aplus; tl[i] = k; /* pre-before-post trace */
+        w[i] = Math.max(0, w[i] - post); /* post-before-pre: depress */
       }
-      gEx = gEx * de + spikeInput;
-      v += dt / tauM * (-(v + 70) - gEx * v);
-      Post *= dm;
-      if (v >= -54) { v = -60; nPost++; Post += Aminus; for (let i = 0; i < N; i++) w[i] = Math.min(gmax, w[i] + Pre[i]); }
-      if (k % 1000 === 0) hist.push(Array.from(w, x => x / gmax));
+      gEx = gEx * de + input;
+      v += (-(v + 70) - gEx * v) / tauM; /* leak to −70 mV, excitatory reversal 0 mV; conductances × leak */
+      post *= dm;
+      if (v >= -54) { v = -60; nPost++; post += Aminus; for (let i = 0; i < N; i++) w[i] = Math.min(gmax, w[i] + pre[i] * dec(k - tl[i])); }
     }
-    return { hist, rate: nPost / s.dur, w: Array.from(w, x => x / gmax) };
+    hist.push(Array.from(w, x => x / gmax)); cum.push(nPost);
+    return { hist, cum, rate: nPost / s.dur, w: Array.from(w, x => x / gmax) };
   }
   TOOLS.stdp = {
     controls: [
-      { k: 'c', type: 'range', label: 'Correlation within group 1', min: 0, max: 0.5, step: 0.01, v: 0.2 },
+      { k: 'c', type: 'range', label: 'Correlation between inputs in group 1', min: 0, max: 0.5, step: 0.01, v: 0.2 },
       { k: 'ratio', type: 'range', label: 'Depression / potentiation (A₋/A₊)', min: 0.8, max: 1.6, step: 0.05, v: 1.3 },
       { k: 'dur', type: 'range', label: 'Simulated time', min: 10, max: 300, step: 10, v: 200, f: v => v + ' s' },
       reseed,
     ],
     canvases: [
-      { id: 'win', label: 'STDP rule: weight change vs. timing (post − pre): pre-before-post strengthens, post-before-pre weakens', half: true, h: 220 },
-      { id: 'w', label: 'Weights of 100 inputs over time (fraction of maximum): orange = correlated group 1, teal = independent group 2', half: true, h: 220 },
-      { id: 'f', label: 'Final weights by input', h: 140 },
+      { id: 'win', label: 'STDP rule: weight change (× A₊) vs. timing, post − pre (ms): pre-before-post (right) strengthens, post-before-pre (left) weakens; time constants 20 ms', half: true, h: 220 },
+      { id: 'w', label: 'Weights of the 100 inputs (fraction of maximum) vs. time (s): orange = correlated group 1, teal = independent group 2. All inputs fire at 10 Hz', half: true, h: 220 },
+      { id: 'f', label: 'Final weight of each input (fraction of maximum): inputs 0–49 = group 1, 50–99 = group 2', h: 140 },
     ],
     draw: (s, cv, T) => {
       const dts = linspace(-80, 80, 161);
-      plot(cv.win, { xlim: [-80, 80], ylim: [-1.6, 1.2], xlabel: 'post − pre (ms)', series: [{ x: dts, y: dts.map(d => (d > 0 ? Math.exp(-d / 20) : d < 0 ? -s.ratio * Math.exp(d / 20) : 0)) }] });
-      const o = stdpSim(s, rng(T)), tt = range(o.hist.length, k => k);
-      plot(cv.w, { xlim: [0, Math.max(1, o.hist.length - 1)], ylim: [0, 1], xlabel: 'time (s)',
-        series: range(100, i => ({ x: tt, y: o.hist.map(h => h[i]), color: i < 50 ? C.accent : C.c2, width: 0.8, alpha: 0.45 })) });
-      plot(cv.f, { xlim: [-0.5, 99.5], ylim: [0, 1], xlabel: 'input', ny: 2, series: [{ x: range(50, i => i), y: o.w.slice(0, 50), type: 'bars', w: 1, alpha: 0.6 }, { x: range(50, i => i + 50), y: o.w.slice(50), type: 'bars', w: 1, alpha: 0.6, color: C.c2 }] });
-      T.out.textContent = `Mean final weight: group 1 ${round(mean(o.w.slice(0, 50)), 2)}, group 2 ${round(mean(o.w.slice(50)), 2)}. The output neuron fires at ${round(o.rate, 1)} Hz.`;
+      plot(cv.win, { xlim: [-80, 80], ylim: [-1.6, 1.2], xlabel: 'post − pre (ms)', ylabel: 'Δw / A₊', series: [{ x: dts, y: dts.map(d => (d > 0 ? Math.exp(-d / 20) : d < 0 ? -s.ratio * Math.exp(d / 20) : 0)) }] });
+      const o = memo(T, 'sim', [s.c, s.ratio, s.dur, T.seed || 1].join(), () => stdpSim(s, rng(T))), tt = range(o.hist.length, k => k);
+      plot(cv.w, { xlim: [0, s.dur], ylim: [0, 1], xlabel: 'time (s)',
+        series: range(100, i => ({ x: tt, y: o.hist.map(h => h[i]), color: i < 50 ? C.accent : C.c2, width: 0.8, alpha: 0.45 })),
+        legend: [['group 1 (correlated)', C.accent], ['group 2 (independent)', C.c2]] });
+      plot(cv.f, { xlim: [-0.5, 99.5], ylim: [0, 1], xlabel: 'input number', ny: 2, series: [{ x: range(50, i => i), y: o.w.slice(0, 50), type: 'bars', w: 1, alpha: 0.6 }, { x: range(50, i => i + 50), y: o.w.slice(50), type: 'bars', w: 1, alpha: 0.6, color: C.c2 }] });
+      const m1 = mean(o.w.slice(0, 50)), m2 = mean(o.w.slice(50)), D = s.dur;
+      const verdict = m1 > 0.8 && m2 > 0.8 ? 'Every weight has run to the maximum: potentiation outweighs depression, so there is no competition.'
+        : m1 - m2 > 0.4 ? 'The correlated group has won: its inputs fire together, often cause the output spikes, and so are strengthened, while the independent inputs weaken.'
+          : Math.abs(m1 - m2) < 0.15 ? 'Neither group wins: without correlations to favor one group, the weights spread out at random.' : 'Group 1 is pulling ahead; simulate longer to see where it ends.';
+      const rates = D >= 20 ? ` (${round(o.cum[10] / 10, 1)} Hz in the first 10 s, ${round((o.cum[D] - o.cum[D - 10]) / 10, 1)} Hz in the last 10 s)` : '';
+      T.out.textContent = `Mean final weight: group 1 ${round(m1, 2)}, group 2 ${round(m2, 2)}. The output neuron fires at ${round(o.rate, 1)} Hz overall${rates}. ${verdict}`;
     },
   };
 
@@ -706,8 +771,8 @@
       reseed,
     ],
     canvases: [
-      { id: 'v', label: 'One trial: each neuron votes along its preferred direction, weighted by its response (thin lines); the sum is the population vector (thick). Dashed = true direction', half: true, square: true, h: 280 },
-      { id: 'e', label: 'Decoded vs. true direction, 10 trials at each of 36 directions (diagonal = perfect)', half: true, h: 280 },
+      { id: 'v', label: 'One trial: each neuron votes along its preferred direction, weighted by its response above baseline (thin lines; a neuron firing below baseline votes the opposite way, in a different color); the sum is the population vector (thick). Dashed = true direction', half: true, square: true, h: 280 },
+      { id: 'e', label: 'Decoded vs. true direction (°), 10 trials at each of 36 directions (dashed diagonal = perfect). Neurons: cosine tuning, 5–35 Hz', half: true, h: 280 },
     ],
     draw: (s, cv, T) => {
       const r = rng(T), pd = prefs(s.N, s.mode, rng(T, 8)), b = 20, m = 15, rad = d => d * TAU / 360;
@@ -739,14 +804,15 @@
       reseed,
     ],
     canvases: [
-      { id: 'c', label: 'One trial: spike counts of each neuron, arranged by its preferred stimulus (dashed = expected counts)', half: true, h: 230 },
-      { id: 'p', label: 'Posterior probability of the stimulus given those counts (flat prior); dashed = truth', half: true, h: 230 },
+      { id: 'c', label: 'One trial: spike count of each neuron (stems), arranged by its preferred stimulus; dashed = expected counts (tuning curves: 2–40 Hz)', half: true, h: 230 },
+      { id: 'p', label: 'Posterior probability of each stimulus value (per 1°) given those counts, with a flat prior; dashed = true stimulus', half: true, h: 230 },
     ],
     draw: (s, cv, T) => {
       const r = rng(T), pd = range(s.N, i => i * 360 / s.N), rad = d => d * TAU / 360, base = 2, rmax = 40;
       const f = (th, p) => base + (rmax - base) * Math.exp(s.kappa * (Math.cos(rad(th - p)) - 1)), grid = range(360, d => d);
       const logF = grid.map(th => pd.map(p => Math.log(f(th, p)))), sumF = grid.map(th => pd.reduce((a, p) => a + f(th, p), 0) * s.T);
-      const decodeML = counts => { let best = 0, bl = -Infinity; const lp = grid.map((th, g) => { let l = -sumF[g]; counts.forEach((c, i) => { l += c * logF[g][i]; }); if (l > bl) { bl = l; best = th; } return l; }); return { best, lp, bl }; };
+      /* Log-likelihood on a 1° grid; only neurons that fired contribute to the count term. */
+      const decodeML = counts => { const nz = []; counts.forEach((c, i) => { if (c) nz.push(i); }); let best = 0, bl = -Infinity; const lp = grid.map((th, g) => { let l = -sumF[g]; const lf = logF[g]; for (const i of nz) l += counts[i] * lf[i]; if (l > bl) { bl = l; best = th; } return l; }); return { best, lp, bl }; };
       const counts = pd.map(p => poisson(r, f(s.dir, p) * s.T)), one = decodeML(counts);
       const post = one.lp.map(l => Math.exp(l - one.bl)), Z = post.reduce((a, v) => a + v, 0);
       plot(cv.c, { xlim: [-5, 365], ylim: [0, Math.max(3, ...counts) * 1.15], xticks: range(5, k => k * 90), xlabel: 'preferred stimulus (°)',
@@ -761,49 +827,80 @@
         let x = 0, y = 0; cts.forEach((c, i) => { x += c * Math.cos(rad(pd[i])); y += c * Math.sin(rad(pd[i])); }); e = Math.atan2(y, x) * 360 / TAU - s.dir; errPV.push(((e + 540) % 360) - 180);
       }
       const sd = a => Math.sqrt(mean(a.map(v => v * v)));
-      T.out.textContent = `Over 200 trials, error SD: maximum likelihood ${round(sd(errML), 1)}°, population vector ${round(sd(errPV), 1)}°. Cramér–Rao bound from the Fisher information: ${round(crb, 1)}°.`;
+      const eML = sd(errML), ePV = sd(errPV);
+      T.out.textContent = `Over 200 trials, root-mean-square error: maximum likelihood ${round(eML, 1)}°, population vector ${round(ePV, 1)}°. Cramér–Rao bound from the Fisher information: ${round(crb, 1)}°` +
+        (eML < 1.15 * crb ? ', which maximum likelihood nearly reaches.' : eML > 1.5 * crb ? '. Maximum likelihood falls well short: with so few spikes per trial the bound, which assumes small errors, is too optimistic.' : '.');
     },
   };
 
   /* ═══ Week 10: decoding behavior ═══ */
+  /* Simulated reaching data, made once per seed: hand velocity (smooth noise with a 0.3-s time constant, in units of its SD)
+     in 10-ms steps for 150 s, and the spike counts of 100 cosine-tuned neurons in each step (15 Hz baseline, 5–15 Hz per unit
+     velocity). The last 30 s are always held out for testing, so every setting is scored on the same data. */
+  const LD = { fine: 0.01, total: 15000, test0: 12000, Nmax: 100 };
+  function lindecData(r) {
+    const a = Math.exp(-LD.fine / 0.3), b = Math.sqrt(1 - a * a), vx = new Float64Array(LD.total), vy = new Float64Array(LD.total);
+    for (let i = 1; i < LD.total; i++) { vx[i] = a * vx[i - 1] + b * randn(r); vy[i] = a * vy[i - 1] + b * randn(r); }
+    const cnt = range(LD.Nmax, () => { const pd = TAU * r(), g = 5 + 10 * r(), c = Math.cos(pd), sn = Math.sin(pd); return Uint16Array.from({ length: LD.total }, (_, f) => poisson(r, Math.max(0, 15 + g * (c * vx[f] + sn * vy[f])) * LD.fine)); });
+    return { vx, vy, cnt };
+  }
+  /* Binned counts → sparse design rows (column 0 = constant; column 1 + j·lags + l = neuron j, l bins back), and the normal
+     equations for all 100 neurons. A decoder that uses the first N neurons uses the top-left block of the same matrices. */
+  function lindecGram(D, per, L, ntr) {
+    const nb = Math.floor(LD.total / per), P = 1 + LD.Nmax * L;
+    const bc = D.cnt.map(c => { const o = new Float64Array(nb); for (let i = 0; i < nb; i++) { let m = 0; for (let q = 0; q < per; q++) m += c[i * per + q]; o[i] = m; } return o; });
+    const bv = v => Float64Array.from({ length: nb }, (_, i) => { let m = 0; for (let q = 0; q < per; q++) m += v[i * per + q]; return m / per; });
+    const bx = bv(D.vx), by = bv(D.vy);
+    const rows = range(nb, i => { const idx = [0], val = [1]; for (let j = 0; j < LD.Nmax; j++) for (let l = 0; l < L; l++) { const v = i - l >= 0 ? bc[j][i - l] : 0; if (v) { idx.push(1 + j * L + l); val.push(v); } } return { idx, val }; });
+    const A = new Float64Array(P * P), gx = new Float64Array(P), gy = new Float64Array(P);
+    for (let i = 0; i < ntr; i++) {
+      const { idx, val } = rows[i];
+      for (let a = 0; a < idx.length; a++) { const p = idx[a], xp = val[a], o = p * P; gx[p] += xp * bx[i]; gy[p] += xp * by[i]; for (let c = a; c < idx.length; c++) A[o + idx[c]] += xp * val[c]; }
+    }
+    return { rows, A, gx, gy, P, nb };
+  }
   TOOLS.lindec = {
     controls: [
       { k: 'N', type: 'range', label: 'Neurons recorded', min: 2, max: 100, step: 1, v: 40 },
       { k: 'train', type: 'range', label: 'Training data', min: 5, max: 120, step: 5, v: 60, f: v => v + ' s' },
-      { k: 'bin', type: 'range', label: 'Bin width', min: 20, max: 300, step: 10, v: 50, f: v => v + ' ms' },
-      { k: 'lags', type: 'range', label: 'Past bins used', min: 1, max: 3, step: 1, v: 1 },
+      { k: 'bin', type: 'range', label: 'Bin width (counts are summed over each bin)', min: 20, max: 300, step: 10, v: 50, f: v => v + ' ms' },
+      { k: 'lags', type: 'range', label: 'Bins used per neuron (current + past)', min: 1, max: 3, step: 1, v: 1 },
       reseed,
     ],
     canvases: [
-      { id: 'v', label: 'Horizontal hand velocity on held-out data: dashed = true, solid = decoded from spikes', h: 200 },
-      { id: 'p', label: 'Hand path over 10 s, integrated from the velocity: dashed = true, solid = decoded', half: true, square: true, h: 260 },
-      { id: 'n', label: 'Held-out accuracy (R²) vs. number of neurons, at the current settings', half: true, h: 260 },
+      { id: 'v', label: 'Horizontal hand velocity (in units of its standard deviation) on the first 10 s of held-out data: dashed = true, solid = decoded from spikes', h: 200 },
+      { id: 'p', label: 'Hand path over those 10 s, integrated from the velocity: dashed = true, solid = decoded', half: true, square: true, h: 260 },
+      { id: 'n', label: 'Held-out accuracy (R², 1 = perfect, 0 = no better than the mean) vs. number of neurons at the other current settings; dot = current N', half: true, h: 260 },
     ],
     draw: (s, cv, T) => {
-      const r = rng(T), fine = 0.01, per = Math.round(s.bin / 10), dt = per * fine, ntr = Math.round(s.train / dt), nte = Math.round(30 / dt), n = ntr + nte, nf = n * per;
-      const a = Math.exp(-fine / 0.3), vx = new Float64Array(nf), vy = new Float64Array(nf);
-      for (let i = 1; i < nf; i++) { vx[i] = a * vx[i - 1] + Math.sqrt(1 - a * a) * randn(r); vy[i] = a * vy[i - 1] + Math.sqrt(1 - a * a) * randn(r); }
-      const binMean = v => range(n, i => { let m = 0; for (let q = 0; q < per; q++) m += v[i * per + q]; return m / per; }), bx = binMean(vx), by = binMean(vy);
-      const Nmax = 100, pd = range(Nmax, () => TAU * r()), gains = range(Nmax, () => 5 + 10 * r());
-      const cnt = range(Nmax, j => { const c = Math.cos(pd[j]), sn = Math.sin(pd[j]); return Float64Array.from({ length: n }, (_, i) => { let lam = 0; for (let q = 0; q < per; q++) { const f = i * per + q; lam += Math.max(0, 15 + gains[j] * (c * vx[f] + sn * vy[f])); } return poisson(r, lam * fine); }); });
-      const tx = Array.from(vx.subarray(ntr * per)), ty = Array.from(vy.subarray(ntr * per));
+      const D = memo(T, 'data', T.seed || 1, () => lindecData(rng(T)));
+      const per = Math.round(s.bin / 10), L = s.lags, te0 = Math.ceil(LD.test0 / per), ntr = Math.min(te0, Math.round(s.train * 100 / per)), gkey = [T.seed || 1, per, L, ntr].join();
+      const G = memo(T, 'gram', gkey, () => lindecGram(D, per, L, ntr));
+      const tx = Array.from(D.vx.subarray(te0 * per, G.nb * per)), ty = Array.from(D.vy.subarray(te0 * per, G.nb * per));
+      const trx = Array.from(D.vx.subarray(0, ntr * per)), tryy = Array.from(D.vy.subarray(0, ntr * per));
+      const r2 = (p, t) => 1 - p.reduce((acc, v, i) => acc + (v - t[i]) ** 2, 0) / (variance(t) * t.length || 1);
+      /* Ridge fit (tiny penalty, for numerical stability) using the first N neurons; predictions are held over each bin and scored every 10 ms. */
       const fit = N => {
-        const X = [Float64Array.from({ length: n }, () => 1)];
-        for (let j = 0; j < N; j++) for (let l = 0; l < s.lags; l++) X.push(Float64Array.from({ length: n }, (_, i) => (i - l >= 0 ? cnt[j][i - l] : 0)));
-        const idx = range(ntr, i => i), wx = ridge(X, bx, 1e-4, idx), wy = ridge(X, by, 1e-4, idx);
-        const pr = w => range(nte, i => X.reduce((acc, col, q) => acc + w[q] * col[ntr + i], 0)), hold = p => range(nte * per, f => p[Math.floor(f / per)]);
-        const hx = hold(pr(wx)), hy = hold(pr(wy)), r2 = (p, t) => 1 - p.reduce((acc, v, i) => acc + (v - t[i]) ** 2, 0) / (variance(t) * t.length);
-        return { hx, hy, r2: (r2(hx, tx) + r2(hy, ty)) / 2 };
+        const Pn = 1 + N * L, A = range(Pn, p => range(Pn, q => (q >= p ? G.A[p * G.P + q] : G.A[q * G.P + p])));
+        let tr = 0; for (let p = 0; p < Pn; p++) tr += A[p][p]; for (let p = 0; p < Pn; p++) A[p][p] += 1e-4 * tr / Pn;
+        const [wx, wy] = solveMany(A, [G.gx.subarray(0, Pn), G.gy.subarray(0, Pn)]);
+        const pred = (w, i0, i1) => range(i1 - i0, k => { const { idx, val } = G.rows[i0 + k]; let a = 0; for (let c = 0; c < idx.length && idx[c] < Pn; c++) a += w[idx[c]] * val[c]; return a; });
+        const hold = (p, len) => range(len, f => p[Math.floor(f / per)]);
+        const hx = hold(pred(wx, te0, G.nb), tx.length), hy = hold(pred(wy, te0, G.nb), ty.length);
+        return { hx, hy, r2: (r2(hx, tx) + r2(hy, ty)) / 2, fitR2: () => (r2(hold(pred(wx, 0, ntr), trx.length), trx) + r2(hold(pred(wy, 0, ntr), tryy.length), tryy)) / 2 };
       };
-      const o = fit(s.N), show = Math.min(tx.length, 1000), t = range(show, i => i * fine);
+      const o = fit(s.N), show = Math.min(tx.length, 1000), t = range(show, i => i * LD.fine);
       plot(cv.v, { xlim: [0, 10], ylim: [-3.5, 3.5], xlabel: 'time (s)', series: [{ x: t, y: tx.slice(0, show), color: C.ink, dash: [4, 3] }, { x: t, y: o.hx.slice(0, show) }] });
-      const integ = v => { let c = 0; return v.slice(0, show).map(x => (c += x * fine)); };
+      const integ = v => { let c = 0; return v.slice(0, show).map(x => (c += x * LD.fine)); };
       const P = [integ(tx), integ(ty), integ(o.hx), integ(o.hy)], lim = Math.max(1, ...P.flat().map(Math.abs)) * 1.1;
       plot(cv.p, { xlim: [-lim, lim], ylim: [-lim, lim], xticks: [], yticks: [], series: [{ x: P[0], y: P[1], color: C.ink, dash: [4, 3] }, { x: P[2], y: P[3] }] });
-      const Ns = [2, 5, 10, 20, 50, 100].filter(k => k * s.lags < ntr / 3), r2s = Ns.map(k => fit(k).r2);
-      plot(cv.n, { xlim: [Math.log10(2), Math.log10(100)], ylim: [Math.min(0, ...r2s), 1], xticks: [2, 5, 10, 20, 50, 100].map(Math.log10), xfmt: v => round(10 ** v, 0), xlabel: 'neurons',
-        series: [{ x: Ns.map(Math.log10), y: r2s, color: C.c2 }, { x: Ns.map(Math.log10), y: r2s, type: 'dots', r: 3, color: C.c2 }], after: (c, X, Y) => { c.fillStyle = C.accent; c.beginPath(); c.arc(X(Math.log10(s.N)), Y(o.r2), 4.5, 0, TAU); c.fill(); } });
-      T.out.textContent = `Held-out R² = ${round(o.r2, 2)}, scored every 10 ms with the decoder's output updated once per ${s.bin}-ms bin. ${s.lags * s.N + 1} weights per velocity component, ${ntr} training bins.`;
+      const curve = memo(T, 'curve', gkey, () => { const Ns = [2, 5, 10, 20, 50, 100].filter(k => k * L < ntr / 3); return { Ns, r2s: Ns.map(k => fit(k).r2) }; });
+      const ylo = Math.max(-1, Math.min(0, ...curve.r2s, o.r2));
+      plot(cv.n, { xlim: [Math.log10(2), Math.log10(100)], ylim: [ylo, 1], xticks: [2, 5, 10, 20, 50, 100].map(Math.log10), xfmt: v => round(10 ** v, 0), xlabel: 'neurons (log scale)', ylabel: 'R²',
+        series: [{ x: curve.Ns.map(Math.log10), y: curve.r2s, color: C.c2 }, { x: curve.Ns.map(Math.log10), y: curve.r2s, type: 'dots', r: 3, color: C.c2 }], after: (c, X, Y) => { c.fillStyle = C.accent; c.beginPath(); c.arc(X(Math.log10(s.N)), Y(Math.max(ylo, o.r2)), 4.5, 0, TAU); c.fill(); } });
+      const nw = L * s.N + 1, fr = o.fitR2();
+      T.out.textContent = `Held-out R² = ${round(o.r2, 2)} (on the training data: ${round(fr, 2)}), scored every 10 ms with the decoder's output updated once per ${s.bin}-ms bin. ` +
+        `${nw} weights per velocity component, fitted on ${ntr} training bins` + (fr - o.r2 > 0.15 ? ': too many weights for the data, so the decoder overfits.' : '.');
     },
   };
 
@@ -815,8 +912,8 @@
       reseed,
     ],
     canvases: [
-      { id: 's', label: 'Variance explained by each principal component (%)', half: true, h: 250 },
-      { id: 't', label: 'Population trajectories of 8 conditions in the plane of PC1 and PC2 (ring = start)', half: true, square: true, h: 250 },
+      { id: 's', label: 'Scree plot: variance of the trial-averaged firing rates explained by each principal component (%)', half: true, h: 250 },
+      { id: 't', label: 'Population trajectories of 8 conditions (1 s each) projected onto PC1 and PC2 (ring = start; colors repeat)', half: true, square: true, h: 250 },
     ],
     draw: (s, cv, T) => {
       const r = rng(T), nt = 50, dt = 0.02, nc = 8, load = range(s.N, () => range(3, () => randn(r)));
@@ -831,7 +928,9 @@
         series: range(nc, c => ({ x: xs.slice(c * nt, c * nt + nt), y: ys.slice(c * nt, c * nt + nt), color: cols[c % 4], width: 1.4 })),
         after: (c, X, Y) => range(nc, k => { c.strokeStyle = cols[k % 4]; c.beginPath(); c.arc(X(xs[k * nt]), Y(ys[k * nt]), 3.5, 0, TAU); c.stroke(); }) });
       const top = n => round(ve.slice(0, n).reduce((a, v) => a + v, 0), 0);
-      T.out.textContent = `${s.N} neurons, but the first 3 components hold ${top(3)}% of the variance (first 2: ${top(2)}%; first 1: ${top(1)}%).`;
+      const k80 = ve.reduce((acc, v, i) => (acc.n ? acc : { s: acc.s + v, n: acc.s + v >= 80 ? i + 1 : 0 }), { s: 0, n: 0 }).n;
+      T.out.textContent = `${s.N} neurons, but the first 3 components hold ${top(3)}% of the variance (first 2: ${top(2)}%; first 1: ${top(1)}%). ` +
+        (k80 ? `${k80} component${k80 > 1 ? 's' : ''} reach 80%.` : 'Even 10 components do not reach 80%: the remaining variance is noise spread over every dimension.') + ` The hidden dynamics have ${s.dims} dimension${s.dims > 1 ? 's' : ''}.`;
     },
   };
 
@@ -850,14 +949,14 @@
   }
   TOOLS.sorting = {
     controls: [
-      { k: 'noise', type: 'range', label: 'Noise level', min: 2, max: 40, step: 1, v: 10, f: v => v + ' µV' },
-      { k: 'th', type: 'range', label: 'Threshold (× noise estimate)', min: 2, max: 8, step: 0.25, v: 4 },
-      { k: 'k', type: 'range', label: 'Clusters', min: 1, max: 5, step: 1, v: 3 },
+      { k: 'noise', type: 'range', label: 'Noise level (standard deviation)', min: 2, max: 40, step: 1, v: 10, f: v => v + ' µV' },
+      { k: 'th', type: 'range', label: 'Detection threshold (× estimated noise SD)', min: 2, max: 8, step: 0.25, v: 4 },
+      { k: 'k', type: 'range', label: 'Clusters (k-means)', min: 1, max: 5, step: 1, v: 3 },
       reseed,
     ],
     canvases: [
-      { id: 'tr', label: 'First 100 ms of the recording (µV), the threshold (dashed) and the detected spikes, colored by cluster', h: 170 },
-      { id: 'w', label: 'Detected waveforms by cluster (1.6 ms each)', half: true, h: 250 },
+      { id: 'tr', label: 'First 100 ms of the 4-s recording (µV), the threshold (dashed) and the detected spikes (dots), colored by cluster. Three units fire, with troughs of about 80, 50, and 40 µV (large, medium, small)', h: 170 },
+      { id: 'w', label: 'Detected waveforms (µV) vs. time from the trough (ms), colored by cluster', half: true, h: 250 },
       { id: 'f', label: 'Waveforms projected on their first two principal components, colored by cluster', half: true, square: true, h: 250 },
     ],
     draw: (s, cv, T) => {
@@ -880,7 +979,8 @@
       const hits = matched.filter(u => u >= 0).length, fa = det.length - hits, perm = range(k, c => { const cnt = [0, 0, 0]; matched.forEach((u, q) => { if (lab[q] === c && u >= 0) cnt[u]++; }); return cnt.indexOf(Math.max(...cnt)); });
       const correct = matched.filter((u, q) => u >= 0 && perm[lab[q]] === u).length, units = new Set(perm).size;
       const note = (units < 3 ? ` Only ${units} of the 3 units ${units === 1 ? 'gets a cluster' : 'get clusters'} of their own; the others are merged into them.` : '') + (k > units ? ` ${k - units} cluster${k - units > 1 ? 's split' : ' splits'} a unit that another cluster already holds.` : '');
-      T.out.textContent = `Detected ${hits} of ${tTimes.length} true spikes, with ${fa} false detections. ${hits ? round(100 * correct / hits, 0) : 0}% of detected spikes went to the right unit (3 units are present).${note}`;
+      const per = [0, 1, 2].map(u => `${['large', 'medium', 'small'][u]} unit ${matched.filter(m => m === u).length}/${truth.filter(([, v]) => v === u).length}`).join(', ');
+      T.out.textContent = `Detected ${hits} of ${tTimes.length} true spikes (${per}), with ${fa} false detections. ${hits ? round(100 * correct / hits, 0) : 0}% of detected spikes went to the right unit (3 units are present).${note}`;
     },
   };
 
@@ -889,27 +989,30 @@
       { k: 'rate', type: 'range', label: 'Firing rate', min: 0.2, max: 10, step: 0.1, v: 1, f: v => v + ' Hz' },
       { k: 'tau', type: 'range', label: 'Indicator decay time', min: 50, max: 2000, step: 50, v: 600, f: v => v + ' ms' },
       { k: 'fps', type: 'range', label: 'Frame rate', min: 2, max: 60, step: 1, v: 30, f: v => v + ' Hz' },
-      { k: 'noise', type: 'range', label: 'Noise (relative to one spike)', min: 0, max: 1, step: 0.02, v: 0.2 },
+      { k: 'noise', type: 'range', label: 'Noise SD (relative to one spike’s jump)', min: 0, max: 1, step: 0.02, v: 0.2 },
       reseed,
     ],
     canvases: [
       { id: 'f', label: 'Fluorescence (ΔF/F, one spike = 1) over 20 s; ticks = true spike times', h: 200 },
-      { id: 's', label: 'Spikes inferred by deconvolution (stems) and true spikes per frame (rings)', h: 170 },
+      { id: 's', label: 'Spikes per frame inferred by deconvolution, F_t − γF_(t−1) rounded to a whole number (stems), and true spikes per frame (rings)', h: 170 },
     ],
     draw: (s, cv, T) => {
       const r = rng(T), dur = 60, spikes = poissonTrain(r, s.rate, dur, 0.005), nf = Math.round(dur * s.fps), dtf = 1 / s.fps, g = Math.exp(-dtf / (s.tau / 1000));
-      const truth = new Float64Array(nf); spikes.forEach(t => { truth[Math.min(nf - 1, Math.floor(t / dtf))]++; });
+      /* Frame i is sampled at the end of its interval, (i + 1)·Δt, so a spike early in a frame has already decayed when it is seen. */
+      const truth = new Float64Array(nf), kick = new Float64Array(nf);
+      spikes.forEach(t => { const i = Math.min(nf - 1, Math.floor(t / dtf)); truth[i]++; kick[i] += Math.exp(-Math.max(0, (i + 1) * dtf - t) / (s.tau / 1000)); });
       const F = new Float64Array(nf); let c = 0;
-      for (let i = 0; i < nf; i++) { c = c * g + truth[i]; F[i] = c + s.noise * randn(r); }
+      for (let i = 0; i < nf; i++) { c = c * g + kick[i]; F[i] = c + s.noise * randn(r); }
       const est = Float64Array.from({ length: nf }, (_, i) => Math.max(0, Math.round(F[i] - (i ? g * F[i - 1] : 0))));
-      const show = Math.round(20 * s.fps), t = range(show, i => i * dtf);
+      const show = Math.round(20 * s.fps), t = range(show, i => (i + 1) * dtf);
       plot(cv.f, { xlim: [0, 20], ylim: span([Array.from(F.subarray(0, show)), [0, 3]]), xlabel: 'time (s)', series: [{ x: t, y: Array.from(F.subarray(0, show)), color: C.c2 }],
         after: (cx, X, Y) => { cx.strokeStyle = C.ink; cx.lineWidth = 1.3; spikes.filter(x => x < 20).forEach(x => seg(cx, X(x), Y(0) + 2, X(x), Y(0) - 10)); } });
       plot(cv.s, { xlim: [0, 20], ylim: [0, Math.max(3, ...est.subarray(0, show)) + 0.5], ny: 3, xlabel: 'time (s)',
         series: [{ x: t, y: Array.from(est.subarray(0, show)), type: 'stem' }, { x: t.filter((_, i) => truth[i]), y: Array.from(truth.subarray(0, show)).filter(v => v), type: 'rings', color: C.ink }] });
       const bin = Math.max(1, Math.round(0.5 * s.fps)), nb = Math.floor(nf / bin), bt = range(nb, b => truth.subarray(b * bin, b * bin + bin).reduce((a, v) => a + v, 0)), bi = range(nb, b => est.subarray(b * bin, b * bin + bin).reduce((a, v) => a + v, 0));
       const ti = Array.from(truth).reduce((a, v) => a + v, 0), ii = Array.from(est).reduce((a, v) => a + v, 0);
-      T.out.textContent = `${ti} true spikes, ${ii} inferred. Correlation with the truth in 0.5-s bins: ${round(corr(bt, bi), 2)}. Per frame: ${round(corr(Array.from(truth), Array.from(est)), 2)}. Each frame lasts ${round(1000 / s.fps, 0)} ms, which limits how precisely spike times can be known.`;
+      T.out.textContent = `${ti} true spikes, ${ii} inferred. Correlation with the truth in 0.5-s bins: ${round(corr(bt, bi), 2)}. Per frame: ${round(corr(Array.from(truth), Array.from(est)), 2)}. Each frame lasts ${round(1000 / s.fps, 0)} ms, which limits how precisely spike times can be known` +
+        (g < 0.5 ? `; and a spike early in a frame has decayed to as little as γ = e^(−Δt/τ) = ${round(g, 2)} of its size by the time it is sampled, so many single spikes are missed.` : '.');
     },
   };
 
@@ -917,14 +1020,14 @@
   TOOLS.lfp = {
     controls: [
       { k: 'N', type: 'range', label: 'Neurons', min: 10, max: 10000, step: 10, v: 1000 },
-      { k: 'sync', type: 'range', label: 'Shared rhythm (synchrony)', min: 0, max: 1, step: 0.01, v: 0.1 },
+      { k: 'sync', type: 'range', label: 'Synchrony: depth of the shared rhythm in each neuron’s rate (0–1)', min: 0, max: 1, step: 0.01, v: 0.1 },
       { k: 'f', type: 'range', label: 'Rhythm frequency', min: 4, max: 60, step: 1, v: 10, f: v => v + ' Hz' },
       reseed,
     ],
     canvases: [
-      { id: 'r', label: 'Spikes of 20 of the neurons (1 s)', h: 150 },
-      { id: 'l', label: 'Field potential: the sum of every neuron’s synaptic currents (arbitrary units)', h: 170 },
-      { id: 'p', label: 'Power spectrum of the field potential (dB)', h: 190 },
+      { id: 'r', label: 'Spikes of 20 of the neurons (first 1 s); each fires at 5 Hz on average', h: 150 },
+      { id: 'l', label: 'Field potential: the sum of every neuron’s synaptic currents, each decaying with a 10-ms time constant (arbitrary units, mean removed)', h: 170 },
+      { id: 'p', label: 'Power spectrum of the field potential from 8 s of data (dB, arbitrary reference) vs. frequency (Hz)', h: 190 },
     ],
     draw: (s, cv, T) => {
       const r = rng(T), fs = 1000, dur = 8, n = fs * dur, rate0 = 5, rate = range(n, i => rate0 * (1 + s.sync * Math.sin(TAU * s.f * i / fs)));
@@ -936,38 +1039,60 @@
       const W = welch(x, fs, 1024), keep = W.f.map((f, i) => i).filter(i => W.f[i] >= 1 && W.f[i] <= 100), pd = keep.map(i => 10 * Math.log10(W.p[i] + 1e-12));
       plot(cv.p, { xlim: [1, 100], ylim: span([pd]), xlabel: 'Hz', ylabel: 'dB', series: [{ x: keep.map(i => W.f[i]), y: pd }] });
       const at = f0 => { let b = 0; W.f.forEach((f, i) => { if (Math.abs(f - f0) < Math.abs(W.f[b] - f0)) b = i; }); return b; }, ip = at(s.f);
-      const bg = [-6, -5, -4, 4, 5, 6].map(d => W.p[at(s.f + d)]), snr = 10 * Math.log10(Math.max(...W.p.slice(ip - 1, ip + 2)) / mean(bg));
-      T.out.textContent = `The rhythm stands ${round(snr, 1)} dB above the background at ${s.f} Hz. The shared rhythm adds up in proportion to the number of neurons; their independent fluctuations only in proportion to its square root.`;
+      /* Peak: mean power of the 3 bins around f. Background: bins 4–6 Hz to either side (only those at 1 Hz or above). */
+      const bg = [-6, -5, -4, 4, 5, 6].map(d => s.f + d).filter(f => f >= 1).map(f => W.p[at(f)]), snr = 10 * Math.log10(mean(W.p.slice(ip - 1, ip + 2)) / mean(bg));
+      T.out.textContent = `The rhythm stands ${round(snr, 1)} dB above the background at ${s.f} Hz` + (snr < 3 ? ' (no clear peak). ' : '. ') +
+        `The shared rhythm adds up in proportion to the number of neurons (N), their independent fluctuations only in proportion to √N, so the peak's height above the background grows with N.`;
     },
   };
 
   TOOLS.trf = {
     controls: [
       { k: 'min', type: 'range', label: 'Recording length', min: 0.5, max: 30, step: 0.5, v: 5, f: v => v + ' min' },
-      { k: 'snr', type: 'range', label: 'Signal-to-noise ratio', min: -30, max: 10, step: 1, v: -15, f: v => v + ' dB' },
-      { k: 'lam', type: 'range', label: 'Ridge penalty (log₁₀)', min: -4, max: 3, step: 0.25, v: -2 },
+      { k: 'snr', type: 'range', label: 'Signal-to-noise ratio (power of the brain response vs. other EEG)', min: -30, max: 10, step: 1, v: -15, f: v => v + ' dB' },
+      { k: 'lam', type: 'range', label: 'Ridge penalty λ, log₁₀ (relative to the stimulus power)', min: -4, max: 3, step: 0.25, v: -2 },
       reseed,
     ],
     canvases: [
-      { id: 'k', label: 'Temporal response function: dashed = true brain response to the speech envelope, solid = estimate (scaled)', half: true, h: 240 },
-      { id: 'y', label: 'Held-out EEG (grey) and the model’s prediction (orange), 8 s', half: true, h: 240 },
+      { id: 'k', label: 'Temporal response function vs. lag (ms, sampled at 64 Hz): dashed = true brain response to the speech envelope, solid = estimate (scaled to the same size)', half: true, h: 240 },
+      { id: 'y', label: 'First 8 s of held-out EEG and the model’s prediction (in standard deviations; prediction scaled by r)', half: true, h: 240 },
     ],
     draw: (s, cv, T) => {
-      const r = rng(T), fs = 64, n = Math.round(s.min * 60 * fs), L = 33, lag = range(L, j => j * 1000 / fs);
+      const fs = 64, L = 33, lag = range(L, j => j * 1000 / fs), n = Math.round(s.min * 60 * fs), ntr = Math.floor(0.8 * n);
       const trf = lag.map(t => Math.exp(-(((t - 60) / 20) ** 2)) - 1.4 * Math.exp(-(((t - 110) / 30) ** 2)) + 0.8 * Math.exp(-(((t - 200) / 50) ** 2)));
-      const env = new Float64Array(n); let a1 = 0, a2 = 0; for (let i = 0; i < n; i++) { a1 = 0.75 * a1 + randn(r); a2 = 0.75 * a2 + a1; env[i] = Math.abs(a2); }
-      const em = mean(env); for (let i = 0; i < n; i++) env[i] -= em;
-      const sig = new Float64Array(n); for (let i = 0; i < n; i++) { let v = 0; for (let j = 0; j < L && j <= i; j++) v += trf[j] * env[i - j]; sig[i] = v; }
-      const ns = Math.sqrt(variance(Array.from(sig)) / 10 ** (s.snr / 10)), eeg = Float64Array.from(sig, v => v + ns * randn(r));
-      const X = range(L, j => Float64Array.from({ length: n }, (_, i) => (i - j >= 0 ? env[i - j] : 0))), ntr = Math.floor(0.8 * n);
-      const w = ridge(X, eeg, 10 ** s.lam, range(ntr, i => i));
-      const pred = range(n - ntr, i => X.reduce((acc, col, j) => acc + w[j] * col[ntr + i], 0)), test = Array.from(eeg.subarray(ntr));
-      const rr = corr(pred, test), ceil = corr(Array.from(sig.subarray(ntr)), test);
+      /* Everything that does not depend on the SNR or the penalty is computed once per recording length and seed:
+         the envelope, the true response, a unit-variance noise record, and the regression's normal equations
+         (training data = first 80%). Moving the SNR or penalty sliders then only rescales the noise and solves a 33 × 33 system. */
+      const E = memo(T, 'rec', [n, T.seed || 1].join(), () => {
+        const r = rng(T), env = new Float64Array(n); let a1 = 0, a2 = 0;
+        for (let i = 0; i < n; i++) { a1 = 0.75 * a1 + randn(r); a2 = 0.75 * a2 + a1; env[i] = Math.abs(a2); }
+        const em = mean(env); for (let i = 0; i < n; i++) env[i] -= em;
+        const sig = new Float64Array(n); for (let i = 0; i < n; i++) { let v = 0; for (let j = 0; j < L && j <= i; j++) v += trf[j] * env[i - j]; sig[i] = v; }
+        const r2 = rng(T, 2), noise = Float64Array.from({ length: n }, () => randn(r2));
+        /* Gram matrix of the lagged envelope over the training rows: G[i][j] = G[i−1][j−1] − e[ntr−i]·e[ntr−j]. */
+        const G = range(L, () => new Array(L).fill(0));
+        for (let j = 0; j < L; j++) { let a = 0; for (let t = j; t < ntr; t++) a += env[t] * env[t - j]; G[0][j] = a; }
+        for (let i = 1; i < L; i++) for (let j = i; j < L; j++) G[i][j] = G[i - 1][j - 1] - env[ntr - i] * env[ntr - j];
+        for (let i = 0; i < L; i++) for (let j = 0; j < i; j++) G[i][j] = G[j][i];
+        const xty = y => range(L, j => { let a = 0; for (let t = j; t < ntr; t++) a += env[t - j] * y[t]; return a; });
+        return { env, sig, noise, G, xs: xty(sig), xn: xty(noise), sdSig: Math.sqrt(variance(Array.from(sig))) };
+      });
+      const ns = E.sdSig / Math.sqrt(10 ** (s.snr / 10)), lam = 10 ** s.lam;
+      let tr = 0; for (let i = 0; i < L; i++) tr += E.G[i][i];
+      const A = E.G.map((row, i) => row.map((v, j) => v + (i === j ? lam * tr / L : 0)));
+      const w = solve(A, range(L, j => E.xs[j] + ns * E.xn[j]));
+      const pred = range(n - ntr, k => { const i = ntr + k; let a = 0; for (let j = 0; j < L; j++) a += w[j] * E.env[i - j]; return a; });
+      const test = range(n - ntr, k => E.sig[ntr + k] + ns * E.noise[ntr + k]);
+      const rr = corr(pred, test), ceil = corr(Array.from(E.sig.subarray(ntr)), test), shape = corr(w, trf);
       const sc = Math.hypot(...trf) / (Math.hypot(...w) || 1);
-      plot(cv.k, { xlim: [0, lag[L - 1]], ylim: [-1.6, 1.4], xlabel: 'lag (ms)', series: [{ x: lag, y: trf, color: C.ink, dash: [4, 3] }, { x: lag, y: w.map(v => v * sc) }] });
+      plot(cv.k, { xlim: [0, lag[L - 1]], ylim: [-1.6, 1.4], xlabel: 'lag after the stimulus (ms)', series: [{ x: lag, y: trf, color: C.ink, dash: [4, 3] }, { x: lag, y: w.map(v => v * sc) }] });
       const show = 8 * fs, ty = range(show, i => i / fs), tz = Math.sqrt(variance(test)) || 1, pz = Math.sqrt(variance(pred)) || 1;
-      plot(cv.y, { xlim: [0, 8], ylim: [-3.5, 3.5], xlabel: 'time (s)', yticks: [], series: [{ x: ty, y: test.slice(0, show).map(v => v / tz), color: C.muted, width: 1 }, { x: ty, y: pred.slice(0, show).map(v => v / pz * rr), width: 1.6 }] });
-      T.out.textContent = `Prediction correlation on held-out data: r = ${round(rr, 3)}. Even the true response function would only reach r = ${round(ceil, 3)} at this noise level.`;
+      plot(cv.y, { xlim: [0, 8], ylim: [-3.5, 3.5], xlabel: 'time (s)', yticks: [], series: [{ x: ty, y: test.slice(0, show).map(v => v / tz), color: C.muted, width: 1 }, { x: ty, y: pred.slice(0, show).map(v => v / pz * rr), width: 1.6 }],
+        legend: [['EEG', C.muted], ['prediction', C.accent]] });
+      const chance = 2 / Math.sqrt(n - ntr); /* about 2 standard errors of a correlation that is truly 0 */
+      T.out.textContent = `Prediction correlation on held-out data: r = ${round(rr, 3)}. Even the true response function would only reach r = ${round(ceil, 3)} at this noise level` +
+        (ceil < chance ? `, and with this little held-out data any r below about ${round(chance, 3)} cannot be told apart from chance. ` : `, so the model achieves ${round(Math.min(100, 100 * Math.max(0, rr) ** 2 / ceil ** 2), 0)}% of the explainable variance. `) +
+        `Shape match between estimated and true response: correlation ${round(shape, 2)} (1 = identical).`;
     },
   };
 })();

@@ -102,7 +102,7 @@
       <li>D. Jurafsky &amp; J. H. Martin, <a href="https://web.stanford.edu/~jurafsky/slp3/"><em>Speech and Language Processing</em></a>, 3rd edition draft (main text, free online)</li>
       <li>J. Eisenstein, <em>Introduction to Natural Language Processing</em> (deeper treatment of the algorithms)</li>
       <li>S. Bird, E. Klein &amp; E. Loper, <a href="https://www.nltk.org/book/"><em>Natural Language Processing with Python</em></a> (free online, for the labs)</li>
-      <li>Selected papers for weeks 4, 8, 11, and 12: surprisal and reading times, dependency length, speech and EEG, and bias in embeddings</li>
+      <li>Selected papers. Week 4: J. Hale (2001), “A probabilistic Earley parser as a psycholinguistic model”; N. J. Smith &amp; R. Levy (2013), “The effect of word predictability on reading time is logarithmic”. Week 8: E. Gibson (1998), “Linguistic complexity: locality of syntactic dependencies”; R. Futrell, K. Mahowald &amp; E. Gibson (2015), “Large-scale evidence of dependency length minimization in 37 languages”. Week 10: O. Levy &amp; Y. Goldberg (2014), “Neural word embedding as implicit matrix factorization”; A. Vaswani et al. (2017), “Attention is all you need”. Week 11: M. P. Broderick et al. (2018), “Electrophysiological correlates of semantic dissimilarity reflect the comprehension of natural, narrative speech”; C. Brodbeck, L. E. Hong &amp; J. Z. Simon (2018), “Rapid transformation from auditory to linguistic representations of continuous speech”. Week 12: K. Papineni et al. (2002), “BLEU: a method for automatic evaluation of machine translation”; T. Bolukbasi et al. (2016), “Man is to computer programmer as woman is to homemaker?”; H. Gonen &amp; Y. Goldberg (2019), “Lipstick on a pig”</li>
     </ul>
 
     <h3>Accessibility</h3>
@@ -149,16 +149,16 @@
         <div class="class-head"><span class="num">Class 1.1</span></div>
         <h3 class="class-title" id="week-1-class-1-title">Zipf’s law</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can measure the rank–frequency distribution of words, and explain what it means for the rare words a model will meet.</p>
-        <div class="key-idea"><b>Key idea</b><p>A few words are extremely common and most are rare: the r-th most frequent word occurs roughly 1/r as often as the most frequent (Zipf’s law). Vocabulary keeps growing as you read more (Heaps’ law), so any model will meet words it has never seen, and about half the distinct words in a text occur only once.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>A few words are extremely common and most are rare: the r-th most frequent word occurs roughly 1/r as often as the most frequent (Zipf’s law). Vocabulary keeps growing as you read more (Heaps’ law), so any model will meet words it has never seen, and often half or more of the distinct words in a text occur only once.</p></div>
         <div class="tool" data-tool="zipf">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Start with the short story. What share of its distinct words occur only once?</li>
-          <li>Switch to random typing. Does it follow Zipf’s law too? What does that say about the law?</li>
-          <li>Paste a long text of your own. How close is its slope to −1?</li>
+          <li>Start with the short story. What share of its distinct words occur only once? Is its fitted slope close to −1?</li>
+          <li>Switch to random typing. Does it follow Zipf’s law too? What does that say about how much the law tells us about language?</li>
+          <li>Paste a long text of your own (a few thousand words). How close is its slope to −1, and does the vocabulary-growth curve level off?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -204,7 +204,7 @@
         <div class="check">
           <h4>Check your understanding</h4>
           <p>The corpus is “low low low lower newest newest”. With end-of-word marks _, which pair does BPE merge first?</p>
-          <details><summary>Show answer</summary><p>Counting pairs over all words: (l, o) occurs 4 times (three “low” plus “lower”), as does (o, w); (w, _) 3 times; (e, s), (s, t), (t, _) twice each. The first merge is l+o (or o+w; ties are broken by a fixed rule), giving the token “lo”.</p></details>
+          <details><summary>Show answer</summary><p>Counting pairs over all words: (l, o) and (o, w) occur 4 times each (three “low” plus “lower”); (w, _) and (w, e) 3 times each (“lower” once, “newest” twice); the other pairs in “newest” twice each. The first merge is l+o or o+w, a tie broken by a fixed rule (for example, alphabetical order picks l+o, giving the token “lo”).</p></details>
         </div>
         <div class="class-cols">
           <div>
@@ -287,21 +287,21 @@
         <div class="class-head"><span class="num">Class 2.2</span></div>
         <h3 class="class-title" id="week-2-class-2-title">Spelling correction</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can correct misspellings with a noisy-channel model that combines how common a word is with how likely the typo is.</p>
-        <div class="key-idea"><b>Key idea</b><p>A noisy-channel corrector picks the word w that maximizes P(w) × P(typo | w): how common the word is, times how likely that typo is from it. Edit distance gives the candidates and a simple error model; the frequency prior breaks ties, and the balance between them decides corrections that are close calls.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>A noisy-channel corrector picks the word w that maximizes P(w) × P(typo | w): how common the word is, times how likely that typo is from it. Edit distance gives the candidates and a simple error model (in the demo, each edit multiplies the chance of the typo by 2 to the minus penalty); the frequency prior breaks ties, and the balance between them decides corrections that are close calls.</p></div>
         <div class="tool" data-tool="spell">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>With “acress”, which candidate wins? Set the weight on frequency to 0. What wins now?</li>
-          <li>Try “teh” and “thier”. Which edit does each need?</li>
+          <li>With “acress”, which candidate wins? Set the weight on frequency to 0. Why can the model no longer choose?</li>
+          <li>Try “teh” and “thier”. Here a swap of two neighboring letters is one edit. How many edits would plain Levenshtein distance count? Check in the edit-distance demo.</li>
           <li>Type “wrod”. Which correction wins? Now lower the penalty per edit to 1. Why does a word two edits away win?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
           <p>“acress” is one edit from “actress”, “across”, “acres”, and “access”. If all edits are equally likely, which correction does the model choose, and what could change its mind?</p>
-          <details><summary>Show answer</summary><p>With equal error probabilities, the prior decides: the most frequent word, “across”. A better error model (some letters are confused more often, like c/t adjacent errors) or context (“the acress won an award”) could favor “actress”.</p></details>
+          <details><summary>Show answer</summary><p>With equal error probabilities, the prior decides: the most frequent word, “across”. A better error model (some typos, such as dropping a letter or hitting a neighboring key, are much more common than others) or context (“the acress won an award”) could favor “actress”.</p></details>
         </div>
         <div class="class-cols">
           <div>
@@ -316,7 +316,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Someone types “acress”. What did they mean, and how could a program decide?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Bayes’ rule for correction; edit distance with transpositions as an error model; word frequencies as a prior.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Bayes’ rule for correction; Damerau–Levenshtein distance (a swap of two neighboring letters counts as one edit) as a simple error model; word frequencies as a prior.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find typos that the prior gets wrong, and say what extra information would fix them.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> “acress” is one edit from “actress”, “across”, “acres”, and “access”. If all edits are equally likely, which correction does the model choose, and what could change its mind? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-1-class-1">class 1.1</a> (Zipf’s law).</span></li>
@@ -395,7 +395,7 @@
         <ol class="try">
           <li>With 400 sentences, find the best k for the bigram model. What share of held-out bigrams were never seen?</li>
           <li>Switch to the trigram. Are unseen trigrams more or less common? Does add-k or interpolation win now?</li>
-          <li>Raise the training set to 2,800 sentences. How do the share of unseen n-grams and the best k change?</li>
+          <li>Raise the training set to its maximum, 2,300 sentences. How do the share of unseen n-grams and the best k change?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -415,7 +415,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> A model gives probability zero to one word in a test sentence. What is its perplexity?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Add-one and add-k; the bias they introduce; Jelinek–Mercer interpolation; tuning on held-out data.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Add-one and add-k; the bias they introduce; Jelinek–Mercer interpolation; tuning k and the weights on a development set, separate from the test set.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the best k for small and large training sets, and compare with interpolation.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A bigram context “the cat” occurs 10 times, the vocabulary has 1,000 words, and “the cat sneezed” never occurs. What probability does add-one smoothing give “sneezed”? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-2-class-1">class 2.1</a> (Edit distance).</span></li>
@@ -443,7 +443,7 @@
         <div class="class-head"><span class="num">Class 4.1</span></div>
         <h3 class="class-title" id="week-4-class-1-title">Entropy of text</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can estimate the entropy of text in bits per letter, and explain how context lowers it and how small samples fool the estimate.</p>
-        <div class="key-idea"><b>Key idea</b><p>Entropy measures uncertainty in bits. With 26 letters and a space all equally likely, each letter would carry log₂ 27 ≈ 4.75 bits; real text needs far fewer because letters and words are predictable from context. Estimates made on the same text a model was fitted to are too low, because long contexts are mostly seen once; held-out text gives an honest estimate.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Entropy measures uncertainty in bits. With 26 letters and a space all equally likely, each letter would carry log₂ 27 ≈ 4.75 bits; real text needs far fewer because letters and words are predictable from context. Shannon (1951), using people as predictors, estimated roughly 0.6 to 1.3 bits per letter for English. Estimates made on the same text a model was fitted to are too low, because long contexts are mostly seen once; held-out text gives an honest estimate.</p></div>
         <div class="tool" data-tool="entropy">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -472,7 +472,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> If you had to guess the next letter of an English sentence, how many guesses would you need on average?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Entropy of a distribution; conditional entropy given k letters of context; cross-entropy on held-out text.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Entropy of a distribution; conditional entropy given k letters of context; cross-entropy on held-out text, and perplexity as 2 to the power of the cross-entropy.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare real text with shuffled words and shuffled letters, and explain each curve.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A source emits A with probability 1/2 and B and C with probability 1/4 each. What is its entropy? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-2-class-2">class 2.2</a> (Spelling correction).</span></li>
@@ -494,7 +494,7 @@
         <ol class="try">
           <li>Compare “the dog chased the cat” with “the dog chased the bread”. Which word differs, and by how much?</li>
           <li>Try “the king sat on the throne” and “… on the soup”. Then compare the two nurse sentences. Can a bigram model know about the nurse when it reaches “he” or “she”?</li>
-          <li>Type a sentence that is hard because of its structure, not its words. Does surprisal catch it?</li>
+          <li>Type a sentence that is hard because of its structure, not its words, such as “the old man the boats”. Does the bigram surprisal peak where a reader gets lost?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -549,7 +549,7 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>With 40 training reviews, what accuracy do you get? Which words carry the most weight?</li>
+          <li>With 40 training reviews, what accuracy do you get? Which words carry the most weight, and are they all about quality?</li>
           <li>Raise the share of negated phrases to 50%. How does accuracy change, especially on reviews with “not”?</li>
           <li>Now add word pairs. Which pairs become the most telling features?</li>
         </ol>
@@ -740,7 +740,7 @@
         <div class="class-head"><span class="num">Class 7.1</span></div>
         <h3 class="class-title" id="week-7-class-1-title">Context-free grammars and CKY</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can write a small context-free grammar, parse with the CKY algorithm, and count the parses of ambiguous sentences.</p>
-        <div class="key-idea"><b>Key idea</b><p>A context-free grammar builds phrases from smaller phrases with rules such as NP → NP PP. The CKY algorithm finds every phrase that can cover every span of words, from short spans to the whole sentence. Prepositional phrases can attach in many places, so the number of parses grows very fast.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>A context-free grammar builds phrases from smaller phrases with rules such as NP → NP PP. The CKY algorithm finds every phrase that can cover every span of words, from short spans to the whole sentence. Prepositional phrases can attach in many places, so the number of parses grows very fast: 2, 5, 14, 42 for one to four phrases after the object (the Catalan numbers).</p></div>
         <div class="tool" data-tool="cfg">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -749,7 +749,7 @@
         <ol class="try">
           <li>How many parses does “I saw the man with the telescope” have? Compare the two trees.</li>
           <li>Add a phrase: “I saw the man on the hill with the telescope”. How many parses now?</li>
-          <li>Look at the chart. Which cells hold more than one kind of phrase?</li>
+          <li>Look at the chart. Which cells can be built in more than one way (marked ×2 or more), and where does the ambiguity first appear?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -789,7 +789,7 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Move the verb-attachment preference from 0.2 to 0.8. Where does the preferred parse switch?</li>
+          <li>Move the verb-attachment preference b from 0.2 to 0.8. Where does the preferred parse switch, and why exactly there?</li>
           <li>Compare “I saw the man with the telescope” and “she ate the fish with a fork” at the same setting. Do they ever get different attachments?</li>
           <li>Choose “I saw the man on the hill with the telescope”. How is the probability spread across its five parses?</li>
         </ol>
@@ -889,13 +889,13 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Compare the two structures with two relative clauses. Which has the larger total length, and the larger peak load?</li>
-          <li>Raise the depth to 3 in each. How does the peak grow?</li>
-          <li>In the center-embedded sentence, which word closes the most dependencies at once?</li>
+          <li>Raise the number of relative clauses to 3 in each. How does the peak grow?</li>
+          <li>In the center-embedded sentence, after which word does the number of open dependencies fall the most, and why?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
           <p>In “the rat the cat chased died”, which dependencies are open while reading “cat”?</p>
-          <details><summary>Show answer</summary><p>Two: “rat” is waiting for its verb (“died”), and “cat” is waiting for its verb (“chased”). In the right-branching “the cat chased the rat that died”, no more than one or two are ever open.</p></details>
+          <details><summary>Show answer</summary><p>Three: “rat” is waiting for its verb (“died”), “cat” is waiting for its verb (“chased”), and the relative clause still has to attach back to “rat” (through “chased”). In the right-branching “the cat chased the rat that died”, no more than two are ever open.</p></details>
         </div>
         <div class="class-cols">
           <div>
@@ -1037,7 +1037,7 @@
         <div class="class-head"><span class="num">Class 10.1</span></div>
         <h3 class="class-title" id="week-10-class-1-title">Word embeddings by prediction</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can train skip-gram word embeddings with negative sampling, and compare them with counting methods.</p>
-        <div class="key-idea"><b>Key idea</b><p>Skip-gram learns word vectors by predicting each word’s neighbors, pushing real word–context pairs together and random pairs apart (negative sampling). It ends up close to factorizing a shifted PMI matrix, so prediction and counting learn much the same thing.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Skip-gram learns word vectors by predicting each word’s neighbors, pushing real word–context pairs together and random pairs apart (negative sampling). At its optimum it implicitly factorizes a PMI matrix shifted by log 5 (Levy & Goldberg, 2014), so prediction and counting learn much the same thing.</p></div>
         <div class="tool" data-tool="w2v">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -1088,12 +1088,12 @@
         <ol class="try">
           <li>Switch the last word from “tired” to “wide”. Where does “it” attend now?</li>
           <li>Lower the sharpness to 0. What happens to the weights?</li>
-          <li>Raise the preference for nearby words to 0.5. Which word wins, and why?</li>
+          <li>Raise the preference for nearby words to 0.5. How do the weights on “animal” and “street” change? Does “it” still read as the animal?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
           <p>Scores for three words are 2, 1, and 0. What are the softmax weights? What happens if all scores are doubled?</p>
-          <details><summary>Show answer</summary><p>e², e¹, e⁰ normalized: about 0.67, 0.24, 0.09. Doubling gives 0.87, 0.12, 0.02: sharper. This is why scores are scaled by 1/√d.</p></details>
+          <details><summary>Show answer</summary><p>e², e¹, e⁰ normalized: about 0.67, 0.24, 0.09. Doubling gives 0.87, 0.12, 0.02: sharper. Dot products grow with the vector size d, so transformers divide them by √d to keep the softmax from becoming almost all-or-nothing.</p></details>
         </div>
         <div class="class-cols">
           <div>
@@ -1235,7 +1235,7 @@
         <div class="class-head"><span class="num">Class 12.1</span></div>
         <h3 class="class-title" id="week-12-class-1-title">Evaluating generated text</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can compute BLEU from clipped n-gram precision and a brevity penalty, and find what it rewards and misses.</p>
-        <div class="key-idea"><b>Key idea</b><p>BLEU compares a candidate with reference translations by the share of its 1- to 4-word sequences found in a reference (clipped so that repeats cannot score twice), times a penalty for being too short. It rewards matching words and order, but not meaning: a good paraphrase can score low and a scrambled sentence can keep its single-word matches.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>BLEU compares a candidate with reference translations: for n = 1 to 4, the share of its n-word sequences found in a reference (clipped so that repeats cannot score twice), combined by a geometric mean and multiplied by a penalty for being too short. It rewards matching words and order, but not meaning: a good paraphrase can score low and a scrambled sentence can keep its single-word matches.</p></div>
         <div class="tool" data-tool="bleu">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>

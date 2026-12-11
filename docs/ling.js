@@ -4,7 +4,8 @@
   const { TAU, C, clamp, range, linspace, round, mulberry32, prep, seg, plot, cmap, TOOLS } = window.Course;
 
   /* ——— Text and drawing helpers ——— */
-  const toks = s => (String(s).toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || []);
+  /* Words: runs of letters in any script (so “café” stays one word), lowercased, with inner apostrophes kept. */
+  const toks = s => (String(s).toLowerCase().replace(/’/g, "'").match(/[\p{L}\p{M}]+(?:'[\p{L}\p{M}]+)*/gu) || []);
   const sum = a => a.reduce((s, v) => s + v, 0);
   const mean = a => (a.length ? sum(a) / a.length : 0);
   const log2 = Math.log2;
@@ -26,19 +27,30 @@
   const pal = () => [C.accent, C.c2, C.c3, C.ink, C.muted];
   const reseed = { type: 'button', label: '↻ Run again', click: T => { T.seed = (T.seed || 1) + 1; T.draw(); } };
   const rng = (T, k = 1) => mulberry32((T.seed || 1) * 7919 + k);
+  /* Typing in a "your own" text box selects the matching "your own" option, so the box is never silently ignored. */
+  const ownInit = (sel, val, box = 'own') => T => {
+    const inp = T['inp_' + box];
+    if (inp && inp.addEventListener) inp.addEventListener('input', () => { if (String(T.state[sel]) !== String(val)) T.set(sel, val); });
+  };
+  const fmtk = k => (k >= 0.1 ? round(k, 2) : (+k.toPrecision(2)).toString());
 
   /* Horizontal labeled bars: items = [{ label, v, color, txt, bold }]. */
   function hbars(cv, items, o = {}) {
     const { ctx: c, w, h } = prep(cv), n = items.length;
     if (!n) { text(c, o.empty || 'Nothing to show.', w / 2, h / 2, { color: C.muted, align: 'center' }); return; }
-    const lw = o.lw || Math.min(150, w * 0.32), rw = o.rw ?? 60, row = Math.min(24, (h - 8) / n);
+    /* Make the label column as wide as the longest label (within reason), and shorten labels that still don't fit. */
+    c.font = '600 12px system-ui, -apple-system, sans-serif';
+    const need = Math.max(...items.map(d => c.measureText(d.label).width)) + 10;
+    const lw = Math.min(Math.max(o.lw || Math.min(150, w * 0.32), need), w * 0.55), rw = o.rw ?? 60, row = Math.min(24, (h - 8) / n);
+    const fit = s => { if (c.measureText(s).width <= lw - 8) return s; while (s.length > 1 && c.measureText(s + '…').width > lw - 8) s = s.slice(0, -1); return s + '…'; };
     const lo = o.lo ?? Math.min(0, ...items.map(d => d.v)), hi = o.hi ?? Math.max(1e-9, ...items.map(d => d.v));
     const X = v => lw + (clamp(v, lo, hi) - lo) / (hi - lo || 1) * (w - lw - rw);
     items.forEach((d, i) => {
       const y = 4 + i * row, x0 = X(Math.max(lo, Math.min(0, hi))), x1 = X(d.v);
       c.globalAlpha = d.alpha ?? 0.7; c.fillStyle = d.color || C.accent;
       c.fillRect(Math.min(x0, x1), y + row * 0.15, Math.max(1, Math.abs(x1 - x0)), row * 0.7); c.globalAlpha = 1;
-      text(c, d.label, lw - 6, y + row / 2, { align: 'right', weight: d.bold ? '600' : '', size: 12 });
+      c.font = '600 12px system-ui, -apple-system, sans-serif';
+      text(c, fit(d.label), lw - 6, y + row / 2, { align: 'right', weight: d.bold ? '600' : '', size: 12 });
       text(c, d.txt ?? fmtv(d.v), Math.max(x0, x1) + 4, y + row / 2, { color: C.muted, size: 11 });
     });
     if (lo < 0) { c.strokeStyle = C.muted; c.lineWidth = 1; seg(c, X(0), 2, X(0), 4 + n * row); }
@@ -189,16 +201,17 @@ When the traveler left, she took a book from the library by mistake. A year late
   function monkey(nChars, seed) { const r = mulberry32(seed), a = 'abcdefghijklmnopqrstuvwxyz'; let s = ''; for (let i = 0; i < nChars; i++) s += r() < 0.18 ? ' ' : a[Math.floor(r() * 26)]; return s; }
   TOOLS.zipf = {
     controls: [
-      { k: 'src', type: 'select', label: 'Text', v: 'text', opts: [['text', 'A short story (510 words)'], ['gen', 'Generated sentences (18,000 words, 114 distinct)'], ['monkey', 'Random typing (letters and spaces)'], ['own', 'Your own text (below)']] },
-      { k: 'own', type: 'text', label: 'Your own text (paste a few paragraphs or more)', rows: 3, wide: true, v: 'Paste any text here, then choose "Your own text" above. The longer it is, the clearer the pattern.' },
+      { k: 'src', type: 'select', label: 'Text', v: 'text', opts: [['text', 'A short story (513 words)'], ['gen', 'Generated sentences (17,650 words, 114 distinct)'], ['monkey', 'Random typing (letters and spaces)'], ['own', 'Your own text (below)']] },
+      { k: 'own', type: 'text', label: 'Your own text (typing here selects it above; paste a few paragraphs or more)', rows: 3, wide: true, v: 'Paste any text here. The longer it is, the clearer the pattern.' },
     ],
+    init: ownInit('src', 'own'),
     canvases: [
-      { id: 'z', label: 'Rank–frequency plot on log–log axes (dots: words; dashed: slope −1, Zipf’s law)', h: 260, half: true },
-      { id: 'h', label: 'Vocabulary growth: distinct words against words read (Heaps’ law)', h: 260, half: true },
+      { id: 'z', label: 'Rank–frequency plot on log–log axes: each dot is one distinct word, its count against its rank (dashed: slope −1, Zipf’s law)', h: 260, half: true },
+      { id: 'h', label: 'Vocabulary growth: distinct words (types) against words read (tokens) (Heaps’ law)', h: 260, half: true },
     ],
     draw: (s, cv, T) => {
       const words = s.src === 'text' ? TEXT_SENTS.flat() : s.src === 'gen' ? GEN.flat() : s.src === 'monkey' ? toks(memo('monkey', () => monkey(110000, 5))) : toks(s.own);
-      if (words.length < 5) { T.out.textContent = 'Add more text.'; prep(cv.z); prep(cv.h); return; }
+      if (words.length < 20) { T.out.textContent = `Only ${words.length} word${words.length === 1 ? '' : 's'} found. Paste more text (a few paragraphs at least) to see the pattern.`; prep(cv.z); prep(cv.h); return; }
       const freq = [...countMap(words).entries()].sort((a, b) => b[1] - a[1]), N = words.length, Vn = freq.length;
       const lx = freq.map((_, i) => Math.log10(i + 1)), ly = freq.map(f => Math.log10(f[1]));
       const K = Math.max(Math.min(10, Vn), Math.min(1000, freq.filter(f => f[1] > 1).length)), mx = mean(lx.slice(0, K)), my = mean(ly.slice(0, K));
@@ -213,7 +226,8 @@ When the traveler left, she took a book from the library by mistake. A year late
       words.forEach((w, i) => { seen.add(w); if (i % stepN === 0 || i === N - 1) { xs.push(i + 1); ys.push(seen.size); } });
       plot(cv.h, { xlim: [0, N], ylim: [0, Vn * 1.1], xlabel: 'words read', ylabel: 'distinct words', series: [{ x: xs, y: ys, color: C.c2 }] });
       const hapax = freq.filter(f => f[1] === 1).length;
-      T.out.textContent = `${N.toLocaleString()} words, ${Vn.toLocaleString()} distinct. Fitted slope over the top ${K} ranks (words seen twice or more): ${round(slope, 2)} (Zipf: about −1). ` +
+      T.out.textContent = `${N.toLocaleString()} words (tokens), ${Vn.toLocaleString()} distinct (types). Fitted slope over the top ${K} ranks: ${round(slope, 2)} (Zipf’s law predicts about −1; ` +
+        `${slope < -0.8 && slope > -1.2 ? 'close' : slope >= -0.8 ? 'flatter than Zipf, as is common in short or repetitive texts' : 'steeper than Zipf'}). ` +
         `${round(100 * hapax / Vn, 0)}% of distinct words occur only once. Most common: ${freq.slice(0, 5).map(f => `“${f[0]}” (${f[1]})`).join(', ')}.`;
     },
   };
@@ -249,10 +263,11 @@ When the traveler left, she took a book from the library by mistake. A year late
     ],
     canvases: [
       { id: 'seg', label: 'Your text split into tokens (each box is one token; _ marks the end of a word)', h: 120 },
-      { id: 'st', label: 'Average tokens per word in the training text, and the number of distinct tokens, as merges are learned', h: 200 },
+      { id: 'st', label: 'Average tokens per word in the training text as merges are learned (dot: your setting; the readout gives the vocabulary size)', h: 200 },
     ],
     draw: (s, cv, T) => {
-      const ws = toks(s.txt).slice(0, 30), { ctx: c, w } = prep(cv.seg), items = []; let nt = 0;
+      const all = toks(s.txt), ws = all.slice(0, 30), { ctx: c, w } = prep(cv.seg), items = []; let nt = 0;
+      if (!ws.length) { prep(cv.st); T.out.textContent = 'Type some words to split into tokens.'; return; }
       ws.forEach(wd => { const sy = bpeSegment(wd, s.m); nt += sy.length; sy.forEach((t, j) => items.push({ s: t, fill: j % 2 ? C.c2 : C.accent, alpha: 0.22, stroke: C.rule, glue: j < sy.length - 1 })); });
       flow(c, items, 8, 18, w - 16, { size: 14, lh: 30, gap: 12 });
       const st = BPE.stats, cur = st[Math.min(s.m, st.length - 1)];
@@ -262,7 +277,8 @@ When the traveler left, she took a book from the library by mistake. A year late
         after: (cx, X, Y) => { cx.fillStyle = C.accent; cx.beginPath(); cx.arc(X(cur[0]), Y(cur[1]), 4, 0, TAU); cx.fill(); },
       });
       const last = BPE.merges.slice(Math.max(0, s.m - 5), s.m).map(([a, b]) => `${a}+${b}`).join(', ');
-      T.out.textContent = `${ws.length} words → ${nt} tokens. On the training text: ${round(cur[1], 2)} tokens per word, ${cur[2]} distinct tokens.` + (s.m ? ` Latest merges: ${last}.` : ' With no merges, every letter is its own token.');
+      T.out.textContent = `Your text: ${ws.length} words → ${nt} tokens (${round(nt / ws.length, 2)} per word, counting the end-of-word mark).` + (all.length > 30 ? ' Only the first 30 words are shown.' : '') +
+        ` On the training text: ${round(cur[1], 2)} tokens per word with a vocabulary of ${cur[2]} distinct tokens.` + (s.m ? ` Latest merges: ${last}.` : ' With no merges, every letter is its own token.');
     },
   };
 
@@ -293,11 +309,12 @@ When the traveler left, she took a book from the library by mistake. A year late
       { k: 'sub', type: 'select', label: 'Cost of a substitution', v: 1, opts: [[1, '1 (Levenshtein)'], [2, '2 (= delete + insert)']] },
     ],
     canvases: [
-      { id: 't', label: 'The dynamic-programming table: each cell is the cheapest way to turn the first i letters into the first j letters (shaded: the best path)', h: 330 },
+      { id: 't', label: 'The dynamic-programming table: the cell in row i and column j is the cost of the cheapest way to turn the first i letters of the first word into the first j letters of the second (shaded: one best path)', h: 330 },
       { id: 'al', label: 'The alignment along the best path (s: substitute, d: delete, i: insert)', h: 90 },
     ],
     draw: (s, cv, T) => {
-      const a = (s.a.toLowerCase().replace(/[^a-z]/g, '') || 'a').slice(0, 14), b = (s.b.toLowerCase().replace(/[^a-z]/g, '') || 'b').slice(0, 14);
+      const a = s.a.toLowerCase().replace(/[^\p{L}]/gu, '').slice(0, 14), b = s.b.toLowerCase().replace(/[^\p{L}]/gu, '').slice(0, 14);
+      if (!a || !b) { prep(cv.t); prep(cv.al); T.out.textContent = 'Type two words (letters only; digits, spaces, and punctuation are ignored).'; return; }
       const D = editTable(a, b, s.sub), { path, ops } = backtrace(D, a, b, s.sub), on = new Set(path.map(p => p.join(',')));
       const { ctx: c, w, h } = prep(cv.t), cols = b.length + 2, rows = a.length + 2, cw = Math.min(40, (w - 10) / cols), ch = Math.min(26, (h - 6) / rows), mx = D[a.length][b.length] || 1;
       for (let i = 0; i <= a.length; i++) for (let j = 0; j <= b.length; j++) {
@@ -313,7 +330,7 @@ When the traveler left, she took a book from the library by mistake. A year late
         text(al.ctx, x, px, 18, { align: 'center', size: 14, color: col }); text(al.ctx, y, px, 44, { align: 'center', size: 14, color: col }); text(al.ctx, o, px, 70, { align: 'center', size: 11, color: C.muted });
       });
       const nS = ops.filter(o => o[2] === 's').length, nD = ops.filter(o => o[2] === 'd').length, nI = ops.filter(o => o[2] === 'i').length;
-      T.out.textContent = `Distance from “${a}” to “${b}”: ${D[a.length][b.length]} (${nS} substitution${nS === 1 ? '' : 's'}, ${nD} deletion${nD === 1 ? '' : 's'}, ${nI} insertion${nI === 1 ? '' : 's'}). The table has ${(a.length + 1) * (b.length + 1)} cells; each takes one comparison of three neighbors.`;
+      T.out.textContent = `Distance from “${a}” to “${b}”: ${D[a.length][b.length]} (${nS} substitution${nS === 1 ? '' : 's'}, ${nD} deletion${nD === 1 ? '' : 's'}, ${nI} insertion${nI === 1 ? '' : 's'}). The table has ${(a.length + 1) * (b.length + 1)} cells, and each is the minimum over its three neighbors (left: insert, above: delete, diagonal: match or substitute).`;
     },
   };
 
@@ -323,24 +340,27 @@ When the traveler left, she took a book from the library by mistake. A year late
       { k: 'lam', type: 'range', label: 'Weight on word frequency (the prior)', min: 0, max: 2, step: 0.1, v: 1 },
       { k: 'cost', type: 'range', label: 'Penalty per edit (bits)', min: 1, max: 15, step: 0.5, v: 7 },
     ],
-    canvases: [{ id: 'c', label: 'Candidate corrections within two edits, ranked by posterior probability (prior × chance of the typo)', h: 260 }],
+    canvases: [{ id: 'c', label: 'Candidate corrections within two edits (swapping two neighboring letters counts as one edit), ranked by posterior probability ∝ prior × chance of the typo (“0 edits”: the typed word itself, if it is a known word)', h: 260 }],
     draw: (s, cv, T) => {
-      const typo = s.typo.toLowerCase().replace(/[^a-z]/g, ''), Ntot = sum([...LEX.values()]);
-      if (!typo) { prep(cv.c); T.out.textContent = 'Type a word.'; return; }
+      const raw = s.typo.toLowerCase(), typo = raw.replace(/[^a-z]/g, ''), Ntot = sum([...LEX.values()]);
+      if (!typo) { prep(cv.c); T.out.textContent = 'Type a word (English letters a–z).'; return; }
+      const note = /[^a-z\s]/.test(raw) ? ' (Characters other than a–z were ignored.)' : '';
       const cand = [];
       for (const [wd, f] of LEX) {
         if (Math.abs(wd.length - typo.length) > 2 || wd.includes("'")) continue;
         const d = editTable(wd, typo, 1, true)[wd.length][typo.length];
         if (d <= 2) cand.push({ wd, f, d, score: s.lam * log2(f / Ntot) - s.cost * d });
       }
-      if (!cand.length) { hbars(cv.c, [], { empty: 'No word in the lexicon is within two edits.' }); T.out.textContent = `No candidates for “${typo}”. The lexicon has ${LEX.size.toLocaleString()} words.`; return; }
+      if (!cand.length) { hbars(cv.c, [], { empty: 'No word in the lexicon is within two edits.' }); T.out.textContent = `No word in the ${LEX.size.toLocaleString()}-word lexicon is within two edits of “${typo}”, so the corrector leaves it alone.` + note; return; }
       const mxs = Math.max(...cand.map(x => x.score)), Z = sum(cand.map(x => 2 ** (x.score - mxs)));
       cand.forEach(x => { x.post = 2 ** (x.score - mxs) / Z; });
       cand.sort((p, q) => q.post - p.post);
       hbars(cv.c, cand.slice(0, 10).map((x, i) => ({ label: `${x.wd} (${x.d} edit${x.d > 1 ? 's' : ''})`, v: x.post, txt: `${round(100 * x.post, 1)}%`, bold: i === 0, color: x.d === 0 ? C.c2 : C.accent })), { lo: 0, hi: 1, lw: 170 });
-      const top = cand[0];
-      T.out.textContent = top.d === 0 ? `“${typo}” is already a word; the model keeps it with probability ${round(100 * top.post, 0)}%.` :
-        `Best correction: “${top.wd}” (${round(100 * top.post, 0)}%), seen ${top.f} times per million words, ${top.d} edit${top.d > 1 ? 's' : ''} away. ${cand.length} candidates in all.`;
+      const top = cand[0], ties = cand.filter(x => x.post > top.post * 0.999).length - 1;
+      T.out.textContent = (top.d === 0 ? `“${typo}” is already a word; the model keeps it with probability ${round(100 * top.post, 0)}%.` :
+        `Best correction: “${top.wd}” (${round(100 * top.post, 0)}%), ${top.d} edit${top.d > 1 ? 's' : ''} away, frequency ${top.f.toLocaleString()} in the demo’s word list.`) +
+        (ties ? ` It is tied with ${ties} other candidate${ties > 1 ? 's' : ''}: with no weight on frequency, the model cannot choose among words the same number of edits away.` : '') +
+        ` ${cand.length} candidates in all.` + note;
     },
   };
 
@@ -353,7 +373,7 @@ When the traveler left, she took a book from the library by mistake. A year late
     ],
     canvases: [
       { id: 'g', label: 'Text sampled from the model (shaded: runs of 5 or more words copied word for word from the training text)', h: 170 },
-      { id: 'p', label: 'Perplexity on the training text and on held-out sentences, by order n', h: 210 },
+      { id: 'p', label: 'Perplexity on the training text and on held-out sentences, by order n (computed with a little add-k smoothing, k = 0.1, so unseen words do not make it infinite; see the next class)', h: 210 },
     ],
     draw: (s, cv, T) => {
       const sents = s.src === 'text' ? TEXT_SENTS : GEN, { train, test } = split(sents, 0.85, 4);
@@ -377,96 +397,119 @@ When the traveler left, she took a book from the library by mistake. A year late
       for (let i = 0; i + 5 <= out.length; i++) { const run = out.slice(i, i + 5); if (!run.includes('.') && trainStr.includes(' ' + run.join(' ') + ' ')) for (let j = i; j < i + 5; j++) copied[j] = true; }
       const { ctx: c, w } = prep(cv.g);
       flow(c, out.map((wd, i) => ({ s: wd, fill: copied[i] ? C.accent : null, alpha: 0.25 })), 8, 16, w - 16, { size: 13, lh: 24, gap: 5 });
-      const tr = models.map(m => m.evaluate(train).ppl), te = models.map(m => m.evaluate(test).ppl), xs = [1, 2, 3, 4, 5];
+      const { tr, te } = memo('ng-ppl-' + s.src, () => ({ tr: models.map(m => m.evaluate(train).ppl), te: models.map(m => m.evaluate(test).ppl) })), xs = [1, 2, 3, 4, 5];
       plot(cv.p, {
         xlim: [0.7, 5.3], ylim: [0, Math.max(...te, ...tr) * 1.1], xticks: xs, xlabel: 'order n', ylabel: 'perplexity',
         series: [{ x: xs, y: tr, color: C.c2, dash: [4, 3] }, { x: xs, y: te, color: C.accent }, { x: [s.n], y: [te[s.n - 1]], type: 'dots', r: 4.5, color: C.accent }],
         legend: [['training text', C.c2, [4, 3]], ['held-out sentences', C.accent]],
       });
       const frac = copied.filter(Boolean).length / out.length;
-      T.out.textContent = `Order ${s.n}: perplexity ${round(tr[s.n - 1], 1)} on the training text, ${round(te[s.n - 1], 1)} on held-out sentences (vocabulary ${M.V}). ${round(100 * frac, 0)}% of the sampled words are in verbatim copies of 5+ words.`;
+      const bestN = te.indexOf(Math.min(...te)) + 1;
+      T.out.textContent = `Order ${s.n}: perplexity ${round(tr[s.n - 1], 1)} on the training text, ${round(te[s.n - 1], 1)} on held-out sentences (vocabulary ${M.V} word types). ` +
+        `The best order on held-out sentences is n = ${bestN}. ${round(100 * frac, 0)}% of the sampled words are in runs of 5 or more words copied from the training text.`;
     },
   };
 
+  /* Counts of each held-out n-gram and its context, so that perplexity for any k is a quick sum. */
+  function heldOutCounts(M, sents) {
+    const c = [], cc = []; let unseen = 0;
+    for (const sen of sents) {
+      const t = [...Array(M.n - 1).fill(BOS), ...sen.map(wd => (M.vocab.has(wd) ? wd : UNK)), EOS];
+      for (let i = M.n - 1; i < t.length; i++) { const ctx = t.slice(i - M.n + 1, i).join(' '), a = M.counts.get(ctx + '|' + t[i]) || 0; c.push(a); cc.push(M.ctxCounts.get(ctx) || 0); if (!a) unseen++; }
+    }
+    const ppl = k => { let b = 0; for (let i = 0; i < c.length; i++) b -= log2((c[i] + k) / (cc[i] + k * M.V)); return 2 ** (b / c.length); };
+    return { ppl, unseen: unseen / c.length };
+  }
+  /* For each held-out word, the estimate of every order: add-one unigram, then maximum-likelihood bigram (and trigram); an unseen context falls back to the unigram. */
+  function orderProbs(ms, sents) {
+    const n = ms.length, vocab = ms[0].vocab, out = [];
+    for (const sen of sents) {
+      const t = [...Array(n - 1).fill(BOS), ...sen.map(wd => (vocab.has(wd) ? wd : UNK)), EOS];
+      for (let i = n - 1; i < t.length; i++) {
+        const p1 = ms[0].prob([], t[i]);
+        out.push(ms.map((m, o) => { if (!o) return p1; const ctx = t.slice(i - o, i).join(' '), cc = m.ctxCounts.get(ctx); return cc ? (m.counts.get(ctx + '|' + t[i]) || 0) / cc : p1; }));
+      }
+    }
+    return out;
+  }
+  const mixPpl = (P, L) => { let b = 0; for (const p of P) { let q = 0; for (let o = 0; o < L.length; o++) q += L[o] * p[o]; b -= log2(q); } return 2 ** (b / P.length); };
   TOOLS.smoothing = {
     controls: [
       { k: 'n', type: 'select', label: 'Model', v: 2, opts: [[2, 'Bigram'], [3, 'Trigram']] },
-      { k: 'size', type: 'range', label: 'Training sentences', min: 50, max: 2800, step: 50, v: 400 },
-      { k: 'lk', type: 'range', label: 'Add-k smoothing: log₁₀ k', min: -4, max: 1, step: 0.25, v: -2, f: v => 'k = ' + round(10 ** v, 4) },
+      { k: 'size', type: 'range', label: 'Training sentences', min: 50, max: 2300, step: 50, v: 400 },
+      { k: 'lk', type: 'range', label: 'Add-k smoothing: log₁₀ k', min: -4, max: 1, step: 0.25, v: -2, f: v => 'k = ' + fmtk(10 ** v) },
     ],
-    canvases: [{ id: 'p', label: 'Held-out perplexity against the smoothing constant k (dot: your k; dashed: interpolation with lower orders, tuned)', h: 260 }],
+    canvases: [{ id: 'p', label: 'Held-out perplexity against the add-k constant k (solid; dot: your k). Dashed: interpolation with lower orders, its weights tuned on separate development sentences', h: 260 }],
     draw: (s, cv, T) => {
-      const all = memo('sm-all', () => { const mixed = [...GEN.slice(0, 2700), ...TEXT_SENTS, ...TEXT_SENTS]; return split(mixed, 0.85, 9); });
-      const train = all.train.slice(0, s.size), test = all.test;
+      /* Training, development (for tuning the interpolation weights), and test sentences: generated sentences plus the story. */
+      const all = memo('sm-all', () => { const { train, test } = split([...GEN.slice(0, 2700), ...TEXT_SENTS], 0.85, 9), h = Math.floor(test.length / 2); return { train, dev: test.slice(0, h), test: test.slice(h) }; });
       const ks = linspace(-4, 1, 21);
-      const curve = memo(`sm-${s.n}-${s.size}`, () => ks.map(lk => ngramModel(train, s.n, 10 ** lk).evaluate(test).ppl));
-      /* Interpolation: mix the add-0.01 n-gram, bigram, and add-one unigram, with the best of a few weights. */
-      const interp = memo(`smi-${s.n}-${s.size}`, () => {
-        const ms = range(s.n, i => ngramModel(train, i + 1, i === 0 ? 1 : 0)), vocab = ms[0].vocab; let best = Infinity;
-        const g = linspace(0.02, 0.98, 25), lamSets = s.n === 2 ? g.map(a => [a, 1 - a]) : g.flatMap(a => g.filter(b => a + b < 0.99).map(b => [a, b, 1 - a - b])).filter((_, i) => i % 3 === 0);
-        for (const L of lamSets) {
-          let bits = 0, N = 0;
-          for (const sen of test) {
-            const t = [...Array(s.n - 1).fill(BOS), ...sen.map(wd => (vocab.has(wd) ? wd : UNK)), EOS];
-            for (let i = s.n - 1; i < t.length; i++) {
-              let p = 0;
-              /* Each order's maximum-likelihood estimate; an unseen context falls back to the unigram. */
-              ms.forEach((m, o) => { const ctx = t.slice(i - o, i).join(' '), cc = m.ctxCounts.get(ctx); p += L[o] * (o === 0 ? m.prob([], t[i]) : cc ? (m.counts.get(ctx + '|' + t[i]) || 0) / cc : ms[0].prob([], t[i])); });
-              bits -= log2(p); N++;
-            }
-          }
-          best = Math.min(best, 2 ** (bits / N));
-        }
-        return best;
+      /* Counting is done once per model and training size; each k or set of weights is then only a sum over the held-out words. */
+      const R = memo(`sm-${s.n}-${s.size}`, () => {
+        const train = all.train.slice(0, s.size), ms = range(s.n, i => ngramModel(train, i + 1, i === 0 ? 1 : 0)), H = heldOutCounts(ms[s.n - 1], all.test);
+        const g = linspace(0.02, 0.98, 25), lamSets = s.n === 2 ? g.map(a => [a, 1 - a]) : g.flatMap(a => g.filter(b => a + b < 0.99).map(b => [a, b, 1 - a - b]));
+        const dev = orderProbs(ms, all.dev); let bestL = lamSets[0], bestDev = Infinity;
+        for (const L of lamSets) { const v = mixPpl(dev, L); if (v < bestDev) { bestDev = v; bestL = L; } }
+        return { H, curve: ks.map(lk => H.ppl(10 ** lk)), interp: mixPpl(orderProbs(ms, all.test), bestL), L: bestL, ntrain: train.length };
       });
-      const here = ngramModel(train, s.n, 10 ** s.lk).evaluate(test), bestK = ks[curve.indexOf(Math.min(...curve))];
+      const { H, curve, interp } = R, here = H.ppl(10 ** s.lk), bestK = ks[curve.indexOf(Math.min(...curve))];
       plot(cv.p, {
         xlim: [-4, 1], ylim: [0, Math.min(Math.max(...curve), 6 * Math.min(...curve)) * 1.1], xlabel: 'log₁₀ k', ylabel: 'perplexity',
-        series: [{ x: ks, y: curve, color: C.accent }, { x: [-4, 1], y: [interp, interp], color: C.c2, dash: [5, 4] }, { x: [s.lk], y: [here.ppl], type: 'dots', r: 4.5, color: C.accent }],
+        series: [{ x: ks, y: curve, color: C.accent }, { x: [-4, 1], y: [interp, interp], color: C.c2, dash: [5, 4] }, { x: [s.lk], y: [here], type: 'dots', r: 4.5, color: C.accent }],
         legend: [['add-k', C.accent], ['interpolated', C.c2, [5, 4]]],
       });
-      T.out.textContent = `With k = ${round(10 ** s.lk, 4)}: held-out perplexity ${round(here.ppl, 1)}. ${round(100 * here.unseen, 0)}% of held-out ${s.n === 2 ? 'bigrams' : 'trigrams'} never occur in training. ` +
-        `Best k here is about ${round(10 ** bestK, 3)}; interpolation reaches ${round(interp, 1)}.`;
+      const name = s.n === 2 ? 'bigrams' : 'trigrams', lams = R.L.map(v => round(v, 2)).reverse().join(', ');
+      T.out.textContent = `${R.ntrain.toLocaleString()} training sentences. ${round(100 * H.unseen, 0)}% of held-out ${name} never occur in training. With k = ${fmtk(10 ** s.lk)}: held-out perplexity ${round(here, 1)}. ` +
+        `The curve is lowest near k = ${fmtk(10 ** bestK)}. Interpolation (weights ${lams} from the ${s.n === 2 ? 'bigram down to the unigram' : 'trigram down to the unigram'}) reaches ${round(interp, 1)}, ` +
+        (interp < Math.min(...curve) ? 'better than any k.' : 'no better than the best k.');
     },
   };
 
   /* ═══ Week 4: information ═══ */
   const chars = s => s.toLowerCase().replace(/[^a-z]+/g, ' ').replace(/\s+/g, ' ').trim();
+  /* For k = 0..kmax letters of context: the plug-in conditional entropy on the training text itself, and the cross-entropy on held-out text (add-α smoothing over 27 symbols). */
   function charEntropy(str, test, kmax = 7, alpha = 0.05) {
     const out = [];
     for (let k = 0; k <= kmax; k++) {
       const ctxT = new Map();
-      for (let i = k; i < str.length; i++) { const cx = str.slice(i - k, i); let m = ctxT.get(cx); if (!m) ctxT.set(cx, (m = new Map())); m.set(str[i], (m.get(str[i]) || 0) + 1); }
+      for (let i = k; i < str.length; i++) { const cx = str.slice(i - k, i); let e = ctxT.get(cx); if (!e) ctxT.set(cx, (e = { n: 0, m: new Map() })); e.n++; e.m.set(str[i], (e.m.get(str[i]) || 0) + 1); }
       let H = 0; const N = str.length - k;
-      for (const m of ctxT.values()) { const n = sum([...m.values()]); for (const v of m.values()) H -= v / N * log2(v / n); }
+      for (const e of ctxT.values()) for (const v of e.m.values()) H -= v / N * log2(v / e.n);
       let X = 0;
-      for (let i = k; i < test.length; i++) { const m = ctxT.get(test.slice(i - k, i)), n = m ? sum([...m.values()]) : 0; X -= log2(((m && m.get(test[i])) || 0) + alpha) - log2(n + 27 * alpha); }
+      for (let i = k; i < test.length; i++) { const e = ctxT.get(test.slice(i - k, i)); X -= log2((((e && e.m.get(test[i])) || 0) + alpha) / ((e ? e.n : 0) + 27 * alpha)); }
       out.push([k, H, X / (test.length - k)]);
     }
     return out;
   }
+  /* Shuffle the words, or the letters (keeping the spaces where they are), of one stretch of text. */
+  function scramble(str, how, r) {
+    if (how === 'words') return str.split(' ').sort(() => r() - 0.5).join(' ');
+    if (how === 'letters') { const a = [...str.replace(/ /g, '')].sort(() => r() - 0.5); let j = 0; return [...str].map(ch => (ch === ' ' ? ' ' : a[j++])).join(''); }
+    return str;
+  }
   TOOLS.entropy = {
     controls: [
-      { k: 'src', type: 'select', label: 'Text', v: 'gen', opts: [['text', 'The short story'], ['gen', 'Generated sentences'], ['own', 'Your own text (below)']] },
+      { k: 'src', type: 'select', label: 'Text', v: 'gen', opts: [['text', 'The short story (2,500 letters)'], ['gen', 'Generated sentences (71,000 letters)'], ['own', 'Your own text (below)']] },
       { k: 'shuf', type: 'select', label: 'Scramble it first', v: 'none', opts: [['none', 'No: real text'], ['words', 'Shuffle the words'], ['letters', 'Shuffle the letters']] },
-      { k: 'own', type: 'text', label: 'Your own text', rows: 2, wide: true, v: 'Paste a long text here (several thousand letters or more).' },
+      { k: 'own', type: 'text', label: 'Your own text (typing here selects it above; letters other than a–z are dropped)', rows: 2, wide: true, v: 'Paste a long text here (several thousand letters or more).' },
     ],
-    canvases: [{ id: 'h', label: 'Bits per letter needed to predict the next letter, given the previous k letters (dashed: measured on the text itself; solid: on held-out text)', h: 260 }],
+    init: ownInit('src', 'own'),
+    canvases: [{ id: 'h', label: 'Bits per letter needed to predict the next letter, given the previous k letters (dashed: measured on the text itself; solid: on held-out text, the last 15%)', h: 260 }],
     draw: (s, cv, T) => {
-      let str = s.src === 'text' ? chars(TEXT) : s.src === 'gen' ? chars(GEN.slice(0, 2500).map(x => x.join(' ')).join(' ')) : chars(s.own);
-      if (str.length < 200) { prep(cv.h); T.out.textContent = 'Add more text: at least a few hundred letters.'; return; }
-      const r = mulberry32(17);
-      if (s.shuf === 'words') str = str.split(' ').sort(() => r() - 0.5).join(' ');
-      if (s.shuf === 'letters') { const a = [...str.replace(/ /g, '')].sort(() => r() - 0.5); let j = 0; str = [...str].map(ch => (ch === ' ' ? ' ' : a[j++])).join(''); }
-      const cut = Math.floor(str.length * 0.85), res = charEntropy(str.slice(0, cut), str.slice(cut));
+      const str = s.src === 'text' ? chars(TEXT) : s.src === 'gen' ? chars(GEN.slice(0, 2500).map(x => x.join(' ')).join(' ')) : chars(s.own);
+      if (str.length < 200) { prep(cv.h); T.out.textContent = `Only ${str.length} letters (a–z and spaces) found. Add more text: at least a few hundred letters, and ideally several thousand.`; return; }
+      /* Split first, then scramble each part on its own, so the held-out text stays separate. */
+      const go = () => { const r = mulberry32(17), cut = Math.floor(str.length * 0.85); return charEntropy(scramble(str.slice(0, cut), s.shuf, r), scramble(str.slice(cut), s.shuf, r)); };
+      const res = s.src === 'own' ? go() : memo(`ent-${s.src}-${s.shuf}`, go);
       plot(cv.h, {
         xlim: [-0.2, 7.2], ylim: [0, 5], xticks: range(8, i => i), xlabel: 'letters of context k', ylabel: 'bits per letter',
         series: [{ x: res.map(x => x[0]), y: res.map(x => x[1]), color: C.c2, dash: [4, 3] }, { x: res.map(x => x[0]), y: res.map(x => x[2]), color: C.accent }, { x: [0, 7], y: [log2(27), log2(27)], color: C.muted, dash: [2, 3], width: 1 }],
-        legend: [['same text (overfits)', C.c2, [4, 3]], ['held-out text', C.accent], ['27 equally likely symbols', C.muted, [2, 3]]],
+        legend: [['same text (overfits)', C.c2, [4, 3]], ['held-out text', C.accent], ['27 equally likely symbols (4.75)', C.muted, [2, 3]]],
       });
       const best = res.reduce((a, b) => (b[2] < a[2] ? b : a));
-      T.out.textContent = `${str.length.toLocaleString()} letters. With no context: ${round(res[0][2], 2)} bits per letter. Best held-out estimate: ${round(best[2], 2)} bits with ${best[0]} letters of context. ` +
-        `On the training text itself, 7 letters of context give ${round(res[7][1], 2)} bits — too optimistic, because long contexts are mostly seen once.`;
+      T.out.textContent = `${str.length.toLocaleString()} letters and spaces. Held-out bits per letter: ${round(res[0][2], 2)} with no context, ${round(res[3][2], 2)} with 3 letters of context; ` +
+        `the best is ${round(best[2], 2)} with ${best[0]} letter${best[0] === 1 ? '' : 's'}` + (best[0] < 7 ? '; longer contexts do no better, because many of them never occur in the training text.' : '.') +
+        ` On the training text itself, 7 letters of context give ${round(res[7][1], 2)} bits: too optimistic, because most long contexts occur only once there.`;
     },
   };
 
@@ -474,21 +517,23 @@ When the traveler left, she took a book from the library by mistake. A year late
   TOOLS.surprisal = {
     controls: [
       { k: 'pre', type: 'select', label: 'Sentence', v: 0, opts: [[0, 'the dog chased the cat'], [1, 'the dog chased the bread'], [2, 'the king sat on the throne'], [3, 'the king sat on the soup'], [4, 'the nurse said that she was busy'], [5, 'the nurse said that he was busy'], [-1, 'Your own (below)']] },
-      { k: 'own', type: 'text', label: 'Your own sentence', wide: true, v: 'the boats leave the harbor before the sun is up' },
+      { k: 'own', type: 'text', label: 'Your own sentence (typing here selects “Your own”; up to 18 words)', wide: true, v: 'the boats leave the harbor before the sun is up' },
     ],
+    init: ownInit('pre', -1),
     canvases: [
-      { id: 's', label: 'Surprisal of each word, −log₂ P(word | previous word), in bits', h: 210 },
-      { id: 'rt', label: 'Predicted reading time per word (ms): a baseline, plus time for longer words, plus time for each bit of surprisal', h: 180 },
+      { id: 's', label: 'Surprisal of each word, −log₂ P(word | previous word), in bits, from a bigram model trained on the course texts', h: 210 },
+      { id: 'rt', label: 'Predicted reading time per word (ms): 200 ms, plus 8 ms per letter, plus 14 ms per bit of surprisal (illustrative values)', h: 180 },
     ],
     draw: (s, cv, T) => {
       const sent = s.pre >= 0 ? T.inp_pre.options[T.inp_pre.selectedIndex].text : s.own, ws = toks(sent).slice(0, 18);
-      if (!ws.length) { prep(cv.s); prep(cv.rt); T.out.textContent = 'Type a sentence.'; return; }
+      if (!ws.length) { prep(cv.s); prep(cv.rt); T.out.textContent = 'Type a sentence (words made of letters).'; return; }
       const sur = ws.map((wd, i) => -log2(LM.p(i ? ws[i - 1] : BOS, wd)));
       const rt = ws.map((wd, i) => 200 + 8 * wd.length + 14 * sur[i]);
       wordbars(cv.s, ws, [{ y: sur, color: C.accent }], { ylabel: 'bits', hi: Math.max(20, ...sur) });
       wordbars(cv.rt, ws, [{ y: rt, color: C.c2 }], { ylabel: 'ms', lo: 0, hi: Math.max(600, ...rt) });
       const mx = sur.indexOf(Math.max(...sur)), unk = ws.filter(wd => !LM.known(wd));
-      T.out.textContent = `Total ${round(sum(sur), 1)} bits (${round(mean(sur), 1)} per word). Most surprising: “${ws[mx]}” at ${round(sur[mx], 1)} bits.` + (unk.length ? ` Never seen in training: ${unk.join(', ')}.` : '');
+      T.out.textContent = `Surprisal in bits: ${ws.map((wd, i) => `${wd} ${round(sur[i], 1)}`).join(', ')}. Total ${round(sum(sur), 1)} bits; most surprising: “${ws[mx]}”.` +
+        (unk.length ? ` Never seen in training, so given only a small share of probability: ${unk.join(', ')}.` : '') + (toks(sent).length > 18 ? ' Only the first 18 words are shown.' : '');
     },
   };
 
@@ -523,8 +568,8 @@ When the traveler left, she took a book from the library by mistake. A year late
       reseed,
     ],
     canvases: [
-      { id: 'lc', label: 'Accuracy on 400 held-out reviews against the number of training reviews (dot: your setting)', h: 220, half: true },
-      { id: 'w', label: 'The most telling features: log-odds of positive vs. negative', h: 220, half: true },
+      { id: 'lc', label: 'Accuracy on 400 held-out reviews against the number of training reviews, log scale (dot: your setting; dashed: chance, 50%)', h: 220, half: true },
+      { id: 'w', label: 'The 10 most telling features: log-odds (natural log) of positive vs. negative; bars to the right favor positive, to the left negative', h: 220, half: true },
     ],
     draw: (s, cv, T) => {
       const pool = reviews(400, (T.seed || 1) * 31, s.neg), test = reviews(400, 999, s.neg), acc = m => mean(test.map(d => (m.score(d.t) > 0 ? 1 : 0) === d.y));
@@ -537,7 +582,8 @@ When the traveler left, she took a book from the library by mistake. A year late
       const lo = [...m.V].map(f => ({ f, v: m.lp(1, f) - m.lp(0, f) })).sort((p, q) => Math.abs(q.v) - Math.abs(p.v)).slice(0, 10);
       hbars(cv.w, lo.map(x => ({ label: x.f.replace('_', ' '), v: x.v, color: x.v > 0 ? C.c2 : C.accent })), { lw: 110, rw: 40 });
       const nots = test.filter(d => d.t.includes('not')), accNot = mean(nots.map(d => (m.score(d.t) > 0 ? 1 : 0) === d.y));
-      T.out.textContent = `Held-out accuracy ${round(100 * a, 1)}% from ${s.n} reviews. On reviews containing “not”: ${round(100 * accNot, 1)}%. Features: ${m.V.size}.`;
+      T.out.textContent = `Held-out accuracy ${round(100 * a, 1)}% from ${s.n} training reviews (chance is 50%). On the ${nots.length} held-out reviews containing “not”: ${nots.length ? round(100 * accNot, 1) + '%' : 'none'}. ` +
+        `${m.V.size} features${s.bi ? ', including word pairs' : ''}.`;
     },
   };
 
@@ -556,7 +602,7 @@ When the traveler left, she took a book from the library by mistake. A year late
       const phi = x => 0.5 * (1 + Math.tanh(0.7978845608 * (x + 0.044715 * x ** 3))), pdf = (x, m) => Math.exp(-((x - m) ** 2) / 2) / Math.sqrt(TAU);
       const x = linspace(-4, 7, 300);
       plot(cv.hist, {
-        xlim: [-4, 7], ylim: [0, 0.42 * Math.max(1 - s.p, s.p) * 1.1], xlabel: 'score', yticks: [],
+        xlim: [-4, 7], ylim: [0, 0.42 * Math.max(1 - s.p, s.p) * 1.1], xlabel: 'classifier score', ylabel: 'share of messages (density)', yticks: [],
         series: [{ x, y: x.map(v => (1 - s.p) * pdf(v, 0)), color: C.c2 }, { x, y: x.map(v => s.p * pdf(v, s.d)), color: C.accent }],
         legend: [['real messages', C.c2], ['spam', C.accent]],
         after: (c, X, Y) => { c.strokeStyle = C.ink; c.lineWidth = 1.5; seg(c, X(s.th), Y(0), X(s.th), Y(1)); },
@@ -573,7 +619,9 @@ When the traveler left, she took a book from the library by mistake. A year late
         text(c, names[i][j], 90 + j * cw + cw / 2 - 2, 24 + i * chh + chh / 2 + 12, { align: 'center', size: 11, color: C.muted });
       }));
       const acc = cur.tp + cur.tn, F1 = 2 * cur.P * cur.R / (cur.P + cur.R || 1);
-      T.out.textContent = `Accuracy ${round(100 * acc, 1)}% (flagging nothing would score ${round(100 * (1 - s.p), 1)}%). Precision ${round(100 * cur.P, 1)}%, recall ${round(100 * cur.R, 1)}%, F1 ${round(F1, 2)}.`;
+      T.out.textContent = `Accuracy ${round(100 * acc, 1)}% (flagging nothing would score ${round(100 * (1 - s.p), 1)}%). Precision ${round(100 * cur.P, 1)}%: of the messages flagged, that share is spam. ` +
+        `Recall ${round(100 * cur.R, 1)}%: of the spam, that share is caught. F1 (their harmonic mean) ${round(F1, 2)}.` +
+        (cur.tp + cur.fp < 1e-5 ? ' Almost nothing is flagged at this threshold, so precision is not meaningful.' : '');
     },
   };
 
@@ -620,9 +668,10 @@ When the traveler left, she took a book from the library by mistake. A year late
   TOOLS.hmm = {
     controls: [
       { k: 'pre', type: 'select', label: 'Sentence', v: 0, opts: TAG_SENTS },
-      { k: 'own', type: 'text', label: 'Your own sentence (words outside the small lexicon are guessed as noun, verb, or adjective)', wide: true, v: 'the dog saw the old man in the park' },
+      { k: 'own', type: 'text', label: 'Your own sentence (typing here selects “Your own”; up to 10 words; words outside the small lexicon may be a noun, verb, or adjective)', wide: true, v: 'the dog saw the old man in the park' },
     ],
-    canvases: [{ id: 't', label: 'The Viterbi trellis: each cell is the log probability of the best tag sequence ending there (darker: more likely); the line is the best path', h: 300 }],
+    init: ownInit('pre', -1),
+    canvases: [{ id: 't', label: 'The Viterbi trellis: each cell is the log probability of the best tag sequence that ends with that tag at that word (darker: more likely, relative to the best cell in the column); the line is the best path', h: 300 }],
     draw: (s, cv, T) => {
       const ws = tagSentence(s, T);
       if (!ws.length) { prep(cv.t); T.out.textContent = 'Type a sentence.'; return; }
@@ -636,30 +685,33 @@ When the traveler left, she took a book from the library by mistake. A year late
       c.strokeStyle = C.accent; c.lineWidth = 2.5; c.beginPath();
       path.forEach((t, i) => { const x = lw + (i + 0.5) * cw, y = 30 + (TAGS.indexOf(t) + 0.5) * ch; if (i) c.lineTo(x, y); else c.moveTo(x, y); });
       c.stroke(); path.forEach((t, i) => { c.fillStyle = C.accent; c.beginPath(); c.arc(lw + (i + 0.5) * cw, 30 + (TAGS.indexOf(t) + 0.5) * ch, 4, 0, TAU); c.fill(); });
-      const diff = g.some((t, i) => t !== path[i]);
-      T.out.textContent = `Viterbi: ${ws.map((wd, i) => `${wd}/${path[i]}`).join(' ')}. Greedy left-to-right: ${ws.map((wd, i) => `${wd}/${g[i]}`).join(' ')}${diff ? ' — different.' : ' — the same here.'}`;
+      const diff = ws.filter((_, i) => g[i] !== path[i]), unk = ws.filter(wd => !Object.values(EMIT).some(m => m[wd]));
+      T.out.textContent = `Viterbi: ${ws.map((wd, i) => `${wd}/${path[i]}`).join(' ')}. Greedy left-to-right: ${ws.map((wd, i) => `${wd}/${g[i]}`).join(' ')}. ` +
+        (diff.length ? `They disagree about: ${diff.join(', ')}.` : 'The two agree here.') + (unk.length ? ` Not in the lexicon (could be a noun, verb, or adjective): ${unk.join(', ')}.` : '');
     },
   };
 
   TOOLS.fb = {
     controls: [
       { k: 'pre', type: 'select', label: 'Sentence', v: 3, opts: TAG_SENTS },
-      { k: 'own', type: 'text', label: 'Your own sentence', wide: true, v: 'they watch the light boats on the river' },
-      { k: 'beta', type: 'range', label: 'How much the neighboring tags count', min: 0, max: 2, step: 0.1, v: 1, f: v => (v === 0 ? 'not at all' : '×' + v) },
+      { k: 'own', type: 'text', label: 'Your own sentence (typing here selects “Your own”; up to 10 words)', wide: true, v: 'they watch the light boats on the river' },
+      { k: 'beta', type: 'range', label: 'Context weight: how much the neighboring tags count (transition probabilities raised to this power)', min: 0, max: 2, step: 0.1, v: 1, f: v => (v === 0 ? '0 (not at all)' : v === 1 ? '1 (the HMM as is)' : String(v)) },
     ],
-    canvases: [{ id: 'p', label: 'Probability of each tag for each word, from the forward–backward algorithm (stacked bars)', h: 280 }],
+    init: ownInit('pre', -1),
+    canvases: [{ id: 'p', label: 'Probability of each tag for each word, from the forward–backward algorithm (stacked bars, each labeled with its tag when there is room)', h: 280 }],
     draw: (s, cv, T) => {
       const ws = tagSentence(s, T);
       if (!ws.length) { prep(cv.p); T.out.textContent = 'Type a sentence.'; return; }
-      const post = forwardBackward(ws, s.beta), lexOnly = forwardBackward(ws, 0), cols = [C.muted, C.accent, C.c2, C.c3, '#c99a2e', C.ink, '#8a9a5b'];
+      const post = forwardBackward(ws, s.beta), other = forwardBackward(ws, s.beta === 0 ? 1 : 0), cols = [C.muted, C.accent, C.c2, C.c3, '#c99a2e', C.ink, '#8a9a5b'];
       const res = plot(cv.p, {
         xlim: [-0.5, ws.length - 0.5], ylim: [0, 1], xticks: [], ylabel: 'probability',
-        after: (c, X, Y) => post.forEach((pr, i) => { let acc = 0; pr.forEach((p, j) => { c.fillStyle = cols[j]; c.globalAlpha = 0.75; c.fillRect(X(i - 0.35), Y(acc + p), X(i + 0.35) - X(i - 0.35), Y(acc) - Y(acc + p)); c.globalAlpha = 1; if (p > 0.12) text(c, TAGS[j], X(i), Y(acc + p / 2), { align: 'center', size: 10, color: C.bg, weight: '600' }); acc += p; }); }),
+        after: (c, X, Y) => post.forEach((pr, i) => { let acc = 0; pr.forEach((p, j) => { c.fillStyle = cols[j]; c.globalAlpha = 0.75; c.fillRect(X(i - 0.35), Y(acc + p), X(i + 0.35) - X(i - 0.35), Y(acc) - Y(acc + p)); c.globalAlpha = 1; if (Y(acc) - Y(acc + p) > 12) text(c, TAGS[j], X(i), Y(acc + p / 2), { align: 'center', size: 10, color: C.bg, weight: '600' }); acc += p; }); }),
       });
       ws.forEach((wd, i) => text(res.ctx, wd, res.X(i), res.h - res.m.b + 11, { align: 'center', size: 11 }));
-      const arg = p => TAGS[p.indexOf(Math.max(...p))], changed = ws.filter((wd, i) => arg(post[i]) !== arg(lexOnly[i]));
+      const arg = p => TAGS[p.indexOf(Math.max(...p))], changed = ws.filter((wd, i) => arg(post[i]) !== arg(other[i]));
       T.out.textContent = `Most likely tags: ${ws.map((wd, i) => `${wd}/${arg(post[i])} (${round(100 * Math.max(...post[i]), 0)}%)`).join(' ')}. ` +
-        (s.beta === 0 ? 'Context is off: each word gets its most common tag.' : changed.length ? `Context changed the tag of: ${changed.join(', ')}.` : 'Context did not change any word’s most likely tag.');
+        (s.beta === 0 ? 'Context is off: each word gets the tag most likely to produce it, P(word | tag). ' + (changed.length ? `With full context (weight 1), these words would get a different tag: ${changed.join(', ')}.` : 'Full context (weight 1) gives the same tags here.')
+          : changed.length ? `Compared with no context (weight 0), context changed the tag of: ${changed.join(', ')}.` : 'Context did not change any word’s most likely tag here.');
     },
   };
 
@@ -687,15 +739,16 @@ When the traveler left, she took a book from the library by mistake. A year late
   function attachments(t, parent = null, out = []) { if (t.label === 'PP' && parent) out.push(`“${leaves(t).join(' ')}” → ${parent.label === 'VP' ? 'verb' : '“' + leaves(parent).slice(0, -leaves(t).length).join(' ') + '”'}`); if (t.kids) t.kids.forEach(k => attachments(k, t, out)); return out; }
   const PARSE_SENTS = [[0, 'i saw the man with the telescope'], [1, 'she ate the fish with a fork'], [2, 'i saw the man on the hill with the telescope'], [3, 'the girl watched the boy with the binoculars near the park'], [-1, 'Your own (below)']];
   const parseWords = s => toks(s.pre >= 0 ? PARSE_SENTS[s.pre][1] : s.own).slice(0, 12);
-  const ownNote = 'Your own sentence (words: ' + Object.values(LEXCAT).join(' ').split(' ').join(', ') + ')';
+  const ownNote = 'Your own sentence (typing here selects “Your own”; up to 12 words from: ' + Object.values(LEXCAT).join(' ').split(' ').join(', ') + ')';
   TOOLS.cfg = {
     controls: [
       { k: 'pre', type: 'select', label: 'Sentence', v: 0, opts: PARSE_SENTS },
       { k: 'own', type: 'text', label: ownNote, wide: true, v: 'the dog chased the girl in the park' },
       { k: 'which', type: 'range', label: 'Show parse number', min: 1, max: 14, step: 1, v: 1 },
     ],
+    init: ownInit('pre', -1),
     canvases: [
-      { id: 'ch', label: 'The CKY chart: the cell in row “length L” and column i lists the phrases that can cover L words starting at word i', h: 230 },
+      { id: 'ch', label: 'The CKY chart: the cell in row L and column i lists the phrases that can cover the L words starting at word i (“×2”: that phrase can be built in two ways)', h: 230 },
       { id: 't', label: 'One complete parse tree (move the slider to see the others)', h: 260 },
     ],
     draw: (s, cv, T) => {
@@ -709,33 +762,38 @@ When the traveler left, she took a book from the library by mistake. A year late
         for (let i = 0; i + len <= n; i++) {
           const labs = [...chart[i][i + len].keys()], x = 60 + i * cw + (len - 1) * cw / 2, y = h - 24 - len * rh;
           box(c, x + 1, y + 1, cw - 2, rh - 2, labs.length ? (labs.includes('S') && len === n ? C.accent : C.c2) : null, C.rule, labs.length ? 0.2 : 0);
-          if (labs.length) text(c, labs.join(' '), x + cw / 2, y + rh / 2, { align: 'center', size: 10 });
+          if (labs.length) text(c, labs.map(l => { const m = chart[i][i + len].get(l).length; return m > 1 ? `${l}×${m}${m >= 60 ? '+' : ''}` : l; }).join(' '), x + cw / 2, y + rh / 2, { align: 'center', size: 10 });
         }
       }
       const k = Math.min(s.which, parses.length);
       const tp = prep(cv.t);
       if (parses.length) drawTree(tp.ctx, parses[k - 1], 6, 6, tp.w - 12, tp.h - 18, { hl: t => t.label === 'PP' });
       else text(tp.ctx, unknown.length ? `Unknown words: ${unknown.join(', ')}` : 'No complete parse: the grammar cannot build an S over the whole sentence.', tp.w / 2, tp.h / 2, { align: 'center', color: C.muted });
-      T.out.textContent = parses.length ? `${parses.length}${parses.length >= 60 ? '+' : ''} complete parse${parses.length > 1 ? 's' : ''}. Showing parse ${k}: ${attachments(parses[k - 1]).join('; ') || 'no prepositional phrases'}.` : `No parse found.`;
+      T.out.textContent = parses.length ? `${parses.length}${parses.length >= 60 ? '+' : ''} complete parse${parses.length > 1 ? 's' : ''}. Showing parse ${k} of ${parses.length}: ${attachments(parses[k - 1]).join('; ') || 'no prepositional phrases'}.` +
+          (s.which > parses.length ? ' (The slider is past the last parse.)' : '') :
+        unknown.length ? `No parse: the grammar does not know ${unknown.map(wd => `“${wd}”`).join(', ')}.` : 'No parse: every word is known, but the rules cannot build a sentence (S) over all of them.';
     },
   };
   TOOLS.pcfg = {
     controls: [
       { k: 'pre', type: 'select', label: 'Sentence', v: 0, opts: PARSE_SENTS },
       { k: 'own', type: 'text', label: ownNote, wide: true, v: 'she watched the dog in the park with the telescope' },
-      { k: 'b', type: 'range', label: 'Preference for attaching phrases to the verb', min: 0.05, max: 0.95, step: 0.05, v: 0.4 },
+      { k: 'b', type: 'range', label: 'Verb-attachment preference b: P(VP → VP PP) = 0.3b, P(NP → NP PP) = 0.3(1 − b)', min: 0.05, max: 0.95, step: 0.05, v: 0.4 },
     ],
+    init: ownInit('pre', -1),
     canvases: [
       { id: 't', label: 'The most probable parse (prepositional phrases highlighted)', h: 250 },
-      { id: 'p', label: 'Probability of each parse, given the sentence', h: 200 },
+      { id: 'p', label: 'Probability of each parse given the sentence: its tree probability divided by the sum over all parses (label: where each prepositional phrase attaches)', h: 200 },
     ],
     draw: (s, cv, T) => {
       const ws = parseWords(s), P = ruleP(s.b), parses = ws.length ? cky(ws)[0][ws.length].get('S') || [] : [];
-      if (!parses.length) { prep(cv.t); hbars(cv.p, [], { empty: 'No parse.' }); T.out.textContent = 'The grammar has no parse for this sentence.'; return; }
+      if (!parses.length) { const unk = ws.filter(wd => !WORDCAT[wd]); prep(cv.t); hbars(cv.p, [], { empty: 'No parse.' }); T.out.textContent = !ws.length ? 'Type a sentence.' : unk.length ? `No parse: the grammar does not know ${unk.map(wd => `“${wd}”`).join(', ')}.` : 'No parse: the rules cannot build a sentence (S) over these words.'; return; }
       const ps = parses.map(t => treeProb(t, P)), Z = sum(ps), order = range(parses.length, i => i).sort((a, b) => ps[b] - ps[a]);
       const tp = prep(cv.t); drawTree(tp.ctx, parses[order[0]], 6, 6, tp.w - 12, tp.h - 18, { hl: t => t.label === 'PP' });
       hbars(cv.p, order.slice(0, 8).map((i, r) => ({ label: attachments(parses[i]).join('; ').slice(0, 60) || 'parse', v: ps[i] / Z, txt: round(100 * ps[i] / Z, 1) + '%', bold: r === 0 })), { lo: 0, hi: 1, lw: Math.min(380, tp.w * 0.62) });
-      T.out.textContent = `${parses.length} parses. Most probable (${round(100 * ps[order[0]] / Z, 0)}%): ${attachments(parses[order[0]]).join('; ')}. Rule probabilities: VP → VP PP ${round(P['VP>VP PP'], 2)}, NP → NP PP ${round(P['NP>NP PP'], 2)}.`;
+      const tie = parses.length > 1 && ps[order[1]] > ps[order[0]] * 0.9999;
+      T.out.textContent = `${parses.length} parse${parses.length > 1 ? 's' : ''}. ${tie ? 'Tie: the top parses are equally probable, so the choice shown is arbitrary. One of them' : 'Most probable'} (${round(100 * ps[order[0]] / Z, 0)}%): ${attachments(parses[order[0]]).join('; ') || 'no prepositional phrases'}. ` +
+        `Rule probabilities: VP → VP PP ${round(P['VP>VP PP'], 3)}, NP → NP PP ${round(P['NP>NP PP'], 3)}.`;
     },
   };
 
@@ -776,7 +834,7 @@ When the traveler left, she took a book from the library by mistake. A year late
       { k: 'sent', type: 'select', label: 'Sentence', v: 3, opts: DEP_SENTS.map((d, i) => [i, d[0]]) },
       { k: 'step', type: 'range', label: 'Step', min: 0, max: 14, step: 1, v: 4 },
     ],
-    canvases: [{ id: 'p', label: 'Arc-standard parsing: arcs built so far (above), and the stack and buffer (below)', h: 300 }],
+    canvases: [{ id: 'p', label: 'Arc-standard parsing: arcs built so far, from head to dependent (above), and the stack and buffer (below; the top of the stack is on the right, shaded darker)', h: 300 }],
     draw: (s, cv, T) => {
       const [sent, heads, labs] = DEP_SENTS[s.sent], ws = sent.split(' '), states = oracle(heads), st = states[Math.min(s.step, states.length - 1)];
       const { ctx: c, w, h } = prep(cv.p);
@@ -786,8 +844,11 @@ When the traveler left, she took a book from the library by mistake. A year late
       flow(c, st.stack.map((i, k) => ({ s: name(i), fill: k === st.stack.length - 1 ? C.accent : C.c2, alpha: 0.25 })), 60, 214, w - 70, { size: 13, lh: 28 });
       text(c, 'buffer', 8, 254, { size: 11, color: C.muted });
       flow(c, st.buf.map(i => ({ s: name(i), stroke: C.rule })), 60, 254, w - 70, { size: 13, lh: 28 });
-      const done = s.step >= states.length - 1;
-      T.out.textContent = `Step ${Math.min(s.step, states.length - 1)} of ${states.length - 1}: ${st.act === 'start' ? 'start, with ROOT on the stack and every word in the buffer' : st.act}. ${st.arcs.length} of ${ws.length} arcs built.` + (done ? ' Done: every word has exactly one head.' : '');
+      const done = s.step >= states.length - 1, arc = st.arcs[st.arcs.length - 1];
+      const what = st.act === 'start' ? 'start, with ROOT on the stack and every word in the buffer' :
+        st.act === 'SHIFT' ? `SHIFT: move “${name(st.stack[st.stack.length - 1])}” from the buffer onto the stack` :
+        `${st.act}: attach “${name(arc[1])}” to its head “${name(arc[0])}”${arc[0] ? ` (${labs[arc[1] - 1]})` : ''} and remove it from the stack`;
+      T.out.textContent = `Step ${Math.min(s.step, states.length - 1)} of ${states.length - 1}: ${what}. ${st.arcs.length} of ${ws.length} arcs built.` + (done ? ' Done: every word has exactly one head.' : '');
     },
   };
 
@@ -815,16 +876,17 @@ When the traveler left, she took a book from the library by mistake. A year late
       { k: 'd', type: 'range', label: 'Number of relative clauses', min: 0, max: 3, step: 1, v: 2 },
     ],
     canvases: [
-      { id: 'a', label: 'Dependencies (arrows point from head to dependent)', h: 200 },
-      { id: 'o', label: 'Open dependencies after each word: words still waiting to be connected, a rough measure of memory load', h: 170 },
+      { id: 'a', label: 'Dependencies (arrows point from head to dependent; the length of a dependency is the distance in words)', h: 200 },
+      { id: 'o', label: 'Open dependencies after each word: links that have started but not yet reached their other end, a rough measure of memory load', h: 170 },
     ],
     draw: (s, cv, T) => {
       const { ws, heads } = embedSentence(s.kind, s.d), n = ws.length, arcs = heads.map((hd, i) => [hd, i + 1]);
       const { ctx: c, w } = prep(cv.a); drawArcs(c, ws, arcs, 8, w - 16, 175, { maxH: 150, rootH: 40 });
       const open = ws.map((_, i) => arcs.filter(([hd, d]) => hd && Math.min(hd, d) <= i + 1 && i + 1 < Math.max(hd, d)).length);
       wordbars(cv.o, ws, [{ y: open, color: C.c2 }], { hi: 6, ylabel: 'open' });
-      const total = sum(arcs.filter(a => a[0]).map(([hd, d]) => Math.abs(hd - d))), longest = Math.max(...arcs.filter(a => a[0]).map(([hd, d]) => Math.abs(hd - d)));
-      T.out.textContent = `${n} words. Total dependency length ${total} (mean ${round(total / (n - 1), 2)} per arc), longest ${longest}. At most ${Math.max(...open)} dependencies are open at once.`;
+      const total = sum(arcs.filter(a => a[0]).map(([hd, d]) => Math.abs(hd - d))), longest = Math.max(...arcs.filter(a => a[0]).map(([hd, d]) => Math.abs(hd - d))), peak = Math.max(...open);
+      T.out.textContent = `“${ws.join(' ')}”: ${n} words. Total dependency length ${total} words (mean ${round(total / (n - 1), 2)} per dependency), longest ${longest}. ` +
+        `At most ${peak} dependencies are open at once, after “${ws[open.indexOf(peak)]}”.`;
     },
   };
 
@@ -896,8 +958,8 @@ When the traveler left, she took a book from the library by mistake. A year late
       { k: 'word', type: 'select', label: 'Neighbors of', v: 'dog', opts: SHOW.map(wd => [wd, wd]) },
     ],
     canvases: [
-      { id: 'hm', label: 'Cosine similarity between context vectors (rows and columns in the same order; darker: more similar)', h: 330, half: true },
-      { id: 'nn', label: 'Nearest neighbors of the chosen word', h: 330, half: true },
+      { id: 'hm', label: 'Cosine similarity between context vectors (rows and columns in the same order, grouped as animals, foods, vehicles, people; darker: more similar)', h: 330, half: true },
+      { id: 'nn', label: 'Nearest neighbors of the chosen word by cosine similarity (0 to 1), among all 114 words', h: 330, half: true },
     ],
     draw: (s, cv, T) => {
       const { vocab, idx, M } = memo('co-' + s.win, () => coocMatrix(GEN, s.win)), X = s.wt === 'ppmi' ? memo(`pp-${s.win}`, () => ppmi(M)) : M;
@@ -908,7 +970,9 @@ When the traveler left, she took a book from the library by mistake. A year late
       const nn = vocab.filter(wd => wd !== s.word).map(wd => ({ wd, v: cos(vec(s.word), vec(wd)) })).sort((a, b) => b.v - a.v).slice(0, 12);
       hbars(cv.nn, nn.map(x => ({ label: x.wd, v: x.v, color: groupColor(groupOf(x.wd)) })), { lo: 0, hi: 1, lw: 80, rw: 40 });
       const within = [], between = []; SHOW.forEach((a, i) => SHOW.forEach((b, j) => { if (i < j) (groupOf(a) === groupOf(b) ? within : between).push(sim[i][j]); }));
-      T.out.textContent = `${vocab.length} words, each described by its counts with ${vocab.length} context words. Mean similarity within a group: ${round(mean(within), 2)}; between groups: ${round(mean(between), 2)}.`;
+      const mw = mean(within), mb = mean(between);
+      T.out.textContent = `${vocab.length} words, each described by its ${s.wt === 'ppmi' ? 'positive PMI' : 'raw co-occurrence counts'} with ${vocab.length} context words (window ±${s.win}). ` +
+        `Mean cosine similarity within a group: ${round(mw, 2)}; between groups: ${round(mb, 2)}` + (mb > 0.4 ? ': high, because shared common words such as “the” dominate every vector.' : ': the groups are well separated.');
     },
   };
 
@@ -918,8 +982,8 @@ When the traveler left, she took a book from the library by mistake. A year late
       { k: 'an', type: 'select', label: 'Analogy', v: 0, opts: [[0, 'man : woman :: king : ?'], [1, 'man : king :: woman : ?'], [2, 'boy : girl :: prince : ?'], [3, 'king : prince :: queen : ?'], [4, 'woman : girl :: man : ?']] },
     ],
     canvases: [
-      { id: 'sc', label: 'How parallel the steps between related words are: cosine between their difference vectors (1: the same step; red: gender, blue: royalty, purple: age)', h: 300, half: true },
-      { id: 'acc', label: 'Share of 48 analogies among the eight people words solved, against dimensions kept', h: 300, half: true },
+      { id: 'sc', label: 'How parallel the steps between related words are: cosine between their difference vectors (1: exactly the same step; each bar is labeled gender, royalty, or age)', h: 230 },
+      { id: 'acc', label: 'Share of the 48 analogies among the eight people words that are solved, against dimensions kept (dot: your setting)', h: 200 },
     ],
     draw: (s, cv, T) => {
       const Emb = memo('svd', () => svdEmbed(GEN, 2, 30)), E = Emb.embed(s.k), V = wd => E[Emb.idx.get(wd)];
@@ -927,32 +991,37 @@ When the traveler left, she took a book from the library by mistake. A year late
       const step = (a, b) => Float64Array.from(V(b), (x, d) => x - V(a)[d]);
       const pairs = [['man', 'woman', 'king', 'queen'], ['man', 'woman', 'boy', 'girl'], ['man', 'woman', 'prince', 'princess'],
         ['man', 'king', 'woman', 'queen'], ['man', 'king', 'boy', 'prince'], ['woman', 'queen', 'girl', 'princess'], ['man', 'boy', 'king', 'prince'], ['woman', 'girl', 'queen', 'princess']];
-      hbars(cv.sc, pairs.map(([a, b, c2, d], i) => ({ label: `${a}→${b} vs ${c2}→${d}`, v: cos(step(a, b), step(c2, d)), color: i < 3 ? C.accent : i < 6 ? C.c2 : C.c3 })), { lo: -0.2, hi: 1, lw: 190, rw: 40 });
+      hbars(cv.sc, pairs.map(([a, b, c2, d], i) => ({ label: `${i < 3 ? 'gender' : i < 6 ? 'royalty' : 'age'}: ${a}→${b} vs ${c2}→${d}`, v: cos(step(a, b), step(c2, d)), color: i < 3 ? C.accent : i < 6 ? C.c2 : C.c3 })), { lo: -0.2, hi: 1, lw: 230, rw: 40 });
       const ks = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30], accs = memo('svd-acc', () => ks.map(k => analogyAcc(Emb.embed(k), Emb.idx, Emb.vocab))), cur = analogyAcc(E, Emb.idx, Emb.vocab);
       plot(cv.acc, { xlim: [0, 31], ylim: [0, 1], xlabel: 'dimensions', ylabel: 'solved', series: [{ x: ks, y: accs, color: C.accent }, { x: [s.k], y: [cur], type: 'dots', r: 4.5, color: C.accent }] });
       const A = [['man', 'woman', 'king'], ['man', 'king', 'woman'], ['boy', 'girl', 'prince'], ['king', 'prince', 'queen'], ['woman', 'girl', 'man']][s.an], ans = analogy(E, Emb.idx, Emb.vocab, ...A);
-      T.out.textContent = `${A[0]} : ${A[1]} :: ${A[2]} : ${ans}. With ${s.k} dimensions, ${round(100 * cur, 0)}% of the 48 analogies are solved.`;
+      T.out.textContent = `${A[0]} : ${A[1]} :: ${A[2]} : ${ans} (the word nearest to ${A[1]} − ${A[0]} + ${A[2]}, leaving out those three). With ${s.k} dimensions, ${round(100 * cur, 0)}% of the 48 analogies are solved.`;
     },
   };
 
-  function sgns(sents, dim, epochs, seed) {
+  /* Skip-gram with negative sampling: window ±2, 5 random words per true pair, plain SGD.
+     The learning rate decays linearly over 8 epochs whatever the slider says, so the model after k epochs is the first k epochs
+     of one 8-epoch run. The trainer keeps a snapshot after every epoch, and moving the slider only trains epochs not yet seen. */
+  const W2V_EPOCHS = 8;
+  function sgnsTrainer(sents, dim, seed) {
     const cnt = countMap(sents.flat()), vocab = [...cnt.keys()].filter(wd => cnt.get(wd) >= 3).sort(), idx = new Map(vocab.map((wd, i) => [wd, i])), n = vocab.length, r = mulberry32(seed);
     const S = sents.map(s => s.map(wd => idx.get(wd)).filter(i => i != null));
     const Wv = range(n, () => Float64Array.from({ length: dim }, () => (r() - 0.5) / dim)), Cx = range(n, () => new Float64Array(dim));
     const table = []; vocab.forEach((wd, i) => { const m = Math.round(cnt.get(wd) ** 0.75); for (let j = 0; j < m; j++) table.push(i); });
-    const sig = x => 1 / (1 + Math.exp(-x)), losses = [], totalSteps = epochs * sum(S.map(s => s.length)); let step = 0;
-    for (let ep = 0; ep < epochs; ep++) {
+    const total = W2V_EPOCHS * sum(S.map(s => s.length)), e = new Float64Array(dim), snaps = []; let step = 0;
+    function epoch() {
       let loss = 0, pairs = 0; const order = range(S.length, i => i).sort(() => r() - 0.5);
       for (const si of order) {
         const s = S[si];
         for (let i = 0; i < s.length; i++, step++) {
-          const lr = 0.05 * Math.max(0.05, 1 - step / totalSteps), wi = Wv[s[i]];
+          const lr = 0.05 * Math.max(0.05, 1 - step / total), wi = Wv[s[i]];
           for (let j = Math.max(0, i - 2); j <= Math.min(s.length - 1, i + 2); j++) {
             if (j === i) continue;
-            const e = new Float64Array(dim);
+            e.fill(0);
             for (let k = 0; k < 6; k++) {
               const target = k === 0 ? s[j] : table[Math.floor(r() * table.length)], label = k === 0 ? 1 : 0; if (k && target === s[j]) continue;
-              const cvec = Cx[target], p = sig(dot(wi, cvec)), g = lr * (label - p);
+              const cvec = Cx[target]; let z = 0; for (let d = 0; d < dim; d++) z += wi[d] * cvec[d];
+              const p = 1 / (1 + Math.exp(-z)), g = lr * (label - p);
               loss -= Math.log(label ? p + 1e-9 : 1 - p + 1e-9);
               for (let d = 0; d < dim; d++) { e[d] += g * cvec[d]; cvec[d] += g * wi[d]; }
             }
@@ -961,27 +1030,34 @@ When the traveler left, she took a book from the library by mistake. A year late
           }
         }
       }
-      losses.push(loss / pairs);
+      const E = Wv.map(unit);
+      snaps.push({ loss: loss / pairs, E, acc: analogyAcc(E, idx, vocab) });
     }
-    return { vocab, idx, E: Wv.map(unit), losses };
+    return { vocab, idx, snaps, epoch };
   }
   TOOLS.w2v = {
     controls: [
-      { k: 'ep', type: 'range', label: 'Passes through the text (epochs)', min: 1, max: 8, step: 1, v: 3 },
-      { k: 'dim', type: 'select', label: 'Vector size', v: 16, opts: [[4, '4'], [16, '16'], [50, '50']] },
+      { k: 'ep', type: 'range', label: 'Passes through the text (epochs)', min: 1, max: W2V_EPOCHS, step: 1, v: 3 },
+      { k: 'dim', type: 'select', label: 'Vector size (dimensions)', v: 16, opts: [[4, '4'], [16, '16'], [50, '50']] },
       reseed,
     ],
     canvases: [
-      { id: 'sc', label: 'Learned word vectors projected onto their two main directions', h: 300, half: true },
-      { id: 'l', label: 'Training loss per word pair, by epoch (true neighbors vs. 5 random words)', h: 300, half: true },
+      { id: 'sc', label: 'Learned word vectors projected onto their two main directions (principal components); each dot is a word, labeled by group at its center', h: 300, half: true },
+      { id: 'l', label: 'Training loss per word pair, by epoch: −log σ for the true neighbor plus −log(1 − σ) for each of 5 random words (natural log)', h: 300, half: true },
     ],
     draw: (s, cv, T) => {
-      const t0 = performance.now(), R = memo(`w2v-${s.ep}-${s.dim}-${T.seed || 1}`, () => sgns(GEN.slice(0, 1600), s.dim, s.ep, (T.seed || 1) * 13)), ms = performance.now() - t0;
+      /* Train at most ~60 ms per draw; if more epochs are needed, show progress and continue on the next tick. */
+      const t0 = performance.now(), tr = memo(`w2v-${s.dim}-${T.seed || 1}`, () => sgnsTrainer(GEN, s.dim, (T.seed || 1) * 13));
+      for (let k = 0; tr.snaps.length < s.ep && (k === 0 || performance.now() - t0 < 60); k++) tr.epoch();
+      const have = Math.min(s.ep, tr.snaps.length), snap = tr.snaps[have - 1], busy = have < s.ep;
+      if (busy) { clearTimeout(T.w2vTimer); T.w2vTimer = setTimeout(() => T.draw(), 0); }
+      const R = { vocab: tr.vocab, idx: tr.idx, E: snap.E, losses: tr.snaps.slice(0, have).map(x => x.loss) };
       const words = SHOW.filter(wd => R.idx.has(wd)); scatterWords(cv.sc, words, pca2(words.map(wd => R.E[R.idx.get(wd)])), { groups: true });
-      plot(cv.l, { xlim: [0.5, Math.max(1.5, s.ep + 0.5)], ylim: [0, Math.max(...R.losses) * 1.15], xticks: range(s.ep, i => i + 1), xlabel: 'epoch', ylabel: 'loss', series: [{ x: range(s.ep, i => i + 1), y: R.losses, color: C.accent }, { x: range(s.ep, i => i + 1), y: R.losses, type: 'dots', color: C.accent }] });
+      plot(cv.l, { xlim: [0.5, Math.max(1.5, s.ep + 0.5)], ylim: [0, Math.max(...R.losses) * 1.15], xticks: range(s.ep, i => i + 1), xlabel: 'epoch', ylabel: 'loss', series: [{ x: range(have, i => i + 1), y: R.losses, color: C.accent }, { x: range(have, i => i + 1), y: R.losses, type: 'dots', color: C.accent }] });
+      if (busy) { T.out.textContent = `Training: epoch ${have} of ${s.ep}…`; return; }
       const nn = wd => R.vocab.filter(x => x !== wd).map(x => [x, cos(R.E[R.idx.get(wd)], R.E[R.idx.get(x)])]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]).join(', ');
-      const acc = analogyAcc(R.E, R.idx, R.vocab);
-      T.out.textContent = `Nearest to “dog”: ${nn('dog')}. To “bus”: ${nn('bus')}. To “queen”: ${nn('queen')}. Analogies solved: ${round(100 * acc, 0)}%.` + (ms > 30 ? ` Trained in ${round(ms / 1000, 1)} s.` : '');
+      T.out.textContent = `After ${s.ep} epoch${s.ep > 1 ? 's' : ''} with ${s.dim} dimensions. Nearest to “dog”: ${nn('dog')}. To “bus”: ${nn('bus')}. To “queen”: ${nn('queen')}. ` +
+        `Analogies solved: ${round(100 * snap.acc, 0)}% of 48 (last week’s SVD vectors, from the same text, solve 92% with 10 dimensions). Small models like this one vary from run to run: try ↻.`;
     },
   };
 
@@ -990,11 +1066,11 @@ When the traveler left, she took a book from the library by mistake. A year late
   TOOLS.attention = {
     controls: [
       { k: 'adj', type: 'select', label: 'Last word', v: 'tired', opts: [['tired', 'tired'], ['wide', 'wide'], ['big', 'big']] },
-      { k: 'sc', type: 'range', label: 'Sharpness (scale of query · key)', min: 0, max: 10, step: 0.5, v: 4 },
-      { k: 'rec', type: 'range', label: 'Preference for nearby words', min: 0, max: 1, step: 0.05, v: 0.1 },
+      { k: 'sc', type: 'range', label: 'Sharpness: multiplies query · key before the softmax (an inverse temperature)', min: 0, max: 10, step: 0.5, v: 4 },
+      { k: 'rec', type: 'range', label: 'Preference for nearby words: subtracted from the score per word of distance', min: 0, max: 1, step: 0.05, v: 0.1 },
     ],
     canvases: [
-      { id: 'b', label: 'Where “it” attends: the softmax of its query against every word’s key', h: 200 },
+      { id: 'b', label: 'Where “it” attends: the softmax of its query against every word’s key (weights sum to 1). The vectors are hand-built from four features: animate, place, function word, pronoun', h: 200 },
       { id: 'm', label: 'The full attention pattern (row: the word attending; column: the word attended to; darker: more weight)', h: 300 },
     ],
     draw: (s, cv, T) => {
@@ -1007,7 +1083,9 @@ When the traveler left, she took a book from the library by mistake. A year late
       ws.forEach((wd, i) => { text(c, wd, L - 4, L + (i + 0.5) * cell, { align: 'right', size: 10, weight: i === it ? '600' : '' }); ws.forEach((_, j) => box(c, L + j * cell, L + i * cell, cell - 1, cell - 1, rgb(cmap(1 - att[i][j])))); });
       ws.forEach((wd, j) => { c.save(); c.translate(L + (j + 0.5) * cell, L - 4); c.rotate(-Math.PI / 2); text(c, wd, 0, 0, { size: 10 }); c.restore(); });
       const out = [0, 1].map(d => sum(att[it].map((a, j) => a * X[j][d])));
-      T.out.textContent = `“it” puts ${round(100 * att[it][1], 0)}% of its attention on “animal” and ${round(100 * att[it][6], 0)}% on “street”. Its output mixes their values: animate ${round(out[0], 2)}, place ${round(out[1], 2)}.`;
+      const top = att[it].indexOf(Math.max(...att[it])), ref = out[0] > out[1] + 0.1 ? 'so “it” reads as the animal' : out[1] > out[0] + 0.1 ? 'so “it” reads as the street' : 'so “it” stays ambiguous';
+      T.out.textContent = `“it” puts ${round(100 * att[it][1], 0)}% of its attention on “animal” and ${round(100 * att[it][6], 0)}% on “street”; the most weight goes to “${ws[top]}” (${round(100 * att[it][top], 0)}%). ` +
+        `Its output, the weighted mix of the values, has animate ${round(out[0], 2)} and place ${round(out[1], 2)}, ${ref}.`;
     },
   };
 
@@ -1015,31 +1093,32 @@ When the traveler left, she took a book from the library by mistake. A year late
   TOOLS.cohort = {
     controls: [
       { k: 'word', type: 'text', label: 'A word (letters stand in for speech sounds)', v: 'captain', max: 16 },
-      { k: 'k', type: 'range', label: 'Letters heard so far', min: 0, max: 12, step: 1, v: 2 },
+      { k: 'k', type: 'range', label: 'Letters heard so far', min: 0, max: 16, step: 1, v: 2 },
       { k: 'freq', type: 'check', label: 'Weight candidates by how common they are', v: true },
     ],
     canvases: [
-      { id: 'p', label: 'As each letter arrives: how uncertain the word is (cohort entropy) and how unexpected the letter was (surprisal), in bits', h: 230, half: true },
-      { id: 'c', label: 'The cohort after the letters heard so far: words still consistent with the input', h: 230, half: true },
+      { id: 'p', label: 'As each letter arrives: how uncertain the word is (cohort entropy, line) and how unexpected the letter was (surprisal, bars), in bits (dashed: the uniqueness point; tick: letters heard so far)', h: 230, half: true },
+      { id: 'c', label: 'The cohort after the letters heard so far: words still consistent with the input, with their probabilities (top 10)', h: 230, half: true },
     ],
     draw: (s, cv, T) => {
-      const wd = s.word.toLowerCase().replace(/[^a-z]/g, ''), lex = [...LEX.entries()].filter(([x]) => !x.includes("'")), wt = f => (s.freq ? f : 1);
-      if (!wd) { prep(cv.p); prep(cv.c); T.out.textContent = 'Type a word.'; return; }
+      const raw = s.word.toLowerCase(), wd = raw.replace(/[^a-z]/g, ''), lex = [...LEX.entries()].filter(([x]) => !x.includes("'")), wt = f => (s.freq ? f : 1);
+      if (!wd) { prep(cv.p); prep(cv.c); T.out.textContent = 'Type a word (English letters a–z).'; return; }
       const coh = k => lex.filter(([x]) => x.startsWith(wd.slice(0, k))), mass = k => sum(coh(k).map(([, f]) => wt(f)));
       const H = k => { const c2 = coh(k), z = sum(c2.map(([, f]) => wt(f))); return -sum(c2.map(([, f]) => { const p = wt(f) / z; return p * log2(p); })); };
       const L = wd.length, ent = range(L + 1, H), sur = range(L + 1, k => (k ? -log2(mass(k) / mass(k - 1)) : 0)), sizes = range(L + 1, k => coh(k).length);
       const up = coh(L).length > 1 ? -1 : sizes.findIndex((n, k) => k > 0 && n === 1);
       plot(cv.p, {
         xlim: [-0.3, L + 0.3], ylim: [0, Math.max(4, ...ent, ...sur.filter(Number.isFinite)) * 1.1], xticks: range(L + 1, i => i), xfmt: v => (v ? wd[v - 1] : '·'), xlabel: 'letters heard', ylabel: 'bits',
-        series: [{ x: range(L + 1, i => i), y: ent, color: C.c2 }, { x: range(L, i => i + 1), y: sur.slice(1), type: 'bars', w: 0.45, color: C.accent }],
+        series: [{ x: range(L + 1, i => i), y: ent, color: C.c2 }, { x: range(L, i => i + 1), y: sur.slice(1).map(v => (Number.isFinite(v) ? v : 1e3)), type: 'bars', w: 0.45, color: C.accent }],
         legend: [['cohort entropy', C.c2], ['letter surprisal', C.accent]],
         after: (c, X, Y) => { if (up > 0) { c.strokeStyle = C.muted; c.setLineDash([4, 3]); seg(c, X(up), Y(0), X(up), Y(100)); c.setLineDash([]); } c.strokeStyle = C.ink; seg(c, X(Math.min(s.k, L)), Y(0), X(Math.min(s.k, L)), Y(0.3)); },
       });
       const k = Math.min(s.k, L), cur = coh(k).sort((a, b) => b[1] - a[1]), z = sum(cur.map(([, f]) => wt(f)));
       hbars(cv.c, cur.slice(0, 10).map(([x, f]) => ({ label: x, v: wt(f) / z, txt: round(100 * wt(f) / z, 1) + '%', bold: x === wd, color: x === wd ? C.accent : C.c2 })), { lo: 0, hi: 1, lw: 90, empty: 'No word in the lexicon starts this way.' });
-      T.out.textContent = !LEX.has(wd) ? `“${wd}” is not in the ${LEX.size.toLocaleString()}-word lexicon; the cohort empties out.` :
+      const gone = sizes.findIndex(n => n === 0), note = /[^a-z\s]/.test(raw) ? ' (Characters other than a–z were ignored.)' : '';
+      T.out.textContent = !LEX.has(wd) ? `“${wd}” is not in the ${LEX.size.toLocaleString()}-word lexicon` + (gone > 0 ? `: no known word starts with “${wd.slice(0, gone)}”, so the cohort is empty from letter ${gone} on, and that letter’s surprisal is infinite (its bar runs off the top of the plot).` : '.') + note :
         `After “${wd.slice(0, k)}”: ${cur.length} candidate${cur.length === 1 ? '' : 's'}, entropy ${round(H(k), 2)} bits. ` +
-        (coh(L).length > 1 ? `It never becomes unique: ${coh(L).length - 1} longer word${coh(L).length > 2 ? 's begin' : ' begins'} the same way (${coh(L).filter(([x]) => x !== wd).slice(0, 3).map(([x]) => x).join(', ')}).` : `The word is unique by letter ${up} of ${L}.`);
+        (coh(L).length > 1 ? `It never becomes unique: ${coh(L).length - 1} longer word${coh(L).length > 2 ? 's begin' : ' begins'} the same way (${coh(L).filter(([x]) => x !== wd).slice(0, 3).map(([x]) => x).join(', ')}).` : `The word is unique by letter ${up} of ${L}.`) + note;
     },
   };
 
@@ -1069,12 +1148,12 @@ When the traveler left, she took a book from the library by mistake. A year late
     controls: [
       { k: 'snr', type: 'range', label: 'Signal-to-noise ratio', min: -30, max: 0, step: 1, v: -15, f: v => v + ' dB' },
       { k: 'min', type: 'range', label: 'Minutes of listening', min: 1, max: 20, step: 1, v: 5 },
-      { k: 'lam', type: 'range', label: 'Ridge penalty (log₁₀)', min: -4, max: 1, step: 0.25, v: -2 },
+      { k: 'lam', type: 'range', label: 'Ridge penalty λ (log₁₀, relative to the average predictor power)', min: -4, max: 1, step: 0.25, v: -2, f: v => 'λ = ' + fmtk(10 ** v) },
       reseed,
     ],
     canvases: [
-      { id: 'on', label: 'Response to every word onset (µV): true (dashed) and estimated', h: 220, half: true },
-      { id: 'su', label: 'Extra response per bit of surprisal (µV): true (dashed) and estimated', h: 220, half: true },
+      { id: 'on', label: 'Response to every word onset (µV) against time after the word starts (ms): true (dashed) and estimated', h: 220, half: true },
+      { id: 'su', label: 'Extra response per bit of surprisal (µV per bit), an N400-like negativity: true (dashed) and estimated', h: 220, half: true },
     ],
     draw: (s, cv, T) => {
       const fs = 64, n = Math.round(s.min * 60 * fs), r = rng(T, 5), lags = range(52, i => i - 6), tl = lags.map(L => L / fs);
@@ -1090,9 +1169,12 @@ When the traveler left, she took a book from the library by mistake. A year late
       const test = (e, wv) => pearson(Array.from(trfPredict(e, wv, lags, n)).slice(cut), Array.from(y).slice(cut));
       const rF = test(ev, wF), rO = test([ev[0]], wO), rMax = pearson(Array.from(sig).slice(cut), Array.from(y).slice(cut));
       const P = lags.length, ms2 = v => v * 1000;
-      plot(cv.on, { xlim: [-100, 700], ylim: [-3, 2.5], xlabel: 'ms', series: [{ x: tl.map(ms2), y: tl.map(onK), color: C.muted, dash: [4, 3] }, { x: tl.map(ms2), y: wF.slice(0, P), color: C.c2 }] });
-      plot(cv.su, { xlim: [-100, 700], ylim: [-0.3, 0.15], xlabel: 'ms', series: [{ x: tl.map(ms2), y: tl.map(suK), color: C.muted, dash: [4, 3] }, { x: tl.map(ms2), y: wF.slice(P), color: C.accent }] });
-      T.out.textContent = `${words.length} words. Held-out correlation: ${round(rF, 3)} with surprisal, ${round(rO, 3)} with word onsets alone (the true signal itself would score ${round(rMax, 3)}). Surprisal adds ${round(rF - rO, 3)}.`;
+      plot(cv.on, { xlim: [-100, 700], ylim: [-3, 2.5], xlabel: 'ms', ylabel: 'µV', series: [{ x: tl.map(ms2), y: tl.map(onK), color: C.muted, dash: [4, 3] }, { x: tl.map(ms2), y: wF.slice(0, P), color: C.c2 }], legend: [['true', C.muted, [4, 3]], ['estimated', C.c2]] });
+      plot(cv.su, { xlim: [-100, 700], ylim: [-0.3, 0.15], xlabel: 'ms', ylabel: 'µV per bit', series: [{ x: tl.map(ms2), y: tl.map(suK), color: C.muted, dash: [4, 3] }, { x: tl.map(ms2), y: wF.slice(P), color: C.accent }], legend: [['true', C.muted, [4, 3]], ['estimated', C.accent]] });
+      const gain = rF - rO;
+      T.out.textContent = `${words.length} words; the model is fitted on the first 80% and tested on the last 20%. Held-out correlation r: ${round(rF, 3)} with onsets and surprisal, ${round(rO, 3)} with word onsets alone ` +
+        `(the noise-free signal itself would score ${round(rMax, 3)}, the best possible). Adding surprisal changes r by ${gain >= 0 ? '+' : ''}${round(gain, 3)}` +
+        (gain > 0.01 ? ': a clear gain.' : gain > 0 ? ': a small gain; press ↻ to see whether it holds up.' : ': no gain on held-out data here.');
     },
   };
 
@@ -1113,21 +1195,27 @@ When the traveler left, she took a book from the library by mistake. A year late
   TOOLS.bleu = {
     controls: [
       { k: 'pre', type: 'select', label: 'Candidate translation', v: 1, opts: CANDS },
-      { k: 'own', type: 'text', label: 'Your own candidate', wide: true, v: 'a cat is on the mat' },
-      { k: 'sm', type: 'check', label: 'Smooth (add one to the 2- to 4-word counts)', v: false },
+      { k: 'own', type: 'text', label: 'Your own candidate (typing here selects “Your own”)', wide: true, v: 'a cat is on the mat' },
+      { k: 'sm', type: 'check', label: 'Smooth (add one to the matched and total counts for 2- to 4-word sequences)', v: false },
     ],
+    init: ownInit('pre', -1),
     canvases: [
-      { id: 'b', label: 'Clipped n-gram precision for n = 1 to 4, and the brevity penalty', h: 210, half: true },
+      { id: 'b', label: 'Clipped n-gram precision for n = 1 to 4 (matches ÷ n-grams in the candidate), and the brevity penalty; BLEU is their geometric mean times the penalty', h: 210, half: true },
       { id: 'w', label: 'References (top) and the candidate (bottom; shaded: words found in a reference)', h: 210, half: true },
     ],
     draw: (s, cv, T) => {
       const cand = toks(s.pre >= 0 ? CANDS.find(x => x[0] === s.pre)[1] : s.own), refs = REFS.map(toks), B = bleu(cand, refs, s.sm);
-      wordbars(cv.b, ['1-gram', '2-gram', '3-gram', '4-gram', 'brevity'], [{ y: [...B.p.map(x => x.p), B.BP], color: C.accent }], { hi: 1.05 });
+      if (!cand.length) { prep(cv.b); prep(cv.w); T.out.textContent = 'Type a candidate translation.'; return; }
+      wordbars(cv.b, ['1-gram', '2-gram', '3-gram', '4-gram', 'brevity'], [{ y: [...B.p.map(x => x.p), B.BP], color: C.accent }], { hi: 1.05, ylabel: 'precision / penalty' });
       const { ctx: c, w } = prep(cv.w), refSet = new Set(refs.flat());
       let y = flow(c, refs[0].map(x => ({ s: x })), 8, 16, w - 16, { size: 12, lh: 22 }) + 6;
       y = flow(c, refs[1].map(x => ({ s: x })), 8, y + 11, w - 16, { size: 12, lh: 22 }) + 14;
       flow(c, cand.map(x => ({ s: x, fill: refSet.has(x) ? C.c2 : C.accent, alpha: refSet.has(x) ? 0.25 : 0.1 })), 8, y + 11, w - 16, { size: 13, lh: 26 });
-      T.out.textContent = `BLEU ${round(100 * B.score, 1)}. Matches: ${B.p.map((x, i) => `${i + 1}-grams ${x.clip}/${x.tot}`).join(', ')}. Brevity penalty ${round(B.BP, 2)}.` + (B.score === 0 && !s.sm ? ' One precision is zero, so the score is zero.' : '');
+      const short = B.p.findIndex(x => x.tot === 0);
+      T.out.textContent = `BLEU ${round(100 * B.score, 1)} (on a 0–100 scale). Matches: ${B.p.map((x, i) => `${i + 1}-grams ${x.clip}/${x.tot}`).join(', ')}. Brevity penalty ${round(B.BP, 2)}` +
+        (B.BP < 1 ? ' (the candidate is shorter than the closest reference).' : '.') +
+        (short >= 0 ? ` The candidate is too short to contain any ${short + 1}-word sequence, so that precision counts as zero${s.sm ? ' (smoothing does not help here)' : ''}.` : '') +
+        (B.score === 0 ? ' One precision is zero, so the geometric mean, and BLEU, is zero.' : '');
     },
   };
 
@@ -1137,8 +1225,8 @@ When the traveler left, she took a book from the library by mistake. A year late
       { k: 'neut', type: 'check', label: 'Remove the gender direction from job words (hard debiasing)', v: false },
     ],
     canvases: [
-      { id: 'p', label: 'Where each job word lies along the he–she direction of the embedding (right: closer to “he”)', h: 260, half: true },
-      { id: 'sc', label: 'Share of “he” with each job in the training text against its position along the direction', h: 260, half: true },
+      { id: 'p', label: 'Where each job word lies along the he–she direction of the embedding (right: closer to “he”; teal: written mostly with “he”, orange: mostly with “she”, gray: neither)', h: 260, half: true },
+      { id: 'sc', label: 'Share of “he” (vs. “she”) with each job in the training text against its position along the he–she direction', h: 260, half: true },
     ],
     draw: (s, cv, T) => {
       const sents = memo('bias-gen-' + s.skew, () => generate(3000, s.skew, 11)), Emb = memo('bias-' + s.skew, () => svdEmbed(sents, 2, 12)), E = Emb.embed(12), v = wd => E[Emb.idx.get(wd)];
@@ -1154,10 +1242,12 @@ When the traveler left, she took a book from the library by mistake. A year late
       });
       /* Do the job words still cluster by stereotype? For each, its 3 nearest other jobs. */
       const side = i => (share[i] > 0.55 ? 1 : share[i] < 0.45 ? -1 : 0); let same = 0, tot = 0;
-      const st = jobs.map((_, i) => side(i)).filter(Boolean), chance = mean(st.map(a => (st.filter(b => b === a).length - 1) / (st.length - 1)));
+      const st = jobs.map((_, i) => side(i)).filter(Boolean), chance = st.length > 1 ? mean(st.map(a => (st.filter(b => b === a).length - 1) / (st.length - 1))) : 0;
       jobs.forEach((j, i) => { if (!side(i)) return; jobs.map((k, m) => [m, cos(vecs[j], vecs[k])]).filter(([m]) => m !== i && side(m)).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([m]) => { tot++; if (side(m) === side(i)) same++; }); });
-      T.out.textContent = `Correlation between the text’s pronoun share and the embedding’s he–she position: ${round(pearson(share, proj), 2)}. ` +
-        `Nearest-neighbor jobs that share a stereotype: ${round(100 * same / (tot || 1), 0)}% (chance: ${round(100 * chance, 0)}%).`;
+      T.out.textContent = (s.neut ? 'After debiasing, every job word sits at 0 on the he–she direction, so that correlation is gone. ' :
+        `Correlation between the share of “he” in the text and the embedding’s he–she position: ${round(pearson(share, proj), 2)} (1 would be a perfect match). `) +
+        (tot ? `Among each stereotyped job’s 3 nearest stereotyped jobs, ${round(100 * same / tot, 0)}% share its stereotype (chance: ${round(100 * chance, 0)}%)` +
+          (same / tot > chance + 0.08 ? ': the stereotype is still visible in the neighbors.' : ': no more than chance.') : 'No job is clearly stereotyped in this text, so the neighbor test does not apply.');
     },
   };
 })();

@@ -197,8 +197,8 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>With f₂ = 1 Hz, choose A₂ and φ₂ so the sum vanishes completely.</li>
-          <li>Set f₂ = 1.1 Hz and turn on animation. What does the bold phasor do?</li>
-          <li>Play f₂ = 1.02 (beats). How does the throbbing rate change as you move f₂?</li>
+          <li>Set f₂ = 1.2 Hz and turn on animation. What does the bold phasor's length do, and how often? Check against the 6 s waveform.</li>
+          <li>Set f₂ = 1.02 and press Hear the sum (the tones become 220 and 224.4 Hz). Predict the beat rate, then listen. What changes at f₂ = 1.05?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -253,7 +253,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Raise f₀ past fₛ/2. When does the dashed reconstruction stop matching?</li>
-          <li>Set f₀ = fₛ. What do the samples look like?</li>
+          <li>Set f₀ = fₛ (for example, both 10 Hz). What do the samples look like, and what frequency do they suggest?</li>
           <li>Find two frequencies, one above and one below Nyquist, that give identical samples.</li>
         </ol>
         <div class="check">
@@ -274,8 +274,8 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Watch a video of a wagon wheel turning backwards. What's going on?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Sampling as multiplication by an impulse train; spectra repeat every fₛ.</span></li>
-            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the alias of several tones in the demo, then check with f<sub>alias</sub> = |f₀ − k·fₛ|.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Sampling as multiplication by an impulse train. A spectrum shows how much of each frequency a signal contains; after sampling, it repeats every fₛ.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the alias of several tones in the demo, then check with f<sub>alias</sub> = |f₀ − k·fₛ|, where k is the whole number nearest f₀/fₛ.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A 7 kHz tone is sampled at 10 kHz. What frequency appears in the samples? Collect answers to plan the next warm-up.</span></li>
             </ul>
           </div>
@@ -293,9 +293,9 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Turn on the sinc pulses. Where is each pulse zero, and why does that matter?</li>
-          <li>Drop fₛ below 5.8 Hz. Can any method recover the signal?</li>
-          <li>How high must fₛ be for the zero-order hold to match sinc's error at 8 Hz?</li>
+          <li>With the sinc method and its pulses shown, look at one pulse. Where is it zero, and why does that let every sample pass through unchanged?</li>
+          <li>Drop fₛ below 5.8 Hz (try 5). Can any method recover the signal? Why 5.8 Hz?</li>
+          <li>Note the sinc error at fₛ = 8 Hz. Switch to zero-order hold and raise fₛ to 30 Hz: is its error even close? Then try linear interpolation. Which error falls faster as fₛ grows?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -351,8 +351,8 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Play the tone at 3 bits, then 8. What does the noise sound like?</li>
-          <li>Lower the amplitude to 0.1. How much SNR do you lose?</li>
-          <li>Does the measured SNR track the formula at every bit depth?</li>
+          <li>At B = 10 bits, lower the amplitude from 1 to 0.1. Predict the SNR loss in dB, then check.</li>
+          <li>Now try amplitude 0.1 at B = 3, and look at the error plot. Does the error still look like noise? Why does the formula assume it does?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -363,16 +363,16 @@
           <div>
             <h4>Topics</h4>
             <ul>
-              <li>Uniform quantization and step size Δ</li>
+              <li>Uniform quantization: B bits give 2<sup>B</sup> levels, step size Δ</li>
               <li>Quantization error modeled as noise</li>
-              <li>SNR ≈ 6.02N + 1.76 dB</li>
+              <li>SNR ≈ 6.02B + 1.76 dB</li>
             </ul>
           </div>
           <div>
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Why is CD audio 16-bit? Why record at 24-bit?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Quantization as rounding; uniform-noise model; deriving 6 dB per bit.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Quantization as rounding; uniform-noise model; signal-to-noise ratio (SNR) in decibels, 10·log₁₀(signal power ÷ noise power); deriving 6 dB per bit.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Measure SNR at several bit depths and compare with the formula; listen at 2, 4, and 8 bits.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> How many bits do you need for an SNR of 80 dB with a full-scale sine? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-1-class-2">class 1.2</a> (Adding sinusoids: phasors and beats).</span></li>
@@ -392,14 +392,14 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>With plain rounding at 3 bits, find the harmonics of 220 Hz in the spectrum.</li>
+          <li>With plain rounding at 3 bits, find the harmonics of 220 Hz (peaks at its odd multiples: 660, 1100, 1540 Hz, …) in the spectrum.</li>
           <li>Switch to dither. What happened to the harmonics, and to the noise floor?</li>
-          <li>Turn on noise shaping. Why is the overall SNR worse, yet the low band cleaner?</li>
+          <li>Switch to dither + noise shaping. Compare both SNRs in the readout with plain dither. Why is the overall SNR worse, yet the band below 1 kHz cleaner?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
-          <p>Which gives the least noise below 1 kHz: plain rounding, dither, or noise shaping? Why?</p>
-          <details><summary>Show answer</summary><p>Noise shaping. It feeds the rounding error back through a filter that pushes the noise spectrum toward high frequencies. The total noise power is actually larger, but much less of it lands at low frequencies.</p></details>
+          <p>At 3 bits, which leaves less error below 1 kHz: dither alone, or dither with noise shaping? Why?</p>
+          <details><summary>Show answer</summary><p>Dither with noise shaping, by about 7 dB in the demo. It feeds each rounding error back and subtracts it from the next sample, which pushes the error spectrum toward high frequencies. The total error power is actually larger (overall SNR about 3 dB worse), but much less of it lands below 1 kHz. Plain rounding also leaves little error there, but that error is distortion (harmonics), not benign noise.</p></details>
         </div>
         <div class="class-cols">
           <div>
@@ -416,7 +416,7 @@
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Can adding noise ever make a signal sound better?</span></li>
             <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Error correlated with the signal → harmonics; dither decorrelates it; error feedback reshapes its spectrum.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Compare the three methods in the demo, by spectrum and by ear, at 3 bits.</span></li>
-            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Which gives the least noise below 1 kHz: plain rounding, dither, or noise shaping? Why? Collect answers to plan the next warm-up.</span></li>
+            <li><span class="mins">10 min</span><span><b>Exit ticket:</b> At 3 bits, which leaves less error below 1 kHz: dither alone, or dither with noise shaping? Why? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-2-class-1">class 2.1</a> (Sampling and aliasing).</span></li>
             </ul>
           </div>
@@ -450,8 +450,8 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Which systems pass both tests? What do they have in common?</li>
-          <li>Why does the offset system fail linearity even though it is "almost" a gain?</li>
-          <li>Is clipping linear for small inputs? Find the scale a where it breaks.</li>
+          <li>The offset system y[n] = x[n] + 0.5 is a straight-line relationship. Why does it still fail linearity? Does it pass time invariance?</li>
+          <li>Clipping caps the output at ±1.2. Choose clipping and step a up from 0. At which a does it first fail, and why there?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -548,9 +548,9 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Move the dot outside the triangle. What happens to the output?</li>
-          <li>Cross the dashed curve. How does the response change character?</li>
-          <li>Use the step input: which coefficients give the fastest settling without oscillation?</li>
+          <li>Use the a₂ slider to move the dot outside the triangle (try a₂ = 1.1). What happens to the output, and to the poles?</li>
+          <li>From the default (a₁ = −1.2, a₂ = 0.5), slide a₁ to −1.45, across the dashed curve. How does the impulse response change character?</li>
+          <li>Switch to the step input. Compare a₁ = −1.2 (complex poles) with a₁ = −1.45 (real poles), both at a₂ = 0.5. Which overshoots? Which takes longer to settle?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -570,7 +570,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> A microphone near its speaker squeals. Where does the energy come from?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Recursion and infinite impulse responses; characteristic roots; the stability triangle.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Recursion and infinite impulse responses; characteristic roots (the poles, formally introduced next class); the stability triangle.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Move (a₁, a₂) around the triangle in the demo and classify the responses you see.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Is y[n] = x[n] + 1.1·y[n − 1] stable? Why? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-3-class-2">class 3.2</a> (Dither and noise shaping).</span></li>
@@ -747,8 +747,8 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Set tone 1 to 4.0, then 4.5 cycles. Why does the spectrum spread?</li>
-          <li>Does zero-padding help resolve two close tones?</li>
-          <li>Push a tone above N/2. Where does it show up?</li>
+          <li>Set tone 1 to 4.4 cycles, and tone 2 to amplitude 1 at 5.0 cycles. Does the zero-padded curve show two peaks? Move tone 2 up until it does. Did zero-padding change how far apart they must be?</li>
+          <li>With N = 16, push tone 1 above 8 cycles (try 12). Where does it show up, and why?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -847,7 +847,7 @@
         <ol class="try">
           <li>With the rectangular window, can you see the weak tone? Now try Blackman.</li>
           <li>What do you give up for lower sidelobes?</li>
-          <li>Double N. What changes in bins, and in Hz?</li>
+          <li>Double N from 64 to 128. Do the plots change in bins? What does the readout say happens in Hz?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -888,7 +888,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Compare the periodogram's scatter with Welch's at 256 samples.</li>
-          <li>Lower the tone amplitude. Which estimate detects it longest?</li>
+          <li>Lower the tone amplitude to 0.1 and press New noise a few times. Which shows the 120 Hz peak most reliably: the periodogram, Welch with 128 samples, or Welch with 1024? Use the readout to explain.</li>
           <li>Press New noise a few times. Which estimate changes the most?</li>
         </ol>
         <div class="check">
@@ -909,7 +909,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Take the FFT of pure noise. Should it be flat?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Periodogram variance doesn't shrink with more data; averaging K segments cuts the scatter by √K.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Power spectral density (PSD): power per hertz. Periodogram variance doesn't shrink with more data; averaging K independent segments cuts the scatter by about √K.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find a segment length in the demo that makes the weak tone easy to detect.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> What do you give up by using shorter segments in Welch's method? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-7-class-1">class 7.1</a> (The DFT: bins and leakage).</span></li>
@@ -979,7 +979,7 @@
         <div class="class-head"><span class="num">Class 9.2</span></div>
         <h3 class="class-title" id="week-9-class-2-title">From lowpass to any shape</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can build highpass, bandpass, and bandstop filters from lowpass prototypes, and predict their linear-phase delay.</p>
-        <div class="key-idea"><b>Key idea</b><p>Other filter shapes are built from lowpass prototypes: a highpass is an all-pass minus a lowpass, and a bandpass is the difference of two lowpasses. Every linear-phase filter delays all frequencies by the same (N − 1)/2 samples.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Other filter shapes are built from lowpass prototypes: a highpass is an all-pass minus a lowpass, and a bandpass is the difference of two lowpasses. A symmetric (linear-phase) filter with N taps delays all frequencies by the same (N − 1)/2 samples.</p></div>
         <div class="tool" data-tool="firshapes">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -1186,7 +1186,7 @@
         <ol class="try">
           <li>With the low tone + burst, compare 3 and 15 cycles. Which shows the burst sharply?</li>
           <li>Look at the chirp on the log axis. Why does it curve?</li>
-          <li>For the two close tones (120 and 135 Hz), how many cycles separate them?</li>
+          <li>For the two close tones (120 and 135 Hz), raise the cycles to 20. Are the tones ever clearly separate? Compare with the spectrogram at L = 256. What do wavelets give up at high frequencies?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -1242,8 +1242,8 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Turn on the notch. How much does the line-noise peak drop?</li>
-          <li>Add the highpass. What happens to the blinks?</li>
-          <li>Toggle zero-phase with the bandpass on. What changes in time?</li>
+          <li>Add the highpass. The drift goes; do the blinks? Look at where blink energy sits in the spectrum.</li>
+          <li>With the highpass on, toggle zero-phase and watch a blink at 1.3 s. Does the filter's distortion appear only after the blink, or on both sides? Why?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -1285,7 +1285,7 @@
         <ol class="try">
           <li>How many trials until the average clearly matches the true response at 15 µV noise?</li>
           <li>Check the log–log plot. Does this run follow the σ/√N line?</li>
-          <li>Turn on jitter. Why does the averaged P3 look lower and wider?</li>
+          <li>Set 200 trials and 5 µV noise, then turn on jitter. Which peaks shrink most: the brief N1 and P2, or the broad P3? Why?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>

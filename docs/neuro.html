@@ -254,7 +254,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Step to −40 mV, then to +40 mV. How do the peak and timing of g<sub>Na</sub> change?</li>
-          <li>At which voltage does g<sub>K</sub> become larger than g<sub>Na</sub> by the end of the step?</li>
+          <li>Step to −50 mV. m∞ is 0.25 there, yet g<sub>Na</sub> barely rises above 0. Why? (Hint: g<sub>Na</sub> = ḡm³h.)</li>
           <li>Compare τ<sub>m</sub> with τ<sub>h</sub> at 0 mV. Why does the gap between them matter for making a spike?</li>
         </ol>
         <div class="check">
@@ -295,7 +295,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Find the smallest 1-ms pulse that fires a spike. Then double it: does the spike get bigger?</li>
-          <li>Use two pulses at the threshold current. Shrink the gap until the second spike fails. Then raise the current: can a stronger pulse overcome it?</li>
+          <li>Use two pulses of 10 µA/cm². Shrink the gap from 20 ms until the second spike fails (the relative refractory period). Raise the current to 40: how much shorter can the gap be now? Below about 6 ms, does any current work?</li>
           <li>Switch to the sustained step and block the K⁺ channels. What happens to the spike and why?</li>
         </ol>
         <div class="check">
@@ -366,7 +366,7 @@
             <ul>
               <li>Keeping the RC membrane, replacing the spike with a threshold and reset</li>
               <li>The f–I curve and the rheobase</li>
-              <li>Noise makes firing possible below threshold</li>
+              <li>Noise makes firing possible below the rheobase</li>
             </ul>
           </div>
           <div>
@@ -450,7 +450,7 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Send 5 AMPA inputs 2 ms apart with strength 1. How does the result compare with the linear sum, and why?</li>
+          <li>Send 5 AMPA inputs 2 ms apart with peak conductance 1 (× leak). How does the result compare with the linear sum, and why?</li>
           <li>Switch to NMDA. Move the resting potential from −70 to −40 mV. Why does the response grow so much?</li>
           <li>Switch to GABA-A and set the resting potential to −80 mV. What happens to the sign of the response?</li>
         </ol>
@@ -551,7 +551,7 @@
         <ol class="try">
           <li>With no refractory period, are the Fano factor and the ISI CV both near 1?</li>
           <li>Add a 5-ms refractory period at 20 Hz, then at 100 Hz. When does it make the train noticeably more regular?</li>
-          <li>Shrink the counting window to 50 ms. Does the Fano factor depend on the window?</li>
+          <li>Keep the 5-ms refractory period at 100 Hz. For a long window, the Fano factor should approach CV². Check it at 1 s, then shrink the window to 50 ms. Does the Fano factor depend on the window?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -593,7 +593,7 @@
         <ol class="try">
           <li>With 20 trials, try widths of 2, 10, and 100 ms. Which gives the lowest error, and why do the others fail?</li>
           <li>Raise the trials to 300. How much does the error at 2 ms improve, compared with 100 ms?</li>
-          <li>Compare bins with a Gaussian kernel at the same width. Which follows the onset transient better?</li>
+          <li>Compare 20-ms bins with a Gaussian kernel of SD 6 ms, which smooths about as much. Which has the lower error, and which follows the onset transient better?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -691,7 +691,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Set both rates equal. What is the true information? What does the estimate from 20 trials say?</li>
-          <li>Rates 10 and 30 Hz: how long must the counting window be to carry 0.8 bits?</li>
+          <li>Rates 10 and 30 Hz: how long must the counting window be to carry 0.7 bits? How often does the ideal observer then pick the right stimulus?</li>
           <li>Raise the trials from 5 to 1,000. How does the estimate approach the true value?</li>
         </ol>
         <div class="check">
@@ -747,7 +747,7 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>With white noise, how short can the recording be before the estimate stops matching the true biphasic filter?</li>
+          <li>With white noise, shorten the recording from 120 s to 10 s. How much does the similarity drop, and what does the error in the estimate look like?</li>
           <li>Switch to correlated noise. What happens to the estimate's shape? Now tick the correction.</li>
           <li>With correlated noise and the correction on, shorten the recording to 20 s. What price does the correction pay?</li>
         </ol>
@@ -789,7 +789,7 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>For the refractory neuron, untick the history term. What do the model's spike rasters get wrong?</li>
+          <li>For the refractory neuron, untick the history term. What do the model's spike rasters get wrong? Compare the counts of spikes in adjacent bins.</li>
           <li>Switch to bursting. Does the fitted history effect find the burst? How do the model's rasters compare?</li>
           <li>Compare the fitted filters with 20 s and with 3 minutes of training data.</li>
         </ol>
@@ -889,7 +889,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Set the correlation to 0. Do the two groups end up different?</li>
-          <li>Raise it to 0.2 and simulate 300 s. Which group wins? What happens to the output firing rate over time?</li>
+          <li>Raise it to 0.05 and simulate 300 s. Which group wins? Compare the output firing rate in the first and last 10 s.</li>
           <li>Lower A₋/A₊ to 0.9. What goes wrong?</li>
         </ol>
         <div class="check">
@@ -1045,7 +1045,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>With 40 neurons, what R² do you get? How does it grow as you double the neurons?</li>
-          <li>Shorten the training to 10 s. Use 3 past bins. What happens, and why?</li>
+          <li>Shorten the training to 10 s and use 3 bins per neuron. Compare the held-out R² with the R² on the training data. What happened, and why?</li>
           <li>Try bin widths of 20 and 300 ms. What is the trade-off?</li>
         </ol>
         <div class="check">
@@ -1066,7 +1066,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> How could a paralyzed person move a cursor using only recorded neurons?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Regression from binned counts to velocity; overfitting with many weights; held-out R².</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Regression from binned counts to velocity; overfitting with many weights, and ridge regularization; held-out R².</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find how accuracy grows with neurons, training time, and bin width.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A decoder with 1 + 3 × 100 weights is trained on 200 bins. Training R² = 0.95, but held-out R² = 0.2. What happened, and what would you do? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-8-class-2">class 8.2</a> (Spike-timing-dependent plasticity).</span></li>
@@ -1244,7 +1244,7 @@
         <ol class="try">
           <li>With 1,000 neurons, find the smallest synchrony that gives a clear spectral peak. Can you see the rhythm in the spikes?</li>
           <li>Keep that synchrony and raise the neurons to 10,000. What happens to the peak?</li>
-          <li>Move the rhythm from 10 to 40 Hz. Why does the background fall off at high frequencies?</li>
+          <li>Move the rhythm from 10 to 40 Hz. Why does the background fall off at high frequencies? Does the peak's height above the background change, and why not?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -1284,7 +1284,7 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>At −15 dB and 5 minutes, how close is the estimate to the true response? How does r compare with the ceiling?</li>
+          <li>At −15 dB and 5 minutes, how close is the estimate to the true response? How does r compare with the ceiling? Now raise the penalty to 1 (log₁₀ = 0): which improves more, the shape or r?</li>
           <li>Shorten the recording to 1 minute and lower the SNR to −25 dB. Raise the ridge penalty step by step. When does it help, and when does it hurt?</li>
           <li>Set the SNR to −30 dB. How much data do you need now?</li>
         </ol>

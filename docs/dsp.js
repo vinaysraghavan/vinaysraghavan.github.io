@@ -16,8 +16,8 @@
       } },
     ],
     canvases: [
-      { id: 'ph', label: 'Phasor: A·e^{j(2πft+φ)} in the complex plane', half: true, square: true, h: 220 },
-      { id: 'wave', label: 'x(t) = A cos(2πft + φ): the real part of the phasor', half: true, h: 220 },
+      { id: 'ph', label: 'Phasor A·e^(j(2πft + φ)) in the complex plane (orange arrow). Its shadow on the real axis (teal dot) is x(t)', half: true, square: true, h: 220 },
+      { id: 'wave', label: 'x(t) = A cos(2πft + φ) over 2 s. The teal dot marks the current time t, the same instant as the phasor', half: true, h: 220 },
     ],
     init: T => { T.t = 0; },
     draw: (s, cv, T) => {
@@ -33,7 +33,7 @@
       ctx.fillStyle = C.c2; ctx.beginPath(); ctx.arc(rx, oy, 4, 0, TAU); ctx.fill();
       const tt = linspace(0, 2, 400);
       plot(cv.wave, {
-        xlim: [0, 2], ylim: [-2.2, 2.2], xlabel: 'time (s)',
+        xlim: [0, 2], ylim: [-2.2, 2.2], xlabel: 'time t (s)', ylabel: 'x(t)',
         series: [{ x: tt, y: tt.map(t => s.A * Math.cos(TAU * s.f * t + phi)) }],
         after: (c, X, Y) => {
           c.strokeStyle = C.c2; c.setLineDash([3, 3]); c.lineWidth = 1; seg(c, X(t0), Y(-2.2), X(t0), Y(2.2)); c.setLineDash([]);
@@ -41,7 +41,9 @@
         },
       });
       const sign = s.phi < 0 ? '−' : '+';
-      T.out.textContent = `x(t) = ${s.A} cos(2π·${s.f}·t ${sign} ${Math.abs(s.phi)}°) · period T = 1/f = ${round(1 / s.f, 3)} s · angular frequency ω = 2πf = ${round(TAU * s.f)} rad/s`;
+      const lead = s.phi === 0 ? 'φ = 0, so the wave peaks at t = 0'
+        : `φ = ${s.phi}° shifts the wave ${s.phi > 0 ? 'earlier' : 'later'} by |φ|/360° of a period = ${round(Math.abs(s.phi) / 360 / s.f, 3)} s`;
+      T.out.textContent = `x(t) = ${s.A} cos(2π·${s.f}·t ${sign} ${Math.abs(s.phi)}°) · period = 1/f = ${round(1 / s.f, 3)} s · angular frequency ω = 2πf = ${round(TAU * s.f)} rad/s (the phasor's turning speed) · ${lead}.`;
     },
   };
 
@@ -53,8 +55,8 @@
       { k: 'fs', type: 'range', label: 'Sample rate fₛ', min: 2, max: 40, step: 1, v: 10, f: v => v + ' Hz' },
     ],
     canvases: [
-      { id: 'time', label: 'Continuous signal (thin), its samples (dots), and what the samples reconstruct to (dashed)', h: 210 },
-      { id: 'freq', label: 'Spectrum: the true frequency, its images every fₛ, and the band below Nyquist (shaded)', h: 150 },
+      { id: 'time', label: 'cos(2πf₀t) over 1 s: the true signal (thin), its samples (dots), and the lowest-frequency sinusoid through those samples, which is what an ideal reconstruction gives (dashed)', h: 210 },
+      { id: 'freq', label: 'Spectrum (which frequencies are present): the true f₀ (orange), its images at |±f₀ + k·fₛ| (grey), and the alias that lands below Nyquist (teal). Shaded = 0 to fₛ/2', h: 150 },
     ],
     draw: (s, cv, T) => {
       const fa = aliasOf(s.f0, s.fs), tt = linspace(0, 1, 800);
@@ -83,12 +85,13 @@
           drawSeries(c, { x: [fa], y: [0.85], type: 'stem', color: C.c2, width: 2.5, r: 4 }, X, Y, 0, 1.25);
           drawSeries(c, { x: [s.f0], y: [1], type: 'stem', width: 2.5, r: 4 }, X, Y, 0, 1.25);
         },
+        legend: [['true f₀', C.accent], ['alias seen', C.c2], ['images', C.muted]],
       });
       T.out.textContent = s.f0 < s.fs / 2
         ? `Nyquist frequency = fₛ/2 = ${s.fs / 2} Hz. ${s.f0} Hz is below it, so the samples capture the signal faithfully.`
         : s.f0 === s.fs / 2
           ? `${s.f0} Hz sits exactly at Nyquist (${s.fs / 2} Hz): the samples can't pin down its phase, so it's ambiguous.`
-          : `Aliasing! ${s.f0} Hz is above Nyquist (${s.fs / 2} Hz), so its samples are identical to those of a ${round(fa)} Hz signal.`;
+          : `Aliasing! ${s.f0} Hz is above Nyquist (${s.fs / 2} Hz), so its samples are identical to those of a ${round(fa)} Hz signal: f_alias = |f₀ − k·fₛ| = |${s.f0} − ${Math.round(s.f0 / s.fs)}·${s.fs}| = ${round(fa)} Hz, with k the whole number that makes it smallest.`;
     },
   };
 
@@ -102,10 +105,10 @@
   }
   TOOLS.quantization = {
     controls: [
-      { k: 'bits', type: 'range', label: 'Bit depth N', min: 1, max: 12, step: 1, v: 3, f: v => `${v} bit${v > 1 ? 's' : ''} (${Math.pow(2, v)} levels)` },
+      { k: 'bits', type: 'range', label: 'Bit depth B', min: 1, max: 12, step: 1, v: 3, f: v => `${v} bit${v > 1 ? 's' : ''} (${Math.pow(2, v)} levels)` },
       { k: 'amp', type: 'range', label: 'Signal amplitude', min: 0.05, max: 1, step: 0.05, v: 0.9, f: v => `${v} of full scale` },
-      { k: 'dither', type: 'check', label: 'Add dither', v: false },
-      { type: 'button', label: '▶ Hear quantized tone', click: T => {
+      { k: 'dither', type: 'check', label: 'Add dither (next class)', v: false },
+      { type: 'button', label: '▶ Hear quantized tone (440 Hz)', click: T => {
         const fs = 44100, r = mulberry32(7);
         playSamples(quantize(range(fs, i => T.state.amp * Math.sin(TAU * 440 * i / fs)), T.state.bits, T.state.dither, r), fs);
       } },
@@ -114,19 +117,19 @@
       } },
     ],
     canvases: [
-      { id: 'sig', label: 'Original (thin) and quantized (stepped) signal', h: 200 },
-      { id: 'err', label: 'Quantization error = quantized − original (dashed lines at ±Δ/2)', h: 130 },
+      { id: 'sig', label: 'Two periods of a sine: original (thin grey) and quantized to 2^B levels between −1 and 1 (stepped orange)', h: 200 },
+      { id: 'err', label: 'Quantization error = quantized − original. Without dither it stays between the dashed lines at ±Δ/2', h: 130 },
     ],
     draw: (s, cv, T) => {
       const r = mulberry32(3), tt = linspace(0, 1, 600), x = tt.map(t => s.amp * Math.sin(TAU * 2 * t));
       const q = quantize(x, s.bits, s.dither, r), D = 2 / Math.pow(2, s.bits);
       plot(cv.sig, {
-        xlim: [0, 1], ylim: [-1.1, 1.1],
+        xlim: [0, 1], ylim: [-1.1, 1.1], ylabel: 'amplitude (full scale = 1)',
         series: [{ x: tt, y: x, color: C.muted, width: 1 }, { x: tt, y: q, step: true }],
       });
       const e = q.map((v, i) => v - x[i]), lim = D * (s.dither ? 1.6 : 0.8);
       plot(cv.err, {
-        xlim: [0, 1], ylim: [-lim, lim], xlabel: 'time',
+        xlim: [0, 1], ylim: [-lim, lim], xlabel: 'time (2 periods shown)',
         series: [{ x: tt, y: e, color: C.c2, width: 1.25 }],
         after: (c, X, Y) => { c.strokeStyle = C.muted; c.setLineDash([4, 3]); c.lineWidth = 1; seg(c, X(0), Y(D / 2), X(1), Y(D / 2)); seg(c, X(0), Y(-D / 2), X(1), Y(-D / 2)); c.setLineDash([]); },
       });
@@ -134,7 +137,12 @@
       const qq = quantize(xx, s.bits, s.dither, r2);
       let ps = 0, pe = 0; xx.forEach((v, i) => { ps += v * v; pe += (qq[i] - v) ** 2; });
       const snr = 10 * Math.log10(ps / pe), theory = 6.02 * s.bits + 1.76 + 20 * Math.log10(s.amp);
-      T.out.textContent = `Step size Δ = 2/2^N = ${round(D, 4)} · measured SNR = ${round(snr, 1)} dB · rule of thumb 6.02N + 1.76 dB (adjusted for amplitude) = ${round(theory, 1)} dB`;
+      const gap = snr - theory, span = 2 * s.amp / D;
+      T.out.textContent = `Step size Δ = 2/2^B = ${round(D, 4)} · measured SNR = ${round(snr, 1)} dB · rule 6.02B + 1.76 + 20·log₁₀(amplitude) = ${round(theory, 1)} dB. ` +
+        (s.dither ? 'Dither adds its own noise, so the SNR falls below the rule, but the error no longer follows the signal.'
+          : span < 8 ? `The signal spans only about ${round(span, 1)} levels, so the error follows the signal: it is distortion, not random noise (look at the error plot, and listen), even if the SNR number ${Math.abs(gap) < 1.5 ? 'happens to match' : 'misses'} the rule.`
+          : Math.abs(gap) < 1.5 ? 'The rule holds: the error behaves like noise, and each extra bit adds about 6 dB.'
+          : `The measured SNR differs from the rule by ${round(gap, 1)} dB.`);
     },
   };
 
@@ -169,22 +177,23 @@
     ],
     canvases: [
       { id: 'over', label: 'x[k] (teal) and the flipped, shifted impulse response h[n − k] (orange)', h: 180 },
-      { id: 'out', label: 'Output y[n] = Σₖ x[k]·h[n − k]; the current sample is enlarged', h: 170 },
+      { id: 'out', label: 'Output y[n] = Σₖ x[k]·h[n − k]: the sum of the products where the two rows above overlap. Done so far (dark), current n (large orange), still to come (faint)', h: 170 },
     ],
     draw: (s, cv, T) => {
       const x = SIGS[s.x], h = IRS[s.h], y = convolve(x, h), ks = range(32, i => i - 5);
       const xv = k => (k >= 0 && k < x.length ? x[k] : 0), hv = k => (k >= 0 && k < h.length ? h[k] : 0);
-      const lim = Math.max(1.2, ...y.map(Math.abs)) * 1.1;
+      const ytop = Math.max(1.2, ...y) * 1.1, ybot = Math.min(-0.3, ...y) * 1.15;
       plot(cv.over, {
         xlim: [-5.5, 26.5], ylim: [-1.2, 1.2], xlabel: 'k',
         series: [
           { x: ks, y: ks.map(xv), type: 'stem', color: C.c2 },
           { x: ks, y: ks.map(k => hv(s.n - k)), type: 'stem', alpha: 0.9, r: 2 },
         ],
+        legend: [['x[k]', C.c2], [`h[${s.n} − k]`, C.accent]],
       });
       const ns = range(32, i => i - 5), yv = n => (n >= 0 && n < y.length ? y[n] : 0);
       plot(cv.out, {
-        xlim: [-5.5, 26.5], ylim: [-lim / 1.6, lim], xlabel: 'n',
+        xlim: [-5.5, 26.5], ylim: [ybot, ytop], xlabel: 'n',
         series: [
           { x: ns.filter(n => n > s.n), y: ns.filter(n => n > s.n).map(yv), type: 'stem', color: C.muted, alpha: 0.3 },
           { x: ns.filter(n => n < s.n), y: ns.filter(n => n < s.n).map(yv), type: 'stem', color: C.ink },
@@ -214,8 +223,8 @@
     ],
     canvases: [
       { id: 'pz', label: 'z-plane: drag the poles (×) and zeros (○), or use the sliders. Dashed circle = unit circle', half: true, square: true, h: 260 },
-      { id: 'mag', label: 'Magnitude response |H(e^{jω})| (dB, normalized)', half: true, h: 260 },
-      { id: 'imp', label: 'Impulse response h[n]', h: 150 },
+      { id: 'mag', label: 'Magnitude response |H(e^(jω))| in dB, scaled so the peak is 0 dB; ω/π = 1 is the Nyquist frequency', half: true, h: 260 },
+      { id: 'imp', label: 'Impulse response h[n] (first 50 samples)', h: 150 },
     ],
     init: T => {
       const cv = T.cv.pz;
@@ -248,7 +257,8 @@
       const zeros = s.useZero ? [[z.zr * Math.cos(z.zt), z.zr * Math.sin(z.zt)], [z.zr * Math.cos(z.zt), -z.zr * Math.sin(z.zt)]] : [];
       const poles = s.usePole ? [[z.pr * Math.cos(z.pt), z.pr * Math.sin(z.pt)], [z.pr * Math.cos(z.pt), -z.pr * Math.sin(z.pt)]] : [];
       T.map = pzPlot(cv.pz, zeros, poles, 1.5);
-      const H = freqz(b, a, 400), mx = Math.max(...H.mag), mdb = H.mag.map(v => db(v / mx));
+      /* A pole exactly on the unit circle can make one grid point infinite: normalize by the largest finite value. */
+      const H = freqz(b, a, 400), mx = Math.max(1e-12, ...H.mag.filter(Number.isFinite)), mdb = H.mag.map(v => (Number.isFinite(v) ? db(v / mx) : 5));
       plot(cv.mag, {
         xlim: [0, 1], ylim: [-50, 5], xlabel: 'ω / π', ylabel: 'dB',
         series: [{ x: H.w.map(w => w / Math.PI), y: mdb }],
@@ -257,8 +267,11 @@
       const hn = Array.from(lfilter(b, a, x)), lim = Math.max(1, ...hn.map(Math.abs)) * 1.1;
       plot(cv.imp, { xlim: [-1, 50], ylim: [-lim, lim], xlabel: 'n', series: [{ y: hn, type: 'stem', color: C.c2, r: 2 }] });
       const parts = [];
-      if (s.usePole) parts.push(`poles at r = ${round(z.pr)}, θ = ±${round(z.pt / Math.PI)}π → ${z.pr < 1 ? 'stable (inside the unit circle)' : Math.abs(z.pr - 1) < 1e-9 ? 'marginally stable' : 'UNSTABLE: h[n] grows without bound'}`);
-      if (s.useZero) parts.push(`zeros at r = ${round(z.zr)}, θ = ±${round(z.zt / Math.PI)}π`);
+      const onCircle = Math.abs(z.pr - 1) < 1e-9, doubled = s.pt === 0 || s.pt === 1;
+      if (s.usePole) parts.push(`poles at r = ${round(z.pr)}, θ = ±${round(z.pt / Math.PI)}π → ${z.pr < 1 ? 'stable (inside the unit circle)' : onCircle && !doubled ? 'marginally stable: h[n] rings forever without growing' : 'UNSTABLE: h[n] grows without bound'}`);
+      if (s.useZero) parts.push(`zeros at r = ${round(z.zr)}, θ = ±${round(z.zt / Math.PI)}π` + (Math.abs(z.zr - 1) < 1e-9 ? ` → on the circle, so |H| = 0 at ω = ${round(z.zt / Math.PI)}π` : ''));
+      const ipk = mdb.indexOf(Math.max(...mdb));
+      if (parts.length) parts.push(`the response peaks at ω ≈ ${round(H.w[ipk] / Math.PI)}π${z.pr >= 1 && s.usePole ? ' (with a pole on or outside the unit circle, this curve is not a meaningful frequency response)' : ''}`);
       T.out.textContent = parts.join(' · ') || 'No poles or zeros: H(z) = 1 passes everything unchanged.';
     },
   };
@@ -273,7 +286,7 @@
   TOOLS.fourier = {
     controls: [
       { k: 'w', type: 'select', label: 'Target waveform', v: 'square', opts: [['square', 'Square'], ['sawtooth', 'Sawtooth'], ['triangle', 'Triangle']] },
-      { k: 'N', type: 'range', label: 'Harmonics used', min: 1, max: 60, step: 1, v: 5 },
+      { k: 'N', type: 'range', label: 'Highest harmonic N (uses k = 1 … N)', min: 1, max: 60, step: 1, v: 5 },
       { type: 'button', label: '▶ Hear it (220 Hz)', click: T => {
         const fs = 44100, f = 220, N = Math.min(T.state.N, Math.floor(fs / 2 / f));
         const y = range(fs, i => partialSum(T.state.w, N, f * i / fs)), m = Math.max(...y.map(Math.abs));
@@ -281,8 +294,8 @@
       } },
     ],
     canvases: [
-      { id: 'sum', label: 'Target waveform (thin) and the sum of the first N harmonics', h: 210 },
-      { id: 'coef', label: 'Harmonic amplitudes |bₖ|', h: 140 },
+      { id: 'sum', label: 'Target waveform (thin grey) and the partial sum Σₖ₌₁ᴺ bₖ sin(2πkt) (orange), over two periods', h: 210 },
+      { id: 'coef', label: 'Harmonic amplitudes |bₖ| for k = 1 … N (missing stems are zero)', h: 140 },
     ],
     draw: (s, cv, T) => {
       const tt = linspace(0, 2, 1200), y = tt.map(t => partialSum(s.w, s.N, t)), tgt = tt.map(FS[s.w].target);
@@ -297,7 +310,8 @@
       });
       const peak = Math.max(...y), rms = Math.sqrt(y.reduce((a, v, i) => a + (v - tgt[i]) ** 2, 0) / y.length);
       T.out.textContent = `Peak of the partial sum = ${round(peak, 3)} (target peak = 1) · RMS error = ${round(rms, 3)}` +
-        (s.w === 'triangle' ? '' : ' · Notice the overshoot near each jump stays ≈ 9% of the jump size no matter how large N gets.');
+        (s.w === 'triangle' ? ' · The triangle has no jumps, so its partial sums converge smoothly with no lasting overshoot.'
+          : ` · Overshoot = ${round(Math.max(0, peak - 1) / 2 * 100, 1)}% of the jump (the jump is 2). Near each jump it stays ≈ 9% however large N gets: it only gets narrower (the Gibbs phenomenon).`);
     },
   };
 
@@ -311,8 +325,8 @@
       { k: 'pad', type: 'check', label: 'Show zero-padded spectrum (DTFT)', v: true },
     ],
     canvases: [
-      { id: 'x', label: 'x[n], N samples', h: 170 },
-      { id: 'X', label: '|X[k]|: DFT bins (dots) and the underlying DTFT (line)', h: 190 },
+      { id: 'x', label: 'x[n]: the N samples (teal stems) of the underlying continuous tones (thin grey)', h: 170 },
+      { id: 'X', label: '|X[k]| for k = 0 … N/2: DFT bins (orange stems) and the zero-padded spectrum, i.e. the DTFT of the N samples (thin grey line)', h: 190 },
     ],
     draw: (s, cv, T) => {
       const N = s.N, sig = t => Math.cos(TAU * s.f1 * t / N) + s.a2 * Math.cos(TAU * s.f2 * t / N);
@@ -326,11 +340,12 @@
       if (s.pad) series.push({ x: Z.map((_, j) => j * N / 2048), y: Z, color: C.muted, width: 1.25 });
       series.push({ y: X, type: 'stem', r: 3 });
       plot(cv.X, { xlim: [-0.5, N / 2 + 0.5], ylim: [0, mx], xlabel: 'bin k (cycles per window)', series });
-      const onBin = Math.abs(s.f1 - Math.round(s.f1)) < 1e-6;
-      T.out.textContent = (onBin
-        ? `Tone 1 completes exactly ${round(s.f1, 1)} cycles in the window, so it lands on bin ${Math.round(s.f1)} and its energy stays in one bin.`
-        : `Tone 1 completes ${round(s.f1, 1)} cycles, between bins ${Math.floor(s.f1)} and ${Math.ceil(s.f1)}, so its energy leaks into neighboring bins.`) +
-        ` Bin spacing = fₛ/N.` + (s.f1 > N / 2 ? ` Above N/2 = ${N / 2}: this tone is aliased!` : '');
+      const above = s.f1 > N / 2 + 1e-9, fv = above ? N - s.f1 : s.f1, onBin = Math.abs(fv - Math.round(fv)) < 1e-6;
+      T.out.textContent = (above ? `Tone 1 (${round(s.f1, 1)} cycles) is above N/2 = ${N / 2}, so it aliases and shows up at N − ${round(s.f1, 1)} = ${round(fv, 1)} cycles. ` : '') +
+        (onBin
+          ? `${above ? 'The alias' : 'Tone 1'} completes a whole number of cycles in the window, so it lands exactly on bin ${Math.round(fv)} and all its energy stays in that bin.`
+          : `${above ? 'The alias' : 'Tone 1'} falls between bins ${Math.floor(fv)} and ${Math.ceil(fv)} (a fractional number of cycles), so its energy leaks into neighboring bins.`) +
+        ` Here frequency is in cycles per window, so bin k means k cycles; in Hz, bin k is k·fₛ/N.`;
     },
   };
 
@@ -339,29 +354,34 @@
   TOOLS.windows = {
     controls: [
       { k: 'win', type: 'select', label: 'Window', v: 'rect', opts: WIN_OPTS },
-      { k: 'N', type: 'range', label: 'Window length N', min: 32, max: 256, step: 32, v: 64 },
+      { k: 'N', type: 'range', label: 'Window length N', min: 64, max: 256, step: 32, v: 64, f: v => v + ' samples' },
     ],
     canvases: [
-      { id: 'w', label: 'Window w[n]', half: true, h: 170 },
-      { id: 'W', label: 'Window spectrum (dB): mainlobe vs. sidelobes', half: true, h: 170 },
-      { id: 'two', label: 'A strong tone (10.3 bins) and a weak tone 40 dB quieter (16 bins, dashed) seen through this window', h: 190 },
+      { id: 'w', label: 'Window w[n], n = 0 … N − 1', half: true, h: 170 },
+      { id: 'W', label: 'Window spectrum (dB, peak = 0) vs. distance from the peak in bins: mainlobe, then sidelobes', half: true, h: 170 },
+      { id: 'two', label: 'Spectrum (dB) of a strong tone at 10.3 bins plus a weak tone 40 dB quieter at 16 bins (dashed line), seen through this window', h: 190 },
     ],
     draw: (s, cv, T) => {
       const w = windowFn(s.win, s.N), sum = w.reduce((a, v) => a + v, 0);
       plot(cv.w, { xlim: [0, s.N - 1], ylim: [0, 1.1], xlabel: 'n', series: [{ y: w, color: C.c2 }] });
       const nfft = 8192, Wm = magSpec(w, nfft), Wdb = Wm.map(v => db(v / sum)), bins = Wm.map((_, j) => j * s.N / nfft);
-      plot(cv.W, { xlim: [0, 12], ylim: [-100, 5], xlabel: 'bins', series: [{ x: bins, y: Wdb }] });
+      plot(cv.W, { xlim: [0, 12], ylim: [-100, 5], xlabel: 'bins from the peak', ylabel: 'dB', series: [{ x: bins, y: Wdb }] });
       let j = 1; while (j < Wdb.length - 1 && !(Wdb[j] < Wdb[j - 1] && Wdb[j] <= Wdb[j + 1])) j++;
       const nullBin = bins[j], psl = Math.max(...Wdb.slice(j));
       const x = range(s.N, n => (Math.cos(TAU * 10.3 * n / s.N) + 0.01 * Math.cos(TAU * 16 * n / s.N)) * w[n]);
       const Xm = magSpec(x, nfft), Xdb = Xm.map(v => db(2 * v / sum));
+      /* Leakage of the strong tone alone near 16 bins, compared with the weak tone's −40 dB level. */
+      const Ls = magSpec(range(s.N, n => Math.cos(TAU * 10.3 * n / s.N) * w[n]), nfft).map(v => db(2 * v / sum));
+      const leak = Math.max(...Ls.filter((_, k) => Math.abs(bins[k] - 16) <= 0.5)), margin = -40 - leak;
       plot(cv.two, {
-        xlim: [0, s.N / 2], ylim: [-110, 5], xlabel: 'bins', ylabel: 'dB',
+        xlim: [0, 32], ylim: [-110, 5], xlabel: 'bins (k cycles per window)', ylabel: 'dB',
         series: [{ x: bins, y: Xdb }],
         after: (c, X, Y) => { c.strokeStyle = C.c2; c.setLineDash([4, 3]); c.lineWidth = 1.5; seg(c, X(16), Y(-110), X(16), Y(5)); c.setLineDash([]); },
       });
-      T.out.textContent = `Mainlobe half-width ≈ ${round(nullBin, 2)} bins · highest sidelobe ≈ ${round(psl, 1)} dB. ` +
-        (psl > -40 ? 'The sidelobes are above −40 dB, so the weak tone is buried in leakage.' : 'The sidelobes are below −40 dB, so the weak tone stands out.');
+      T.out.textContent = `Mainlobe half-width ≈ ${round(nullBin, 2)} bins (at fₛ = 1000 Hz, one bin = fₛ/N = ${round(1000 / s.N, 1)} Hz, so ≈ ${round(nullBin * 1000 / s.N, 1)} Hz) · highest sidelobe ≈ ${round(psl, 1)} dB · the strong tone's leakage at 16 bins ≈ ${round(leak, 0)} dB. ` +
+        (margin > 6 ? 'That is well below the weak tone (−40 dB), so the weak tone stands out.'
+          : margin > 0 ? 'That is just below the weak tone (−40 dB), so the weak tone barely shows.'
+          : 'That is above the weak tone (−40 dB), so the weak tone is buried in leakage.');
     },
   };
 
@@ -374,13 +394,13 @@
   }
   TOOLS.fir = {
     controls: [
-      { k: 'fc', type: 'range', label: 'Cutoff frequency', min: 20, max: 450, step: 5, v: 100, f: v => v + ' Hz' },
-      { k: 'taps', type: 'range', label: 'Number of taps', min: 5, max: 151, step: 2, v: 31 },
+      { k: 'fc', type: 'range', label: 'Cutoff frequency fc (the −6 dB point)', min: 20, max: 450, step: 5, v: 100, f: v => v + ' Hz' },
+      { k: 'taps', type: 'range', label: 'Number of taps (filter length)', min: 5, max: 151, step: 2, v: 31 },
       { k: 'win', type: 'select', label: 'Window', v: 'hamming', opts: WIN_OPTS },
     ],
     canvases: [
-      { id: 'h', label: 'Impulse response h[n]: a windowed sinc', h: 170 },
-      { id: 'H', label: 'Magnitude response (dB), sampling rate 1000 Hz; dashed = ideal brick wall', h: 200 },
+      { id: 'h', label: 'Impulse response h[n] (the filter coefficients): a windowed sinc, symmetric about its center', h: 170 },
+      { id: 'H', label: 'Magnitude response (dB) at fₛ = 1000 Hz (orange); dashed grey = the ideal brick-wall lowpass', h: 200 },
     ],
     draw: (s, cv, T) => {
       const fs = 1000, h = firLowpass(s.fc, fs, s.taps, s.win), lim = Math.max(...h) * 1.2;
@@ -394,10 +414,10 @@
         ],
       });
       const i3 = Hdb.findIndex(v => v < -3), i40 = Hdb.findIndex(v => v < -40);
-      const att = Math.max(...Hdb.filter((_, i) => f[i] > s.fc * 1.5 + 25));
+      const fstop = 1.5 * s.fc, att = Math.max(...Hdb.filter((_, i) => f[i] >= fstop));
       T.out.textContent = `−3 dB at ${i3 >= 0 ? round(f[i3], 0) : '—'} Hz · ` +
         (i40 >= 0 ? `reaches −40 dB at ${round(f[i40], 0)} Hz (transition ≈ ${round(f[i40] - f[Math.max(i3, 0)], 0)} Hz)` : 'never reaches −40 dB') +
-        ` · worst stopband level ≈ ${Number.isFinite(att) ? round(att, 0) + ' dB' : '—'} · delay = (taps − 1)/2 = ${(s.taps - 1) / 2} samples = ${(s.taps - 1) / 2} ms`;
+        ` · worst level above 1.5·fc = ${round(fstop, 0)} Hz: ${Number.isFinite(att) ? round(att, 0) + ' dB' + (att <= -60 ? ' (meets a −60 dB spec)' : '') : '— (1.5·fc is above Nyquist)'} · delay = (taps − 1)/2 = ${(s.taps - 1) / 2} samples = ${(s.taps - 1) / 2} ms`;
     },
   };
 
@@ -406,22 +426,25 @@
     controls: [
       { k: 'type', type: 'select', label: 'Filter type', v: 'lowpass', opts: [['lowpass', 'Lowpass'], ['highpass', 'Highpass'], ['bandpass', 'Bandpass'], ['notch', 'Notch'], ['peaking', 'Peaking EQ']] },
       { k: 'f0', type: 'range', label: 'Center / cutoff f₀', min: 10, max: 490, step: 5, v: 100, f: v => v + ' Hz' },
-      { k: 'Q', type: 'range', label: 'Quality factor Q', min: 0.3, max: 20, step: 0.1, v: 0.7 },
-      { k: 'g', type: 'range', label: 'Gain (peaking only)', min: -18, max: 18, step: 1, v: 9, f: v => v + ' dB' },
+      { k: 'Q', type: 'range', label: 'Quality factor Q (higher = sharper)', min: 0.3, max: 20, step: 0.1, v: 0.7 },
+      { k: 'g', type: 'range', label: 'Boost or cut at f₀ (peaking EQ only)', min: -18, max: 18, step: 1, v: 9, f: v => v + ' dB' },
     ],
     canvases: [
-      { id: 'H', label: 'Magnitude response (dB), sampling rate 1000 Hz', h: 200 },
-      { id: 'pz', label: 'Poles (×) and zeros (○)', half: true, square: true, h: 220 },
+      { id: 'H', label: 'Magnitude response (dB), sampling rate fₛ = 1000 Hz', h: 200 },
+      { id: 'pz', label: 'z-plane: poles (×) and zeros (○). Dashed = unit circle', half: true, square: true, h: 220 },
       { id: 'ph', label: 'Phase response (degrees): not linear, unlike a symmetric FIR', half: true, h: 220 },
     ],
     draw: (s, cv, T) => {
       const fs = 1000, { b, a } = biquad(s.type, s.f0, fs, s.Q, s.g), H = freqz(b, a, 800);
       const f = H.w.map(w => (w / Math.PI) * fs / 2);
-      plot(cv.H, { xlim: [0, fs / 2], ylim: [-60, 24], xlabel: 'frequency (Hz)', ylabel: 'dB', series: [{ x: f, y: H.mag.map(db) }] });
+      plot(cv.H, { xlim: [0, fs / 2], ylim: [-60, 30], xlabel: 'frequency (Hz)', ylabel: 'dB', series: [{ x: f, y: H.mag.map(db) }] });
       pzPlot(cv.pz, quadRoots(b), quadRoots(a), 1.5);
-      plot(cv.ph, { xlim: [0, fs / 2], ylim: [-180, 180], yticks: [-180, -90, 0, 90, 180], xlabel: 'Hz', series: [{ x: f, y: H.ph.map(p => p * 180 / Math.PI), color: C.c3 }] });
-      const pr = Math.hypot(...quadRoots(a)[0]);
-      T.out.textContent = `b = [${b.map(v => round(v, 4)).join(', ')}] · a = [${a.map(v => round(v, 4)).join(', ')}] · pole radius = ${round(pr, 3)} · just 5 multiplies per sample`;
+      plot(cv.ph, { xlim: [0, fs / 2], ylim: [-180, 180], yticks: [-180, -90, 0, 90, 180], xlabel: 'frequency (Hz)', ylabel: 'degrees', series: [{ x: f, y: H.ph.map(p => p * 180 / Math.PI), color: C.c3 }] });
+      const pr = Math.max(...quadRoots(a).map(p => Math.hypot(...p)));
+      T.out.textContent = `b = [${b.map(v => round(v, 4)).join(', ')}] · a = [${a.map(v => round(v, 4)).join(', ')}] · pole radius = ${round(pr, 3)}: ` +
+        `the impulse response decays like rⁿ, with a time constant of about ${round(-1 / Math.log(clamp(pr, 1e-6, 1 - 1e-9)), 0)} samples (ms). The closer the poles sit to the unit circle, the longer the filter rings` +
+        (['lowpass', 'highpass'].includes(s.type) ? (s.Q > 0.71 ? ', and with Q above 0.707 the response has a resonant bump near f₀' : '; Q ≈ 0.707 gives the flattest passband (no bump)') : '') +
+        ` · y[n] = b₀x[n] + b₁x[n−1] + b₂x[n−2] − a₁y[n−1] − a₂y[n−2]: just 5 multiplies per sample.`;
     },
   };
 
@@ -444,16 +467,16 @@
   TOOLS.stft = {
     controls: [
       { k: 'sig', type: 'select', label: 'Signal', v: 'tones', opts: TF_OPTS },
-      { k: 'L', type: 'select', label: 'Window length', v: 128, opts: [16, 32, 64, 128, 256, 512].map(v => [v, `${v} samples (${v} ms)`]) },
+      { k: 'L', type: 'select', label: 'Window length L', v: 128, opts: [16, 32, 64, 128, 256, 512].map(v => [v, `${v} samples (${v} ms)`]) },
       { k: 'win', type: 'select', label: 'Window', v: 'hann', opts: [['hann', 'Hann'], ['rect', 'Rectangular']] },
     ],
     canvases: [
-      { id: 'x', label: 'Waveform (2 s at 1000 Hz)', h: 110 },
-      { id: 'S', label: 'Spectrogram: brighter = more energy (60 dB range)', h: 240 },
+      { id: 'x', label: 'Waveform x(t): 2 s sampled at fₛ = 1000 Hz', h: 110 },
+      { id: 'S', label: 'Spectrogram: frequency (Hz) vs. time (s); brighter = more energy (dark = 60 dB or more below the peak). Hop = L/4', h: 240 },
     ],
     draw: (s, cv, T) => {
       const fs = 1000, n = 2000, x = tfSignal(s.sig);
-      plot(cv.x, { xlim: [0, 2], ylim: [-3.2, 3.2], series: [{ x: range(n, i => i / fs), y: x, color: C.c2, width: 1 }] });
+      plot(cv.x, { xlim: [0, 2], ylim: [-3.2, 3.2], xlabel: 'time (s)', series: [{ x: range(n, i => i / fs), y: x, color: C.c2, width: 1 }] });
       const L = s.L, hop = Math.max(1, L / 4), nfft = Math.max(512, L), w = windowFn(s.win, L);
       const frames = Math.floor((n - L) / hop) + 1, nb = nfft / 2 + 1, S = [];
       let mx = -Infinity;
@@ -473,8 +496,11 @@
         xlim: [0, 2], ylim: [0, 500], xlabel: 'time (s)', ylabel: 'Hz',
         after: (c, X, Y) => { c.imageSmoothingEnabled = true; c.drawImage(off, X(t0), Y(500), X(t1) - X(t0), Y(0) - Y(500)); },
       });
-      T.out.textContent = `Window = ${L} ms long → time resolution ≈ ${L} ms, frequency resolution ≈ fₛ/L = ${round(fs / L, 1)} Hz. ` +
-        (s.sig === 'tones' ? `The tones are 15 Hz apart: they separate only when fₛ/L is well under 15 Hz, but then the click smears in time.` : '');
+      T.out.textContent = `Window = ${L} samples = ${L} ms long → time resolution ≈ ${L} ms, frequency resolution ≈ fₛ/L = ${round(fs / L, 1)} Hz (about twice that for Hann). ` +
+        ({ tones: 'The tones are 15 Hz apart: they separate only when fₛ/L is well under 15 Hz, but then the click (at 1 s) smears in time.',
+          chirp: 'The chirp sweeps 200 Hz every second: a long window blurs it in frequency (it moves during the window), a short one has wide frequency bins, which blur it too.',
+          switch: 'The pitch jumps at 1 s: short windows locate the jump; long windows show the two pitches more precisely.',
+          burst: 'The 300 Hz burst lasts 50 ms (1.2 to 1.25 s): windows much longer than that smear it in time.' })[s.sig];
     },
   };
 
@@ -500,15 +526,15 @@
   TOOLS.eeg = {
     controls: [
       { k: 'line', type: 'select', label: 'Line noise', v: 60, opts: [[60, '60 Hz (Americas)'], [50, '50 Hz (Europe, Asia)']] },
-      { k: 'hp', type: 'check', label: 'Highpass 1 Hz (remove drift)', v: false },
-      { k: 'notch', type: 'check', label: 'Notch at line frequency', v: false },
-      { k: 'bp', type: 'check', label: 'Bandpass 8–12 Hz (alpha)', v: false },
-      { k: 'zp', type: 'check', label: 'Zero-phase (forward–backward)', v: false },
+      { k: 'hp', type: 'check', label: 'Highpass 1 Hz (removes drift; 2nd-order Butterworth)', v: false },
+      { k: 'notch', type: 'check', label: 'Notch at the line frequency (Q = 20)', v: false },
+      { k: 'bp', type: 'check', label: 'Bandpass 8–12 Hz (keeps alpha)', v: false },
+      { k: 'zp', type: 'check', label: 'Zero-phase (filter forward, then backward)', v: false },
       { type: 'button', label: '↻ New noise', click: T => { T.seed = (T.seed || 1) + 1; T.draw(); } },
     ],
     canvases: [
-      { id: 't', label: 'Simulated EEG: raw (thin) and filtered (bold), µV', h: 220 },
-      { id: 'p', label: 'Power spectrum (Welch): raw (thin) and filtered (bold), dB', h: 200 },
+      { id: 't', label: 'Simulated EEG, 4 s at fₛ = 250 Hz: raw (thin grey) and filtered (bold orange). Blinks at 1.3 s and 3.2 s', h: 220 },
+      { id: 'p', label: 'Power spectrum (Welch, dB relative): raw (thin grey) and filtered (bold orange)', h: 200 },
     ],
     draw: (s, cv, T) => {
       const fs = 250, n = 1000, raw = makeEEG(T.seed || 1, s.line, fs, n);
@@ -520,18 +546,18 @@
       for (const { b, a } of stages) y = s.zp ? filtfilt(b, a, y, 250) : lfilter(b, a, y);
       const tt = range(n, i => i / fs), lim = Math.max(...raw.map(Math.abs)) * 1.1;
       plot(cv.t, {
-        xlim: [0, 4], ylim: [-lim, lim], xlabel: 'time (s)',
+        xlim: [0, 4], ylim: [-lim, lim], xlabel: 'time (s)', ylabel: 'µV',
         series: [{ x: tt, y: raw, color: C.muted, width: 1, alpha: 0.7 }, { x: tt, y: Array.from(y), width: 1.6 }],
       });
       const P0 = welch(raw, fs), P1 = welch(Array.from(y), fs), top = Math.max(...P0.p);
       plot(cv.p, {
-        xlim: [0, 125], ylim: [top - 90, top + 5], xlabel: 'frequency (Hz)',
+        xlim: [0, 125], ylim: [top - 90, top + 5], xlabel: 'frequency (Hz)', ylabel: 'dB',
         series: [{ x: P0.f, y: P0.p, color: C.muted, width: 1 }, { x: P1.f, y: P1.p, width: 1.75 }],
       });
       const at = (P, f) => P.p[Math.round(f / (fs / 256))];
       T.out.textContent = stages.length
         ? `Line-noise power changed by ${round(at(P1, s.line) - at(P0, s.line), 1)} dB · power at 10 Hz (alpha) changed by ${round(at(P1, 10) - at(P0, 10), 1)} dB · ` +
-          (s.zp ? 'zero-phase: no time shift, but needs the whole recording (not causal).' : 'causal: works in real time, but shifts and distorts waveforms (watch the blinks).')
+          (s.zp ? 'zero-phase: no time shift, and any distortion is symmetric around each event, but it needs the whole recording (not causal).' : 'causal: works in real time, but delays and distorts waveforms; watch what happens just after each blink.')
         : 'No filters yet. Find the drift, the blinks, the alpha rhythm, and the line noise in both plots.';
     },
   };
@@ -550,7 +576,7 @@
       { k: 'p1', type: 'range', label: 'Phase φ₁', min: -180, max: 180, step: 15, v: 0, f: v => v + '°' },
       { k: 'A2', type: 'range', label: 'Amplitude A₂', min: 0, max: 1.5, step: 0.05, v: 0.8 },
       { k: 'p2', type: 'range', label: 'Phase φ₂', min: -180, max: 180, step: 15, v: 90, f: v => v + '°' },
-      { k: 'f2', type: 'range', label: 'Frequency f₂ (f₁ = 1 Hz)', min: 0.5, max: 3, step: 0.05, v: 1, f: v => round(v) + ' Hz' },
+      { k: 'f2', type: 'range', label: 'Frequency f₂ (f₁ = 1 Hz)', min: 0.5, max: 3, step: 0.01, v: 1, f: v => round(v) + ' Hz' },
       { k: 'anim', type: 'check', label: 'Animate', v: false, change: T => animate(T, 'anim', dt => { T.t = (T.t + dt * 0.4) % 6; }) },
       { type: 'button', label: '▶ Hear the sum (× 220 Hz)', click: T => {
         const s = T.state, fs = 44100;
@@ -559,7 +585,7 @@
     ],
     canvases: [
       { id: 'ph', label: 'Phasors added tip to tail: x₁ (teal) + x₂ (purple) = sum (bold)', half: true, square: true, h: 240 },
-      { id: 'wave', label: 'x₁(t), x₂(t), and their sum (bold)', half: true, h: 240 },
+      { id: 'wave', label: 'x₁(t) (teal), x₂(t) (purple), and their sum (bold orange) over 6 s', half: true, h: 240 },
     ],
     init: T => { T.t = 0; },
     draw: (s, cv, T) => {
@@ -578,13 +604,20 @@
       plot(cv.wave, {
         xlim: [0, 6], ylim: [-3.2, 3.2], xlabel: 'time (s)',
         series: [{ x: tt, y: y1s, color: C.c2, width: 1 }, { x: tt, y: y2s, color: C.c3, width: 1 }, { x: tt, y: y1s.map((v, i) => v + y2s[i]), width: 2.2 }],
+        legend: [['x₁', C.c2], ['x₂', C.c3], ['sum', C.accent]],
         after: (c, X, Y) => { c.strokeStyle = C.muted; c.lineWidth = 1; c.setLineDash([3, 3]); seg(c, X(t0), Y(-3.2), X(t0), Y(3.2)); c.setLineDash([]); },
       });
       if (Math.abs(s.f2 - 1) < 1e-9) {
         const re = s.A1 * Math.cos(p1) + s.A2 * Math.cos(p2), im = s.A1 * Math.sin(p1) + s.A2 * Math.sin(p2);
-        T.out.textContent = `Same frequency → the sum is a single sinusoid with A = ${round(Math.hypot(re, im))} and φ = ${round(Math.atan2(im, re) * 180 / Math.PI, 0)}°. Add the phasors as complex numbers to get it.`;
+        const Am = Math.hypot(re, im);
+        T.out.textContent = Am < 1e-6
+          ? 'Same frequency, equal amplitudes, opposite phases → the phasors cancel tip to tail, and the sum vanishes completely (A = 0).'
+          : `Same frequency → the sum is a single sinusoid with A = ${round(Am)} and φ = ${round(Math.atan2(im, re) * 180 / Math.PI, 0)}°. Add the phasors as complex numbers to get it.`;
       } else {
-        T.out.textContent = `Different frequencies → the phasors spin at different speeds, so the sum is not a sinusoid. Its envelope beats at |f₁ − f₂| = ${round(Math.abs(1 - s.f2))} Hz.`;
+        const df = Math.abs(1 - s.f2);
+        T.out.textContent = `Different frequencies → the phasors spin at different speeds, so the sum is not a sinusoid. ` + (df <= 0.3
+          ? `They are close, so the sum's envelope swells and fades (beats) at |f₁ − f₂| = ${round(df)} Hz: one beat every ${round(1 / df, 1)} s. Played at × 220 Hz, you hear ${round(220 * df, 1)} beats per second.`
+          : `They are far apart (|f₁ − f₂| = ${round(df)} Hz), so instead of a slow throb you see a more complex repeating shape, and hear two separate pitches.`);
       }
     },
   };
@@ -596,9 +629,9 @@
     controls: [
       { k: 'fs', type: 'range', label: 'Sample rate fₛ', min: 3, max: 30, step: 0.5, v: 8, f: v => v + ' Hz' },
       { k: 'm', type: 'select', label: 'Reconstruction method', v: 'sinc', opts: [['sinc', 'Ideal: sinc interpolation'], ['zoh', 'Zero-order hold (staircase)'], ['lin', 'Linear interpolation']] },
-      { k: 'pulses', type: 'check', label: 'Show the individual sinc pulses', v: true },
+      { k: 'pulses', type: 'check', label: 'Show the individual sinc pulses (sinc method only)', v: true },
     ],
-    canvases: [{ id: 'r', label: 'Original (thin), samples (dots), reconstruction (bold), and the sinc pulse from each sample (teal)', h: 250 }],
+    canvases: [{ id: 'r', label: 'x(t) = sin(2π·1.3t) + 0.5 sin(2π·2.9t + 1): original (thin grey), samples (dots), reconstruction (bold orange), and, for sinc, the scaled sinc pulse launched by each sample (thin teal)', h: 250 }],
     draw: (s, cv, T) => {
       const fs = s.fs, n0 = Math.floor(-4 * fs), n1 = Math.ceil(7 * fs);
       const ns = range(n1 - n0 + 1, i => n0 + i), xs = ns.map(n => recSig(n / fs)), tt = linspace(0, 3, 900);
@@ -612,11 +645,14 @@
       series.push({ x: tt, y: yr, width: 2.2 });
       const vis = ns.filter(n => n >= 0 && n / fs <= 3);
       series.push({ x: vis.map(n => n / fs), y: vis.map(n => recSig(n / fs)), type: 'dots', r: 3.5, color: C.ink });
-      plot(cv.r, { xlim: [0, 3], ylim: [-2, 2], xlabel: 'time (s)', series });
+      plot(cv.r, { xlim: [0, 3], ylim: [-2, 2], xlabel: 'time (s)', ylabel: 'x(t)', series });
       let e = 0, p = 0;
       tt.forEach((t, i) => { if (t > 0.5 && t < 2.5) { e += (yr[i] - recSig(t)) ** 2; p += recSig(t) ** 2; } });
       T.out.textContent = `The signal's highest frequency is 2.9 Hz, so we need fₛ > 5.8 Hz. Reconstruction error = ${round(100 * Math.sqrt(e / p), 1)}% RMS. ` +
-        (fs <= 5.8 ? 'Below Nyquist: no method can recover the original.' : s.m === 'sinc' ? 'Sinc interpolation is exact in theory; the small error comes from using a finite number of samples.' : 'A practical method; its error shrinks as fₛ grows.');
+        (fs <= 5.8 ? 'fₛ is below 5.8 Hz, so the 2.9 Hz component aliases: no method can recover the original.'
+          : s.m === 'sinc' ? 'Sinc interpolation is exact in theory; the small error comes from using a finite number of samples.'
+          : s.m === 'zoh' ? 'The staircase lags the signal by half a sample on average, so its error falls only slowly (in proportion to 1/fₛ) as fₛ grows.'
+          : 'Joining the dots with straight lines: its error falls quickly (in proportion to 1/fₛ²) as fₛ grows.');
     },
   };
 
@@ -632,7 +668,7 @@
   }
   TOOLS.noiseshape = {
     controls: [
-      { k: 'bits', type: 'range', label: 'Bit depth', min: 2, max: 8, step: 1, v: 3, f: v => v + ' bits' },
+      { k: 'bits', type: 'range', label: 'Bit depth B', min: 2, max: 8, step: 1, v: 3, f: v => v + ' bits' },
       { k: 'mode', type: 'select', label: 'Method', v: 'plain', opts: [['plain', 'Plain rounding'], ['dither', 'Dither (TPDF)'], ['shaped', 'Dither + noise shaping']] },
       { type: 'button', label: '▶ Hear it', click: T => {
         const fs = 8000; playSamples(shapeQuant(range(fs * 1.5, i => 0.7 * Math.sin(TAU * 220 * i / fs)), T.state.bits, T.state.mode, mulberry32(9)), fs);
@@ -640,7 +676,7 @@
     ],
     canvases: [
       { id: 't', label: 'Quantized samples (dots) and the original 220 Hz tone (thin), sampled at 8 kHz', h: 160 },
-      { id: 'f', label: 'Spectrum of the quantized signal (dB). Where does the noise go?', h: 220 },
+      { id: 'f', label: 'Spectrum of the quantized signal (dB relative to the 220 Hz peak, Hann window). Sharp peaks = harmonics (distortion); a smooth floor = noise. Where does the noise go?', h: 220 },
     ],
     draw: (s, cv, T) => {
       const fs = 8000, N = 8192, x = range(N, i => 0.7 * Math.sin(TAU * 220 * i / fs)), y = shapeQuant(x, s.bits, s.mode, mulberry32(4));
@@ -658,10 +694,12 @@
         },
       });
       const e = y.map((v, i) => v - x[i]), E = magSpec(e.map((v, i) => v * w[i]), N);
-      let inb = 0, tot = 0, ps = 0, pe = 0;
+      const Xs = magSpec(x.map((v, i) => v * w[i]), N);
+      let inb = 0, tot = 0, ps = 0, pe = 0, psw = 0;
       E.forEach((v, k) => { tot += v * v; if (f[k] <= 1000) inb += v * v; });
+      Xs.forEach(v => { psw += v * v; });
       x.forEach((v, i) => { ps += v * v; pe += e[i] * e[i]; });
-      T.out.textContent = `Overall SNR = ${round(10 * Math.log10(ps / pe), 1)} dB · share of the noise below 1 kHz = ${round(100 * inb / tot, 0)}% · ` +
+      T.out.textContent = `Overall SNR = ${round(10 * Math.log10(ps / pe), 1)} dB · SNR counting only error below 1 kHz = ${round(10 * Math.log10(psw / Math.max(inb, 1e-30)), 1)} dB · share of the error below 1 kHz = ${round(100 * inb / tot, 0)}% · ` +
         (s.mode === 'plain' ? 'plain rounding makes harmonics, because the error is correlated with the signal.' : s.mode === 'dither' ? 'dither trades the harmonics for a flat, benign noise floor.' : 'noise shaping pushes the noise up to high frequencies, out of the band we care about.');
     },
   };
@@ -674,11 +712,12 @@
     square: { name: 'y[n] = x[n]²', f: x => x.map(v => v * v) },
     offset: { name: 'y[n] = x[n] + 0.5', f: x => x.map(v => v + 0.5) },
     tv: { name: 'y[n] = (n / 10)·x[n]', f: x => x.map((v, n) => v * n / 10) },
-    clip: { name: 'y[n] = clip(x[n], ±0.6)', f: x => x.map(v => clamp(v, -0.6, 0.6)) },
+    clip: { name: 'y[n] = clip(x[n], ±1.2)', f: x => x.map(v => clamp(v, -1.2, 1.2)) },
   };
   const LN = 30;
   const LX1 = range(LN, n => (n >= 3 && n <= 9 ? 1 - Math.abs(n - 6) / 4 : 0));
-  const LX2 = range(LN, n => (n >= 10 && n <= 18 ? 0.6 * Math.cos(Math.PI * (n - 10) / 4) : 0));
+  /* x₂ overlaps x₁ (n = 8, 9) so that additivity is really tested, even for memoryless systems. */
+  const LX2 = range(LN, n => (n >= 8 && n <= 16 ? 0.6 * Math.cos(Math.PI * (n - 8) / 4) : 0));
   TOOLS.lti = {
     controls: [
       { k: 'sys', type: 'select', label: 'System', v: 'avg', opts: Object.entries(LTI_SYS).map(([k, v]) => [k, v.name]) },
@@ -687,8 +726,8 @@
       { k: 'd', type: 'range', label: 'Shift d (time-invariance test)', min: 1, max: 8, step: 1, v: 4 },
     ],
     canvases: [
-      { id: 'in', label: 'Inputs', h: 150 },
-      { id: 'out', label: 'Route 1 (stems) vs. route 2 (rings): they line up only if the property holds', h: 190 },
+      { id: 'in', label: 'Test inputs. Linearity: x₁, x₂, and the combination a·x₁ + x₂ (dots). Time invariance: x[n] and its copy delayed by d', h: 150 },
+      { id: 'out', label: 'Route 1 (orange stems) vs. route 2 (teal rings): they line up at every n only if the property holds', h: 190 },
     ],
     draw: (s, cv, T) => {
       const F = LTI_SYS[s.sys].f;
@@ -715,8 +754,10 @@
         legend: [[desc[0], C.accent], [desc[1], C.c2]],
       });
       const diff = Math.max(...r1.map((v, i) => Math.abs(v - r2[i]))), ok = diff < 1e-9;
-      const hint = { offset: ' An offset breaks linearity: a zero input should give a zero output.', square: ' Squaring breaks linearity: doubling the input quadruples the output.', clip: ' Clipping is linear only for small inputs.', tv: ' The gain depends on n, so shifting the input changes the result.' }[s.sys] || '';
-      T.out.textContent = `${LTI_SYS[s.sys].name} ${ok ? '✓ passes' : '✗ fails'} the ${s.test === 'lin' ? 'linearity' : 'time-invariance'} test (largest mismatch = ${round(diff, 3)}).${ok ? '' : hint}`;
+      const hint = { offset: ' An offset breaks linearity: a zero input should give a zero output.', square: ' Squaring breaks linearity: doubling the input quadruples the output.', clip: ' Clipping is linear only while the input stays within ±1.2.', tv: ' The gain depends on n, so shifting the input changes the result.' }[s.sys] || '';
+      const weak = s.test === 'lin' && s.a === 0 ? ' Note: with a = 0 only x₂ is tested, so this is a weak test; try other values of a.' : '';
+      T.out.textContent = `${LTI_SYS[s.sys].name} ${ok ? '✓ passes' : '✗ fails'} the ${s.test === 'lin' ? 'linearity' : 'time-invariance'} test (largest mismatch between the routes = ${round(diff, 3)}).${ok ? '' : hint}${weak}` +
+        (ok ? ' Passing one test is evidence, not proof: a property must hold for every input.' : '');
     },
   };
 
@@ -730,9 +771,9 @@
       { k: 'inp', type: 'select', label: 'Input', v: 'imp', opts: [['imp', 'Impulse δ[n]'], ['step', 'Step u[n]'], ['burst', 'Sine burst'], ['noise', 'Random noise']] },
     ],
     canvases: [
-      { id: 'y', label: 'Input x[n] (thin) and output y[n] (stems)', h: 210 },
-      { id: 'tri', label: 'Stability triangle in the (a₁, a₂) plane. Inside = stable; above the dashed curve = complex poles (oscillation)', half: true, h: 220 },
-      { id: 'pz', label: 'Poles (×) and zeros (○)', half: true, square: true, h: 220 },
+      { id: 'y', label: 'y[n] = b₀x[n] + b₁x[n−1] − a₁y[n−1] − a₂y[n−2]: input x[n] (thin grey) and output y[n] (orange stems; axis capped at ±40)', h: 210 },
+      { id: 'tri', label: 'Stability triangle in the (a₁, a₂) plane; the dot is your (a₁, a₂). Inside = stable; above the dashed curve a₂ = a₁²/4 = complex poles (oscillation)', half: true, h: 220 },
+      { id: 'pz', label: 'z-plane: poles (×, roots of z² + a₁z + a₂) and zeros (○). Dashed = unit circle', half: true, square: true, h: 220 },
     ],
     draw: (s, cv, T) => {
       const N = 60, r = mulberry32(2);
@@ -764,14 +805,14 @@
   TOOLS.dtft = {
     controls: [
       { k: 'sig', type: 'select', label: 'Signal', v: 'rect', opts: [['rect', 'Rectangular pulse'], ['gauss', 'Gaussian pulse'], ['exp', 'Decaying exponential']] },
-      { k: 'W', type: 'range', label: 'Width', min: 1, max: 20, step: 1, v: 6, f: v => v + ' samples' },
+      { k: 'W', type: 'range', label: 'Width W (rectangle: length; Gaussian: 2σ; exponential: decay time)', min: 1, max: 20, step: 1, v: 6, f: v => v + ' samples' },
       { k: 'sh', type: 'range', label: 'Time shift', min: -12, max: 12, step: 1, v: 0, f: v => v + ' samples' },
       { k: 'mod', type: 'range', label: 'Modulate by cos(ω₀n)', min: 0, max: 0.9, step: 0.05, v: 0, f: v => (v ? `ω₀ = ${round(v)}π` : 'off') },
     ],
     canvases: [
-      { id: 'x', label: 'x[n]', h: 160 },
-      { id: 'm', label: 'Magnitude |X(e^{jω})| from −π to π', half: true, h: 200 },
-      { id: 'p', label: 'Phase ∠X(e^{jω}) (shown where |X| is not tiny)', half: true, h: 200 },
+      { id: 'x', label: 'Signal x[n] (stems), n = −40 … 40', h: 160 },
+      { id: 'm', label: 'Magnitude |X(e^(jω))| for ω from −π to π', half: true, h: 200 },
+      { id: 'p', label: 'Phase ∠X(e^(jω)) in degrees, wrapped to ±180° (shown only where |X| is above 2% of its peak)', half: true, h: 200 },
     ],
     draw: (s, cv, T) => {
       const ns = range(81, i => i - 40), lo = -Math.floor(s.W / 2);
@@ -790,9 +831,11 @@
       if (s.mod) msg = `Modulation copies the spectrum to ±${round(s.mod)}π: multiplying by a cosine shifts frequencies.`;
       else {
         let j = (K - 1) / 2; while (j < K - 1 && mag[j] >= mx / Math.SQRT2) j++;
-        msg = `Half-power bandwidth ≈ ${round(2 * wn[j], 2)}π. Widen the pulse and the spectrum narrows: time width × bandwidth stays roughly constant.`;
+        msg = j >= K - 1
+          ? 'The spectrum never drops to half power: a one-sample pulse contains all frequencies equally.'
+          : `Half-power bandwidth ≈ ${round(2 * wn[j], 2)}π rad/sample · width × bandwidth = ${s.W} × ${round(2 * wn[j], 2)}π = ${round(s.W * 2 * wn[j], 2)}π. Widen the pulse and the spectrum narrows: for a given shape, this product stays roughly constant.`;
       }
-      T.out.textContent = msg + (s.sh ? ` A shift of ${s.sh} leaves |X| unchanged and adds a linear phase of −${s.sh}·ω.` : '');
+      T.out.textContent = msg + (s.sh ? ` A shift of ${s.sh} samples leaves |X| unchanged and adds a linear phase of ${s.sh > 0 ? '−' : '+'}${Math.abs(s.sh)}·ω (the phase plot's slope; it wraps at ±180°).` : '');
     },
   };
 
@@ -834,13 +877,13 @@
         t = performance.now();
         for (let k = 0; k < 20; k++) { const re = Float64Array.from(x), im = new Float64Array(N); fft(re, im); }
         const tFft = (performance.now() - t) / 20;
-        T.bench = ` · Measured in your browser at N = 2048: direct DFT ${round(tDft, 1)} ms, FFT ${round(tFft, 2)} ms (${Math.round(tDft / Math.max(tFft, 1e-3))}× faster).`;
+        T.bench = ` · Measured in your browser at N = 2048: direct DFT ${round(tDft, 1)} ms, FFT ${round(tFft, 2)} ms (${Math.round(tDft / Math.max(tFft, 1e-3))}× faster; the multiplication count predicts 2048² ÷ (1024 × 11) ≈ 372×).`;
         T.draw();
       } },
     ],
     canvases: [
       { id: 'bf', label: 'Radix-2 butterfly diagram: inputs in bit-reversed order (left) become the DFT X[k] (right). Values shown at every node', h: 340 },
-      { id: 'ops', label: 'Complex multiplications vs. N (log scale): direct DFT N² (purple) vs. FFT (N/2)·log₂N (orange)', h: 200 },
+      { id: 'ops', label: 'Complex multiplications needed vs. transform length N (both axes logarithmic): direct DFT N² (purple) vs. FFT (N/2)·log₂N (orange)', h: 200 },
     ],
     draw: (s, cv, T) => {
       const x = { imp: [1, 0, 0, 0, 0, 0, 0, 0], dc: [1, 1, 1, 1, 1, 1, 1, 1], cos: range(8, n => Math.cos(TAU * n / 8)), alt: range(8, n => (n % 2 ? -1 : 1)), ramp: range(8, n => n) }[s.inp];
@@ -870,8 +913,13 @@
       }
       const ks = range(13, i => i + 2), n2 = ks.map(k => 2 * k * Math.LOG10E * Math.LN2), nf = ks.map(k => Math.log10(Math.pow(2, k - 1) * k));
       plot(cv.ops, {
-        xlim: [1.6, 14.6], ylim: [0, 9], xticks: ks.filter(k => k % 2 === 0), xfmt: k => String(Math.pow(2, k)), yticks: logTicks(0, 9).filter(v => v % 2 === 0), yfmt: pow10, xlabel: 'N',
+        xlim: [1.6, 14.6], ylim: [0, 9], xticks: ks.filter(k => k % 2 === 0), xfmt: k => String(Math.pow(2, k)), yticks: logTicks(0, 9).filter(v => v % 2 === 0), yfmt: pow10, xlabel: 'N', ylabel: 'multiplications',
         series: [{ x: ks, y: n2, color: C.c3, width: 2 }, { x: ks, y: nf, width: 2 }, { x: ks, y: n2, color: C.c3, type: 'dots', r: 2.5 }, { x: ks, y: nf, type: 'dots', r: 2.5 }],
+        after: (c, X, Y) => {
+          c.font = '11px system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom';
+          c.fillStyle = C.c3; c.fillText('direct DFT: N²', X(8) - 6, Y(16 * Math.log10(2)) - 4);
+          c.fillStyle = C.accent; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('FFT: (N/2)·log₂N', X(8) + 6, Y(Math.log10(128 * 8)) + 4);
+        },
       });
       const nz = st[3].re.map((v, k) => Math.hypot(v, st[3].im[k])).map((v, k) => (v > 1e-6 ? k : -1)).filter(k => k >= 0);
       T.out.textContent = `Nonzero outputs at k = ${nz.join(', ') || 'none'} · N = 8 takes 64 multiplications directly but only 12 with the FFT. At N = 1024 that is 1,048,576 vs. 5,120 (205× fewer).` + (T.bench || '');
@@ -882,11 +930,11 @@
   TOOLS.welch = {
     controls: [
       { k: 'meth', type: 'select', label: 'Estimate', v: 'welch', opts: [['per', 'Periodogram: one long FFT'], ['welch', 'Welch: average of overlapping segments']] },
-      { k: 'L', type: 'select', label: 'Welch segment length', v: 256, opts: [[128, '128 samples'], [256, '256 samples'], [512, '512 samples'], [1024, '1024 samples']] },
-      { k: 'amp', type: 'range', label: 'Tone amplitude (120 Hz)', min: 0, max: 0.6, step: 0.02, v: 0.3 },
+      { k: 'L', type: 'select', label: 'Welch segment length L (Welch only)', v: 256, opts: [[128, '128 samples'], [256, '256 samples'], [512, '512 samples'], [1024, '1024 samples']] },
+      { k: 'amp', type: 'range', label: 'Tone amplitude at 120 Hz (noise σ = 1)', min: 0, max: 0.6, step: 0.02, v: 0.3 },
       { type: 'button', label: '↻ New noise', click: T => { T.seed = (T.seed || 1) + 1; T.draw(); } },
     ],
-    canvases: [{ id: 'p', label: 'Power spectral density estimate (dB/Hz) of white noise + a 120 Hz tone. Dashed = the true noise level; thin = periodogram, for comparison', h: 250 }],
+    canvases: [{ id: 'p', label: 'Power spectral density (power per Hz, in dB) estimated from 4096 samples (fₛ = 1000 Hz) of white noise plus a 120 Hz tone. Dashed teal = the true noise level. In Welch mode, the thin grey line is the periodogram, for comparison', h: 250 }],
     draw: (s, cv, T) => {
       const fs = 1000, N = 4096, r = mulberry32((T.seed || 1) * 104729), x = range(N, n => gauss(r) + s.amp * Math.sin(TAU * 120 * n / fs));
       const psd = L => {
@@ -903,7 +951,8 @@
       });
       const band = est.p.filter((_, k) => est.f[k] > 200 && est.f[k] < 480), mean = band.reduce((a, v) => a + v, 0) / band.length;
       const sd = Math.sqrt(band.reduce((a, v) => a + (v - mean) ** 2, 0) / band.length);
-      T.out.textContent = `${est.K} segment${est.K > 1 ? 's' : ''} averaged · resolution ≈ ${round(1.5 * fs / (s.meth === 'per' ? N : s.L), 1)} Hz · noise-floor scatter (std) = ${round(sd, 1)} dB. ` +
+      const Lseg = s.meth === 'per' ? N : s.L, peak = 10 * Math.log10(1 + s.amp * s.amp * Lseg / 6);
+      T.out.textContent = `${est.K} segment${est.K > 1 ? 's' : ''} of ${Lseg} samples averaged · resolution ≈ ${round(1.5 * fs / Lseg, 1)} Hz · noise-floor scatter (std) = ${round(sd, 1)} dB · the tone should rise about ${round(peak, 1)} dB above the floor (a²L/6 for a Hann window), so it is ${peak > 3 * sd ? 'easy to spot' : peak > 1.5 * sd ? 'visible if you look' : 'hard to tell from the scatter'}. ` +
         (s.meth === 'per' ? 'One long FFT is sharp but very noisy, and adding more data does not make it less noisy.' : 'More segments give a smoother estimate, at the price of coarser frequency resolution.');
     },
   };
@@ -920,14 +969,14 @@
   TOOLS.firshapes = {
     controls: [
       { k: 'type', type: 'select', label: 'Filter type', v: 'highpass', opts: [['lowpass', 'Lowpass'], ['highpass', 'Highpass = δ − lowpass'], ['bandpass', 'Bandpass = lowpass₁ − lowpass₂'], ['bandstop', 'Bandstop = δ − bandpass']] },
-      { k: 'fc', type: 'range', label: 'Cutoff / center', min: 50, max: 450, step: 5, v: 120, f: v => v + ' Hz' },
-      { k: 'bw', type: 'range', label: 'Bandwidth (band filters)', min: 20, max: 200, step: 5, v: 100, f: v => v + ' Hz' },
-      { k: 'taps', type: 'range', label: 'Taps', min: 11, max: 151, step: 2, v: 61 },
+      { k: 'fc', type: 'range', label: 'Cutoff (low/highpass) or center (band filters)', min: 50, max: 450, step: 5, v: 120, f: v => v + ' Hz' },
+      { k: 'bw', type: 'range', label: 'Bandwidth (band filters only)', min: 20, max: 200, step: 5, v: 100, f: v => v + ' Hz' },
+      { k: 'taps', type: 'range', label: 'Number of taps N (Hamming window)', min: 11, max: 151, step: 2, v: 61 },
       { k: 'comp', type: 'check', label: 'Compensate the delay', v: false },
     ],
     canvases: [
       { id: 'H', label: 'Magnitude response (dB), fₛ = 1000 Hz. Dashed lines mark the test tones at 40, 200, and 400 Hz', h: 200 },
-      { id: 'y', label: 'Test signal (thin) and filter output (bold)', h: 200 },
+      { id: 'y', label: 'Test signal: the sum of the 40, 200, and 400 Hz tones (thin grey), and the filter output (bold orange), 120 ms after the start-up transient', h: 200 },
     ],
     draw: (s, cv, T) => {
       const fs = 1000, h = firShape(s.type, s.fc, s.bw, s.taps, fs), H = freqz(h, [1], 1024), f = H.w.map(w => (w / Math.PI) * fs / 2), tones = [40, 200, 400];
@@ -941,7 +990,8 @@
         xlim: [ts[0], ts[len - 1]], ylim: [-3.4, 3.4], xlabel: 'time (s)',
         series: [{ x: ts, y: x.slice(t0, t0 + len), color: C.muted, width: 1 }, { x: ts, y: range(len, i => y[t0 + i + (s.comp ? M : 0)] ?? 0), width: 2 }],
       });
-      T.out.textContent = `Gain at 40 Hz: ${round(db(gainAt(h, 40, fs)), 0)} dB · 200 Hz: ${round(db(gainAt(h, 200, fs)), 0)} dB · 400 Hz: ${round(db(gainAt(h, 400, fs)), 0)} dB · delay = ${M} samples (${M} ms)` +
+      const verdict = f => { const g = db(gainAt(h, f, fs)); return `${f} Hz: ${round(g, 0)} dB (${g > -3 ? 'passed' : g < -20 ? 'blocked' : 'partly cut'})`; };
+      T.out.textContent = `Gain at ${tones.map(verdict).join(' · ')} · delay = (N − 1)/2 = ${M} samples (${M} ms) at every frequency` +
         (s.comp ? '. Shifted back, so input and output line up: possible offline, not in real time.' : '');
     },
   };
@@ -951,12 +1001,12 @@
   TOOLS.butter = {
     controls: [
       { k: 'N', type: 'select', label: 'Butterworth order', v: 4, opts: [[2, '2 (1 biquad)'], [4, '4 (2 biquads)'], [6, '6 (3 biquads)'], [8, '8 (4 biquads)'], [10, '10 (5 biquads)']] },
-      { k: 'fc', type: 'range', label: 'Cutoff', min: 20, max: 400, step: 5, v: 100, f: v => v + ' Hz' },
-      { k: 'fir', type: 'check', label: 'Compare with an FIR filter of equal cost', v: true },
+      { k: 'fc', type: 'range', label: 'Cutoff fc (the −3 dB point)', min: 20, max: 400, step: 5, v: 100, f: v => v + ' Hz' },
+      { k: 'fir', type: 'check', label: 'Compare with a Hamming-window FIR of equal cost (multiplies per sample)', v: true },
     ],
     canvases: [
-      { id: 'H', label: 'Magnitude response (dB), fₛ = 1000 Hz: Butterworth (bold) vs. equal-cost FIR (dashed)', h: 220 },
-      { id: 's', label: 'Step response: sharper filters ring more and respond later', h: 180 },
+      { id: 'H', label: 'Magnitude response (dB), fₛ = 1000 Hz: Butterworth (bold orange) vs. equal-cost FIR (dashed purple)', h: 220 },
+      { id: 's', label: 'Step response (output when the input jumps from 0 to 1 at n = 0): Butterworth (bold orange) vs. FIR (dashed purple)', h: 180 },
     ],
     draw: (s, cv, T) => {
       const fs = 1000, secs = butterSections(s.N, s.fc, fs), K = 800, mag = new Array(K).fill(1);
@@ -972,9 +1022,11 @@
       const ss = [];
       if (s.fir) ss.push({ y: Array.from(lfilter(fir, [1], step)), color: C.c3, dash: [5, 4], width: 1.5 });
       ss.push({ y, width: 2 });
-      plot(cv.s, { xlim: [0, L], ylim: [-0.1, 1.35], xlabel: 'n (ms)', series: ss });
+      plot(cv.s, { xlim: [0, L], ylim: [-0.1, 1.35], xlabel: 'n (samples = ms)', series: ss });
       const f2 = Math.min(2 * s.fc, 490), idx = Math.round(f2 / (fs / 2) * (K - 1));
-      T.out.textContent = `Order ${s.N} costs ${cost} multiplies per sample. At ${f2} Hz: Butterworth ${round(db(mag[idx]), 0)} dB vs. ${taps}-tap FIR ${round(db(gainAt(fir, f2, fs)), 0)} dB · step overshoot ${round(Math.max(0, (Math.max(...y) - 1) * 100), 1)}%`;
+      const pass = Math.max(...mag.filter((_, i) => f[i] <= s.fc)), bw = db(mag[idx]), fw = db(gainAt(fir, f2, fs));
+      T.out.textContent = `Order ${s.N} costs ${cost} multiplies per sample. At ${f2} Hz${f2 === 2 * s.fc ? ' (twice the cutoff)' : ''}: Butterworth ${bw < -150 ? 'below −150' : round(bw, 0)} dB vs. ${taps}-tap FIR ${fw < -150 ? 'below −150' : round(fw, 0)} dB, so the ${bw < fw ? 'Butterworth' : 'FIR'} attenuates more · ` +
+        `highest passband gain = ${round(db(pass), 3)} dB (never above 0: maximally flat) · step overshoot ${round(Math.max(0, (Math.max(...y) - 1) * 100), 1)}%`;
     },
   };
 
@@ -988,18 +1040,18 @@
   TOOLS.wavelet = {
     controls: [
       { k: 'sig', type: 'select', label: 'Signal', v: 'burst', opts: TF_OPTS },
-      { k: 'cyc', type: 'range', label: 'Wavelet cycles', min: 3, max: 20, step: 1, v: 7 },
+      { k: 'cyc', type: 'range', label: 'Wavelet cycles (more = sharper in frequency, blurrier in time)', min: 3, max: 20, step: 1, v: 7 },
     ],
     canvases: [
-      { id: 'w', label: 'Morlet wavelets at 20 Hz (teal) and 200 Hz (orange): same number of cycles, so very different durations', h: 120 },
-      { id: 'S', label: 'Scalogram, log frequency axis: brighter = more energy (50 dB range)', h: 260 },
+      { id: 'w', label: 'Morlet wavelets (real part) at 20 Hz (teal, wide) and 200 Hz (orange, narrow): same number of cycles, so very different durations', h: 120 },
+      { id: 'S', label: 'Scalogram: frequency (Hz, log scale) vs. time (s); brighter = more energy (dark = 50 dB or more below the peak)', h: 260 },
     ],
     draw: (s, cv, T) => {
       const tw = linspace(-0.3, 0.3, 1200), mor = f => tw.map(t => Math.exp(-(t * t) / (2 * (s.cyc / (TAU * f)) ** 2)) * Math.cos(TAU * f * t));
       plot(cv.w, { xlim: [-0.3, 0.3], ylim: [-1.15, 1.15], yticks: [-1, 0, 1], xlabel: 'time (s)', series: [{ x: tw, y: mor(20), color: C.c2, width: 1.5 }, { x: tw, y: mor(200), width: 1 }] });
       const fs = 1000, n = 2000, x = tfSignal(s.sig), nfft = 4096, Xr = new Float64Array(nfft), Xi = new Float64Array(nfft);
       x.forEach((v, i) => { Xr[i] = v; }); fft(Xr, Xi);
-      const F = 48, cols = 500, freqs = range(F, i => 10 * Math.pow(450 / 10, i / (F - 1))), rows = [];
+      const F = 96, cols = 500, freqs = range(F, i => 10 * Math.pow(450 / 10, i / (F - 1))), rows = [];
       let mx = -Infinity;
       for (const f0 of freqs) {
         const sf = f0 / s.cyc, re = new Float64Array(nfft), im = new Float64Array(nfft);
@@ -1031,12 +1083,12 @@
   TOOLS.erp = {
     controls: [
       { k: 'N', type: 'range', label: 'Trials averaged', min: 1, max: 300, step: 1, v: 10 },
-      { k: 'sd', type: 'range', label: 'Background EEG (std)', min: 2, max: 40, step: 1, v: 15, f: v => v + ' µV' },
-      { k: 'jit', type: 'check', label: 'Latency jitter (±40 ms)', v: false },
+      { k: 'sd', type: 'range', label: 'Background EEG noise σ (standard deviation)', min: 2, max: 40, step: 1, v: 15, f: v => v + ' µV' },
+      { k: 'jit', type: 'check', label: 'Latency jitter (each trial shifted at random by up to ±40 ms)', v: false },
       { type: 'button', label: '↻ New trials', click: T => { T.seed = (T.seed || 1) + 1; T.draw(); } },
     ],
     canvases: [
-      { id: 't', label: 'Single trials (thin), their average (bold), and the true response (dashed), in µV. Stimulus at t = 0', h: 250 },
+      { id: 't', label: 'Up to 12 single trials (thin teal), the average of all N (bold orange), and the true response (dashed): N1 at 100 ms, P2 at 200 ms, P3 at 350 ms. Stimulus at t = 0', h: 250 },
       { id: 'n', label: 'Noise left in the average vs. number of trials (log–log): theory σ/√N (line) and this run (dot)', h: 170 },
     ],
     draw: (s, cv, T) => {
@@ -1051,18 +1103,18 @@
       }
       const truth = tt.map(erpTrue), lim = Math.max(12, 2.6 * s.sd);
       plot(cv.t, {
-        xlim: [-0.2, 0.8], ylim: [-lim, lim], xlabel: 'time (s)',
+        xlim: [-0.2, 0.8], ylim: [-lim, lim], xlabel: 'time (s)', ylabel: 'µV',
         series: [...shown.map(y => ({ x: tt, y, color: C.c2, width: 0.75, alpha: 0.3 })), { x: tt, y: truth, color: C.ink, dash: [5, 4], width: 1.5 }, { x: tt, y: Array.from(avg), width: 2.4 }],
       });
       const rms = Math.sqrt(avg.reduce((a, v, i) => a + (v - truth[i]) ** 2, 0) / L);
       const ns = linspace(0, Math.log10(300), 50), ylo = Math.log10(s.sd / Math.sqrt(300)) - 0.4, yhi = Math.log10(s.sd) + 0.4;
       plot(cv.n, {
         xlim: [0, Math.log10(300)], ylim: [ylo, yhi], xticks: [1, 3, 10, 30, 100, 300].map(Math.log10), xfmt: v => String(Math.round(Math.pow(10, v))),
-        yticks: [0.3, 1, 3, 10, 30].map(Math.log10).filter(v => v > ylo && v < yhi), yfmt: v => String(+Math.pow(10, v).toFixed(1)), xlabel: 'trials N', ylabel: 'µV',
+        yticks: [0.1, 0.3, 1, 3, 10, 30].map(Math.log10).filter(v => v > ylo && v < yhi), yfmt: v => String(+Math.pow(10, v).toFixed(1)), xlabel: 'trials N', ylabel: 'µV',
         series: [{ x: ns, y: ns.map(v => Math.log10(s.sd) - v / 2), color: C.c2, width: 2 }, { x: [Math.log10(s.N)], y: [Math.log10(rms)], type: 'dots', r: 5 }],
       });
       T.out.textContent = `Noise left in the average: ${round(rms, 2)} µV (theory σ/√N = ${round(s.sd / Math.sqrt(s.N), 2)} µV) · P3 signal-to-noise ≈ ${round(7 / rms, 1)}` +
-        (s.jit ? ' · jitter smears the response: averaging recovers a lower, wider peak than any single trial contains.' : ' · to halve the noise, you need 4× the trials.');
+        (s.jit ? ' · jitter smears the response: the average is the true response blurred over ±40 ms, so brief peaks (N1, P2) shrink and widen far more than the broad P3. This error does not fall with more trials.' : ' · to halve the noise, you need 4× the trials.');
     },
   };
 

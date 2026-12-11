@@ -156,9 +156,9 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Fit the line by hand using the residuals, then press Fit. How close did you get?</li>
-          <li>Add 4 outliers with squared-error loss, then switch to absolute error. Which line moves less?</li>
-          <li>Look at the loss curve for each loss. Which is smooth everywhere, and which has a kink?</li>
+          <li>Drag w and b to make the thin residual lines as short as you can, then press Fit. How close was your average loss to the best?</li>
+          <li>Set Outliers to 4 with squared-error loss and watch the dashed best fit. Predict what switching to absolute error will do, then check. Which loss lets the outliers pull the line less?</li>
+          <li>Compare the loss curve (bottom) for squared and absolute error. Which is a smooth parabola, and which is built from straight pieces with corners?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -197,9 +197,9 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Raise the learning rate slowly. At what value does the path start zig-zagging? Diverging?</li>
-          <li>Set the correlation to 0.95 and count the steps to converge. Now tick Standardize.</li>
-          <li>Add momentum β = 0.8 with a small learning rate. Does the path reach the minimum faster?</li>
+          <li>Read the stability limit in the readout, then raise η slowly past it. What does the path do just below the limit, and just above?</li>
+          <li>Set the correlation to 0.95 and note the condition number. Tick Standardize: how far does it fall? Then raise η as far as it stays stable and compare the loss after 40 steps.</li>
+          <li>Set η = 0.01 and compare the loss after 40 steps with momentum β = 0 and β = 0.8. Why does momentum help in a narrow valley?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -219,7 +219,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> You are lost on a foggy hillside and want to reach the valley. What do you do at each step?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Gradient descent on a quadratic loss; the stability limit 2/λmax; why elongated valleys are slow; momentum.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Gradient descent on a quadratic loss; curvature as the eigenvalues λ of the Hessian; the stability limit η < 2/λmax; why elongated valleys (large λmax/λmin) are slow; momentum.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find the largest learning rate that still converges, with and without standardized features.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> The loss surface has curvatures 10 and 0.1 along its two axes. What is the largest stable learning rate, and why is training slow? Collect answers to plan the next warm-up.</span></li>
             </ul>
@@ -253,9 +253,9 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Set the degree to 14 with 15 points. What does the curve do between the points?</li>
+          <li>Set the degree to 14 with 15 points. What does the curve do between the points, and what happens to the test error?</li>
           <li>Keep degree 9 and raise the training points from 15 to 80. What happens to the gap between the curves?</li>
-          <li>Set the noise to 0. Which degree wins now, and why?</li>
+          <li>Set the noise to 0. Which degree has the lowest test error now, and why can a high degree win?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -296,7 +296,7 @@
         <ol class="try">
           <li>Press New data several times. How often does 5-fold cross-validation pick the degree with the lowest test error?</li>
           <li>Switch to 2-fold. Is the chosen degree lower or higher? Why might that be?</li>
-          <li>With 12 data points, how wide are the error bands at high degree?</li>
+          <li>Set 12 data points. How wide is the band at high degrees, and how far would you trust the chosen degree?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -353,7 +353,7 @@
         <ol class="try">
           <li>With lasso, slide λ from large to small. In what order do the coefficients enter?</li>
           <li>Switch to ridge at the same λ. Are any coefficients exactly zero?</li>
-          <li>Raise the feature correlation to 0.9. Which method keeps more stable estimates?</li>
+          <li>Raise the correlation to 0.9, then press New data a few times with each penalty. Whose three estimates jump around more from dataset to dataset?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -394,7 +394,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>At degree 0, the fits barely vary. What is wrong with them?</li>
-          <li>At degree 12 with 20 points, how much do the thin curves disagree near the edges?</li>
+          <li>At degree 12 with 20 points, how much do the thin curves disagree near the edges (x near 0 and 1)? Which component does that raise?</li>
           <li>Raise the points to 80. Which component shrinks, and does the best degree change?</li>
         </ol>
         <div class="check">
@@ -452,7 +452,7 @@
         <ol class="try">
           <li>Pick Circles with linear features. What accuracy do you get, and why?</li>
           <li>Switch to quadratic features. Which new feature makes the circles separable?</li>
-          <li>Use cubic features on XOR and set λ to 10⁻⁵. Is the boundary wiggly? Raise λ.</li>
+          <li>Pick XOR. What is the simplest feature set that solves it, and which single added feature does the work?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -492,9 +492,9 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Set d′ = 0 (no information). What are the ROC AUC and the precision–recall curve?</li>
-          <li>Lower the prevalence to 1%. Which metrics change, and which stay the same?</li>
-          <li>Find the threshold that maximizes F1 at 10% prevalence.</li>
+          <li>Set d′ = 0 (no information). Predict the ROC AUC and the shape of the precision–recall curve, then check.</li>
+          <li>Without moving the threshold, lower the prevalence from 50% to 1%. Which numbers change (precision, accuracy), and which stay about the same (recall, false-positive rate, ROC AUC)?</li>
+          <li>At 10% prevalence, move the threshold to find the highest F1. Where does that put the dot on each curve?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -514,7 +514,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> A seizure detector is 99% accurate, but seizures occupy 1% of the recording. Is it any good?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Counting the four outcomes; metrics as ratios of counts; sweeping the threshold to trace curves.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Scores and a threshold; d′, the distance between the class means in standard deviations; counting the four outcomes; metrics as ratios of counts; sweeping the threshold to trace the ROC and precision–recall curves.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Set the prevalence to 2% and find a threshold that gives at least 50% precision. What recall remains?</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A detector catches 90% of seizures with a 5% false-alarm rate, and 1% of windows contain a seizure. What is its precision? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-3-class-1">class 3.1</a> (Ridge and lasso).</span></li>
@@ -549,9 +549,9 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>With different class shapes, compare LDA and QDA. Which follows the purple curve?</li>
-          <li>Lower the training points to 10 per class. Which model gets worse?</li>
-          <li>Rotate the orange class. When does naive Bayes do well, and when does it fail?</li>
+          <li>With different class shapes, compare LDA and QDA. Which boundary follows the purple Bayes curve?</li>
+          <li>Lower the training points to 10 per class and press New data a few times. In 2-D, does QDA's extra flexibility cost it accuracy? What would change in 64 dimensions?</li>
+          <li>With different shapes and naive Bayes, set the orange orientation to 0°, 45°, and 90°. When does naive Bayes come closest to the Bayes accuracy, and why?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -592,8 +592,8 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Start with 0 points. What do the sampled functions look like?</li>
-          <li>With 4 points, compare the Bayesian fit with least squares. Which would you trust?</li>
-          <li>Set α very small. What happens to the posterior mean with few points?</li>
+          <li>With 4 points, compare the Bayesian fit with least squares (dotted). Which would you trust between and beyond the points?</li>
+          <li>With 4 points, set α to 0.001. What happens to the posterior mean and to the band?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -648,9 +648,9 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Flatten the source until the entropy reaches its maximum. What does that maximum equal?</li>
-          <li>At 0 dB SNR, how many bits does each output carry about the input?</li>
-          <li>Use 50 samples and 60 bins. Then 10,000 samples and 20 bins. Which estimate is trustworthy?</li>
+          <li>Set the concentration to 0 so all 8 symbols are equally likely. What is the entropy, and why can't any 8-symbol source beat it?</li>
+          <li>Predict, then check: at 0 dB SNR, how many bits does each output carry about the input?</li>
+          <li>Use 50 samples and 60 bins, then 10,000 samples and 20 bins. Which estimate is close to the true value, and which way is the other one biased?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -691,7 +691,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>With one tree, raise the depth from 1 to 12. What do the decision regions look like?</li>
-          <li>Set depth 10 and raise the trees to 40. How do the regions and test accuracy change?</li>
+          <li>Set depth 10 and compare 1 tree with 40 trees. How do the regions and the test accuracy change?</li>
           <li>Why are all the boundaries made of horizontal and vertical lines?</li>
         </ol>
         <div class="check">
@@ -748,7 +748,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Compare k = 1 and k = 31 on Moons. Which boundary would you trust?</li>
-          <li>Raise the noise to 1. Does the best k grow or shrink?</li>
+          <li>Raise the noise to 1. Does the k with the lowest test error grow or shrink?</li>
           <li>Try Spirals. Why does a large k fail there?</li>
         </ol>
         <div class="check">
@@ -789,7 +789,7 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>On Circles, start at γ = 0.01 and raise it. When do the circles separate?</li>
+          <li>On Circles, start at γ = 0.01 and raise it. At what γ does test accuracy climb, and what does the boundary look like then?</li>
           <li>Set γ = 100. What happens to the training and test accuracy?</li>
           <li>With γ = 1, change λ from 10⁻⁵ to 10. How does the boundary change?</li>
         </ol>
@@ -890,7 +890,7 @@
         <ol class="try">
           <li>Compare the ICA and PCA match scores. Why is PCA worse?</li>
           <li>Bring the two mixing directions close together. What happens?</li>
-          <li>Choose spiky noise for both sources. Does ICA still work?</li>
+          <li>Choose Gaussian noise for both sources and press New data a few times. Do the orange lines find the dashed ones? Now switch one source to spiky noise.</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -946,8 +946,8 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Press Step repeatedly. When do the centers stop moving?</li>
-          <li>Restart several times with random starting centers. Does it always find the same answer?</li>
-          <li>Use the elbow plot to choose k. Does it agree with the 4 true clusters at spread 1?</li>
+          <li>With random starting centers, press Restart and then Run to convergence, several times. Do you always reach the same sum of squares?</li>
+          <li>Read the elbow plot at spread 0.4, then at spread 1. Is the elbow at the 4 true clusters both times?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -980,7 +980,7 @@
         <div class="class-head"><span class="num">Class 9.2</span></div>
         <h3 class="class-title" id="week-9-class-2-title">Gaussian mixtures and EM</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can fit a Gaussian mixture with expectation–maximization, read soft assignments, and select the number of components with BIC.</p>
-        <div class="key-idea"><b>Key idea</b><p>A Gaussian mixture models data as coming from several Gaussians with their own means, shapes, and weights. EM alternates soft assignment (each point's responsibility to each component) with refitting each component, and every iteration raises the likelihood.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>A Gaussian mixture models data as coming from several Gaussians with their own means, shapes, and weights. EM alternates soft assignment (each point's responsibility to each component) with refitting each component, and no iteration can lower the likelihood.</p></div>
         <div class="tool" data-tool="gmm">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -1044,7 +1044,7 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>On Circles, train with 1 hidden unit, then 3, then 8. What changes?</li>
+          <li>On Circles, train with 1 hidden unit, then 3, then 8, for about 1,000 epochs each. What shapes can each boundary make?</li>
           <li>Raise the learning rate to its maximum. Is training faster or unstable?</li>
           <li>Reset the weights and train again. Does the network find the same boundary?</li>
         </ol>
@@ -1178,7 +1178,7 @@
         <div class="class-head"><span class="num">Class 11.2</span></div>
         <h3 class="class-title" id="week-11-class-2-title">Convolutional networks for time series</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can train a convolutional filter by gradient descent, and connect what it learns to the matched filter from signal processing.</p>
-        <div class="key-idea"><b>Key idea</b><p>A convolution layer slides the same small filter across the whole signal, so it can detect a pattern wherever it occurs. Its weights are an FIR filter learned from data; trained to detect a known shape in white noise, it converges toward the matched filter.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>A convolution layer slides the same small filter across the whole signal, so it can detect a pattern wherever it occurs. Its weights are an FIR filter learned from data; trained to detect a known shape in white noise, it learns a filter close to the matched filter.</p></div>
         <div class="tool" data-tool="conv1d">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -1186,7 +1186,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Move the epoch slider from 0 to 400. How does the learned filter change?</li>
-          <li>Raise the noise to 2. Does the filter still resemble the spike? Do the detections?</li>
+          <li>Raise the noise to 2 and train for 400 epochs. Does the filter still resemble the spike (see the similarity in the readout)? Can you still pick out the spikes in the output?</li>
           <li>Set the learning rate to its maximum. What goes wrong?</li>
         </ol>
         <div class="check">
@@ -1243,7 +1243,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>For the noisy rhythm, raise the order from 1 to 4. When does the test error stop improving?</li>
-          <li>Switch to two tones and set the horizon to 100 steps. Does the forecast hold up?</li>
+          <li>Switch to two tones with order 4 and a 100-step horizon. Does the forecast hold up? Now raise the order to 20.</li>
           <li>Try the chaotic signal. Why does a linear model fail even though the system is deterministic?</li>
         </ol>
         <div class="check">
@@ -1285,8 +1285,8 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>With 40 samples and 1,000 features, what accuracy does the leaky pipeline report? The honest one?</li>
-          <li>Raise the samples to 200. Does the leak shrink?</li>
-          <li>Set the features measured to 10. Why is the leak smaller?</li>
+          <li>Raise the samples to 200. How far does the leaky average fall, and why?</li>
+          <li>Set the features measured to 10, with 10 selected. Why do the two pipelines now agree exactly?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>

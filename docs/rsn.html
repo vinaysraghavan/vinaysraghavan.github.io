@@ -156,8 +156,8 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>With N = 10, how far apart do the five runs end? Now try N = 5000.</li>
-          <li>Set P(heads) = 0.05. Is the relative error larger or smaller than at p = 0.5?</li>
-          <li>Switch to the die. How long does it take for each face to settle near 1/6?</li>
+          <li>Set P(heads) = 0.05. The readout also gives the typical error as a fraction of p. Is that relative error larger or smaller than at p = 0.5, and why?</li>
+          <li>Switch to the die (the top plot now tracks the fraction of sixes). At N = 100 and N = 5000, how close are the six bars to the dashed expected count?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -254,7 +254,7 @@
         <ol class="try">
           <li>With 50 samples, how much does the histogram change from run to run? With 20,000?</li>
           <li>Keep the mean and std fixed and switch distributions. What still differs?</li>
-          <li>Find the median of the exponential distribution from the CDF plot.</li>
+          <li>Pick the exponential distribution. Find its median where the CDF crosses 0.5, then check the readout. Why is it below the mean?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -394,7 +394,7 @@
         <ol class="try">
           <li>Set n = 2. How biased is the ÷n variance estimate?</li>
           <li>Increase n to 50. Does the difference between the two estimators still matter?</li>
-          <li>Switch to the exponential distribution. Is the sample mean still centered on 0?</li>
+          <li>Switch to the exponential distribution at n = 2. Is the sample mean still centered on 0? Is its histogram still symmetric?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -491,9 +491,9 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Choose Y = X² + noise. What is the correlation? Can you predict Y from X anyway?</li>
+          <li>Choose Y = X² − 1 + noise. What is the correlation? Can you predict Y from X anyway?</li>
           <li>Choose Y = sin(2X) + noise. Where does the best line do well, and where badly?</li>
-          <li>Raise the noise. Does the gap between the line and the conditional mean shrink?</li>
+          <li>With Y = X² − 1, raise the noise std from 0.2 to 1.5. Does the line's extra error in the readout change? Why not?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -647,7 +647,7 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>For the random walk, how does the variance grow with n?</li>
+          <li>For the random walk, read the variance at n₀ = 50, 100, and 199. How does it grow with n₀?</li>
           <li>Slide n₀ for the random-phase sinusoid. Does the histogram change?</li>
           <li>Which processes here look stationary, and which do not?</li>
         </ol>
@@ -746,7 +746,7 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Set a = 0.9, then a = −0.9. How do the waveform and ρ[k] change?</li>
+          <li>With AR(1), set a = 0.9, then a = −0.9. How do the waveform and ρ[k] change? Then switch to the telegraph signal at a = 0.9: same ρ[k], so what differs?</li>
           <li>Pick sinusoid + noise. Why does ρ[k] keep oscillating?</li>
           <li>With 256 samples, how large are the wiggles in the white-noise estimate?</li>
         </ol>
@@ -788,7 +788,7 @@
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>How low can the SNR go before the broadband estimate fails?</li>
+          <li>With the broadband source, lower the SNR 2 dB at a time, pressing Run again a few times at each step. Where does the delay estimate start to fail?</li>
           <li>Switch to the narrowband source. What happens to the cross-correlation?</li>
           <li>Why might a chirp be a good signal for radar or sonar?</li>
         </ol>
@@ -889,7 +889,7 @@
         <ol class="try">
           <li>Listen at β = 0, 1, and 2. Describe each sound in a word.</li>
           <li>How does the waveform change as β grows?</li>
-          <li>EEG has a roughly 1/f background. Which setting sounds most like it?</li>
+          <li>The EEG background falls roughly as 1/f to 1/f². Which range of β is that, and how would it sound if you could hear it?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -1087,7 +1087,7 @@
         <ol class="try">
           <li>Set stage 1 gain to 0 dB. Which stage dominates now?</li>
           <li>Raise the source resistance to 1 MΩ. What happens to the SNR?</li>
-          <li>Cool the source to 4 K. How much does the thermal noise drop?</li>
+          <li>Cool the source to 4 K. How much does its thermal noise drop? Why does the total noise drop much less?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -1106,7 +1106,7 @@
           <div>
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
-            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Why do EEG systems use high-impedance electrodes carefully, and why are radio telescopes cooled?</span></li>
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Why do EEG technicians work to lower electrode impedance, and why are radio-telescope receivers cooled?</span></li>
             <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Thermal noise; SNR; noise figure; cascading stages.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Find settings where the first stage, the second stage, or the source dominates the noise.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Why should the lowest-noise amplifier come first in a chain? Collect answers to plan the next warm-up.</span></li>
@@ -1185,7 +1185,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Lower the SNR to −10 dB. Can you still see the pulse in the raw signal? Does the matched filter still find it?</li>
-          <li>Compare the matched filter with the moving average for the chirp.</li>
+          <li>Compare the matched filter with the moving average for the chirp. Then try the rectangular pulse. Why do the two receivers now agree?</li>
           <li>What is the lowest SNR at which the matched filter still detects the chirp reliably?</li>
         </ol>
         <div class="check">
@@ -1284,8 +1284,8 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Raise the measurement noise. How does the Kalman gain respond?</li>
-          <li>Make the filter assume 100× too little process noise. What goes wrong?</li>
-          <li>Make it assume 100× too much. How does the estimate change?</li>
+          <li>Set the assumed acceleration std to ×0.01 (far too little). Compare the band with the truth: what goes wrong?</li>
+          <li>Set it to ×100 (far too much). How do the gain, the estimate, and the band change?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
