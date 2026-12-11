@@ -59,8 +59,11 @@
 
     <div class="fr-step" id="step-image">
       <h2><span class="n">1</span> Choose an image</h2>
-      <p>Start with an example: each one is built so that a different level wins. Or use a photo of your own.</p>
-      <div class="fr-tabs" id="sa-examples" role="group" aria-label="Example images"></div>
+      <p>Start with an example, or use a photo of your own.</p>
+      <h3>Built to test one level</h3>
+      <div class="fr-tabs" id="sa-examples" role="group" aria-label="Examples built to test one level"></div>
+      <h3>Natural scenes</h3>
+      <div class="fr-tabs" id="sa-photos" role="group" aria-label="Natural scene photos"></div>
       <div class="sa-drop" id="sa-drop">
         <label>Your own image: <input type="file" id="sa-file" accept="image/*"></label>
         <span>or drop one here.</span>
@@ -78,6 +81,7 @@
         <label>Heat map opacity <input type="range" id="sa-opacity" min="0" max="1" step="0.05" value="0.75"></label>
       </div>
       <figure class="fr-fig sa-main"><canvas id="sa-main" role="img" aria-label="Saliency heat map over the image"></canvas></figure>
+      <p class="sa-credit" id="sa-credit"></p>
       <div class="sa-scale"><span>less</span><i></i><span>more likely to be looked at</span></div>
       <div class="sa-thumbs" role="group" aria-label="Choose which map to show">
         <button type="button" data-view="low"><canvas id="sa-th-low" role="img" aria-label="Low-level saliency map"></canvas><span>Low level</span></button>
@@ -136,6 +140,12 @@
       <li><b>Color pop-out:</b> compare the color map in step 3 with the brightness and orientation maps. Which one finds the red bar?</li>
       <li><b>An object in clutter:</b> compare the low and mid levels. Why does the low level light up the clutter, and the mid level the plain shape?</li>
       <li><b>A face vs. a bright patch:</b> set the high-level weight to 0, then to 2. Where does the first predicted fixation go?</li>
+      <li><b>Ladybird</b> and <b>poppy field:</b> one red thing among green pops out; a hundred red things do not.
+      Compare the color maps: the normalization rewards a map with one strong peak and suppresses a map with many.</li>
+      <li><b>Lone tree:</b> a person looks at the tree, but none of the three levels does. Its twigs are thin and share the forest’s colors,
+      so they barely change contrast or color, and “tree” is not something the detectors know. Hand-built models miss what makes a scene’s subject obvious to us.</li>
+      <li><b>Flea market:</b> the orange cone wins on color, the woman’s face on meaning. Watch the first predicted fixation as you move the high-level weight.</li>
+      <li><b>Rainy street:</b> people, a red umbrella, and many signs. The detectors find the people, but not the text, which real viewers read.</li>
       <li><b>Your own photo:</b> raise the center bias. For many photos it predicts gaze surprisingly well on its own, because photographers center what matters.</li>
     </ul>
   </section>
@@ -168,6 +178,9 @@
       <li>The face detector is tuned for faces that are fairly large in the frame; small faces in crowds can be missed. Text is not detected.</li>
       <li>Where people look also depends on their task: searching for something, or reading a sign, overrides much of what is shown here.</li>
     </ul>
+    <h3>Photo credits</h3>
+    <p class="fr-note">The natural scenes are from Wikimedia Commons, resized: <a href="https://commons.wikimedia.org/wiki/File:LadyBug-1.jpg">ladybird on a leaf</a> by Alvesgaspar (<a href="https://creativecommons.org/licenses/by/2.5">CC BY 2.5</a>); <a href="https://commons.wikimedia.org/wiki/File:Papaver_rhoeas_field_2026_G4.jpg">poppy field</a> by George Chernilevsky (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Wildpark,_Solit%C3%A4rbaum_--_2022_--_0303.jpg">lone tree</a> by Dietmar Rabich (<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Girl-on-beach.jpg">walking on a beach</a> by Joaquim Alves Gaspar (<a href="https://creativecommons.org/licenses/by-sa/2.5">CC BY-SA 2.5</a>); <a href="https://commons.wikimedia.org/wiki/File:Dog_In_The_Grass.jpg">dog in the grass</a> by Filip B (<a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Wayuu_woman_walking_through_the_flea_market.jpg">flea market</a> by Wilfredo Rodríguez (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>); <a href="https://commons.wikimedia.org/wiki/File:Rainy_day_at_Merchant%27s_Arch,_Temple_Bar,_Dublin.jpg">rainy street</a> by David Kernan (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>).
+    The portrait is mine.</p>
     <h3>Further reading</h3>
     <ul class="fr-refs">
       <li>Itti, L., Koch, C. &amp; Niebur, E. (1998). A model of saliency-based visual attention for rapid scene analysis. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, 20(11), 1254–1259. <a href="https://doi.org/10.1109/34.730558">doi:10.1109/34.730558</a></li>

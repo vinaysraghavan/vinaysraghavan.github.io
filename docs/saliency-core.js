@@ -21,16 +21,18 @@ function gaussKernel(sigma) {
   for (let i = 0; i < k.length; i++) k[i] /= s;
   return k;
 }
-/* Separable Gaussian blur with edge clamping. */
+/* Mirror an index into [0, n), so that filters near the border see a reflected copy of the image, not a smeared edge. */
+function refl(i, n) { if (n === 1) return 0; const p = 2 * n; i = ((i % p) + p) % p; return i < n ? i : p - 1 - i; }
+/* Separable Gaussian blur with mirrored edges. */
 export function blur(src, w, h, sigma) {
   if (sigma <= 0) return Float32Array.from(src);
   const k = gaussKernel(sigma), rad = (k.length - 1) / 2, tmp = new Float32Array(w * h), out = new Float32Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let s = 0; for (let j = -rad; j <= rad; j++) s += k[j + rad] * src[y * w + Math.min(w - 1, Math.max(0, x + j))];
+    let s = 0; for (let j = -rad; j <= rad; j++) s += k[j + rad] * src[y * w + refl(x + j, w)];
     tmp[y * w + x] = s;
   }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let s = 0; for (let j = -rad; j <= rad; j++) s += k[j + rad] * tmp[Math.min(h - 1, Math.max(0, y + j)) * w + x];
+    let s = 0; for (let j = -rad; j <= rad; j++) s += k[j + rad] * tmp[refl(y + j, h) * w + x];
     out[y * w + x] = s;
   }
   return out;
@@ -70,36 +72,39 @@ function taper(m, w, h, frac = 0.1) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) m[y * w + x] *= Math.min(1, (Math.min(x, y, w - 1 - x, h - 1 - y) + 0.5) / e);
   return m;
 }
-/* Itti's normalization N(·): scale to [0, 1], then promote maps with one strong peak over maps with many similar ones. */
-function N(m, w, h) {
-  const a = normalize01(m), peaks = [];
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    const v = a[y * w + x]; if (v < 0.1) continue;
-    let isMax = true;
-    for (let dy = -1; dy <= 1 && isMax; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && a[(y + dy) * w + x + dx] > v) { isMax = false; break; }
-    if (isMax) peaks.push(v);
+/* Itti and Koch's (2001) iterative normalization N(·): each map is scaled to [0, 1], then repeatedly convolved with a
+   difference of Gaussians (short-range excitation, long-range inhibition) and rectified. Locations that resemble many others
+   suppress each other and fade; a lone peak survives. */
+function N(m, w, h, iters = 5) {
+  let a = normalize01(m);
+  const se = Math.max(0.6, 0.02 * w), si = Math.max(2, 0.25 * w);
+  for (let k = 0; k < iters; k++) {
+    const ex = blur(a, w, h, se), inh = blur(a, w, h, si), next = new Float32Array(a.length);
+    for (let i = 0; i < a.length; i++) next[i] = Math.max(0, a[i] + 0.25 * ex[i] - 2.25 * inh[i] - 0.02);
+    a = next;
   }
-  peaks.sort((p, q) => q - p);
-  const rest = peaks.slice(1), mbar = rest.length ? rest.reduce((s, v) => s + v, 0) / rest.length : 0, f = (1 - mbar) ** 2;
-  for (let i = 0; i < a.length; i++) a[i] *= f;
   return a;
 }
+/* Quadrature Gabor pair: even (cosine) and odd (sine) kernels, so their combined energy does not ripple. */
 function gabor(theta, sigma = 1.6, lambda = 5) {
-  const rad = Math.ceil(2.5 * sigma), k = [], c = Math.cos(theta), s = Math.sin(theta); let mean = 0;
+  const rad = Math.ceil(2.5 * sigma), even = [], odd = [], c = Math.cos(theta), s = Math.sin(theta); let mean = 0;
   for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) {
-    const xr = x * c + y * s, yr = -x * s + y * c, v = Math.exp(-(xr * xr + 0.5 * yr * yr) / (2 * sigma * sigma)) * Math.cos(2 * Math.PI * xr / lambda);
-    k.push(v); mean += v;
+    const xr = x * c + y * s, yr = -x * s + y * c, g = Math.exp(-(xr * xr + 0.25 * yr * yr) / (2 * sigma * sigma));
+    even.push(g * Math.cos(2 * Math.PI * xr / lambda)); odd.push(g * Math.sin(2 * Math.PI * xr / lambda)); mean += even[even.length - 1];
   }
-  mean /= k.length;
-  return { k: k.map(v => v - mean), rad };
+  mean /= even.length;
+  return { even: even.map(v => v - mean), odd, rad };
 }
 const GABORS = [0, 45, 90, 135].map(d => gabor(d * Math.PI / 180));
-function convAbs(src, w, h, { k, rad }) {
+function convEnergy(src, w, h, { even, odd, rad }) {
   const out = new Float32Array(w * h), size = 2 * rad + 1;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let s = 0;
-    for (let j = -rad; j <= rad; j++) { const yy = Math.min(h - 1, Math.max(0, y + j)) * w, row = (j + rad) * size; for (let i = -rad; i <= rad; i++) s += k[row + i + rad] * src[yy + Math.min(w - 1, Math.max(0, x + i))]; }
-    out[y * w + x] = Math.abs(s);
+    let e = 0, o = 0;
+    for (let j = -rad; j <= rad; j++) {
+      const yy = Math.min(h - 1, Math.max(0, y + j)) * w, row = (j + rad) * size;
+      for (let i = -rad; i <= rad; i++) { const v = src[yy + Math.min(w - 1, Math.max(0, x + i))], q = row + i + rad; e += even[q] * v; o += odd[q] * v; }
+    }
+    out[y * w + x] = Math.sqrt(e * e + o * o);
   }
   return out;
 }
@@ -115,15 +120,17 @@ export function lowLevel({ r, g, b }, w, h) {
     RG[i] = R - G; BY[i] = B - Y;
   }
   const L = 7, pI = pyramid(I, w, h, L), pRG = pyramid(RG, w, h, L), pBY = pyramid(BY, w, h, L);
-  const pO = GABORS.map(gb => pI.map(p => ({ d: convAbs(p.d, p.w, p.h, gb), w: p.w, h: p.h })));
-  const T = pI[3], add = (acc, m, lw, lh) => { const r2 = resize(m, lw, lh, T.w, T.h); for (let i = 0; i < acc.length; i++) acc[i] += r2[i]; };
+  const pO = GABORS.map(gb => pI.map(p => ({ d: convEnergy(p.d, p.w, p.h, gb), w: p.w, h: p.h })));
+  const T = pI[3];
   const csMaps = pyr => {
     const acc = new Float32Array(T.w * T.h);
     for (const c of [1, 2, 3]) for (const dl of [2, 3]) {
       const s = c + dl; if (s >= L) continue;
       const C = pyr[c], S = resize(pyr[s].d, pyr[s].w, pyr[s].h, C.w, C.h), m = new Float32Array(C.w * C.h);
       for (let i = 0; i < m.length; i++) m[i] = Math.abs(C.d[i] - S[i]);
-      add(acc, N(taper(m, C.w, C.h), C.w, C.h), C.w, C.h);
+      /* Bring every map to the output scale first (as Itti et al. do), so normalization is cheap and comparable across scales. */
+      const f = C.w / T.w, small = f > 1 ? resize(blur(m, C.w, C.h, f / 2), C.w, C.h, T.w, T.h) : m;
+      const n = N(taper(small, T.w, T.h), T.w, T.h); for (let i = 0; i < acc.length; i++) acc[i] += n[i];
     }
     return acc;
   };
@@ -132,11 +139,12 @@ export function lowLevel({ r, g, b }, w, h) {
   for (let i = 0; i < col.length; i++) col[i] = cRG[i] + cBY[i];
   const color = N(col, T.w, T.h);
   const ori = new Float32Array(T.w * T.h);
-  pO.forEach(p => { const m = N(csMaps(p), T.w, T.h); for (let i = 0; i < ori.length; i++) ori[i] += m[i]; });
+  const oriMaps = pO.map(p => { const m = N(csMaps(p), T.w, T.h); for (let i = 0; i < ori.length; i++) ori[i] += m[i]; return m; });
   const orientation = N(ori, T.w, T.h), sal = new Float32Array(T.w * T.h);
   for (let i = 0; i < sal.length; i++) sal[i] = (intensity[i] + color[i] + orientation[i]) / 3;
   const sm = blur(sal, T.w, T.h, 0.8);
-  return { map: normalize01(sm), w: T.w, h: T.h, parts: { intensity: normalize01(intensity), color: normalize01(color), orientation: normalize01(orientation) } };
+  return { map: normalize01(sm), w: T.w, h: T.h, parts: { intensity: normalize01(intensity), color: normalize01(color), orientation: normalize01(orientation) },
+    oriMaps, strength: { intensity: Math.max(...intensity), color: Math.max(...color), orientation: Math.max(...orientation) } };
 }
 
 /* ——— Mid level ——— */

@@ -11,8 +11,10 @@
 .sa-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
 .sa-scale { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--ink-soft); margin: 0.5rem 0 0; }
 .sa-scale i { display: inline-block; width: 8rem; height: 0.6rem; border-radius: 0.3rem; background: linear-gradient(90deg, #000004, #280b54, #65156e, #9f2a63, #d44842, #f57d15, #fac127, #fcffa4); }
+.sa-credit { font-size: 0.82rem; color: var(--ink-soft); margin: 0.35rem 0 0; min-height: 1.2em; }
 #sa-det-list { font-size: 0.88rem; color: var(--ink-soft); }
 @media (max-width: 640px) {
   .sa-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sa-three { grid-template-columns: minmax(0, 1fr); }
 }
+.sa-drop label { max-width: 100%; } .sa-drop input[type="file"] { max-width: 100%; }

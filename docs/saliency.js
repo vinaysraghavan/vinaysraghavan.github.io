@@ -56,6 +56,13 @@ const EXAMPLES = {
     x.fillStyle = '#f0c419'; x.fillRect(80, 170, 120, 120); x.fillStyle = '#e0432b'; x.fillRect(110, 200, 60, 60);
     const h = 480, w = face.width * h / face.height; x.drawImage(face, 880 - w, 20, w, h);
     return c; } },
+  ladybird: { label: 'Ladybird on a leaf', photo: true, credit: { author: 'Alvesgaspar', license: 'CC BY 2.5', licenseUrl: 'https://creativecommons.org/licenses/by/2.5', page: 'https://commons.wikimedia.org/wiki/File:LadyBug-1.jpg' }, make: () => loadURL('img/scenes/ladybird.webp') },
+  poppies: { label: 'Poppy field', photo: true, credit: { author: 'George Chernilevsky', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0', page: 'https://commons.wikimedia.org/wiki/File:Papaver_rhoeas_field_2026_G4.jpg' }, make: () => loadURL('img/scenes/poppies.webp') },
+  tree: { label: 'Lone tree', photo: true, credit: { author: 'Dietmar Rabich', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0', page: 'https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Wildpark,_Solit%C3%A4rbaum_--_2022_--_0303.jpg' }, make: () => loadURL('img/scenes/tree.webp') },
+  beach: { label: 'Walking on a beach', photo: true, credit: { author: 'Joaquim Alves Gaspar', license: 'CC BY-SA 2.5', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.5', page: 'https://commons.wikimedia.org/wiki/File:Girl-on-beach.jpg' }, make: () => loadURL('img/scenes/beach.webp') },
+  dog: { label: 'Dog in the grass', photo: true, credit: { author: 'Filip B', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0', page: 'https://commons.wikimedia.org/wiki/File:Dog_In_The_Grass.jpg' }, make: () => loadURL('img/scenes/dog.webp') },
+  market: { label: 'Flea market', photo: true, credit: { author: 'Wilfredo Rodríguez', license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', page: 'https://commons.wikimedia.org/wiki/File:Wayuu_woman_walking_through_the_flea_market.jpg' }, make: () => loadURL('img/scenes/market.webp') },
+  street: { label: 'Rainy street', photo: true, credit: { author: 'David Kernan', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0', page: 'https://commons.wikimedia.org/wiki/File:Rainy_day_at_Merchant%27s_Arch,_Temple_Bar,_Dublin.jpg' }, make: () => loadURL('img/scenes/street.webp') },
 };
 function loadURL(url) { return new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => bad(new Error('Could not load ' + url)); im.src = url; }); }
 
@@ -191,18 +198,28 @@ function drawRegions() {
 }
 
 /* ——— Setup ——— */
+function credit(c) {
+  const el = $('#sa-credit'); el.replaceChildren();
+  if (!c) return;
+  const a = (href, text) => { const l = document.createElement('a'); l.href = href; l.textContent = text; return l; };
+  el.append('Photo: ', a(c.page, c.author), ', ', a(c.licenseUrl, c.license), ', via Wikimedia Commons.');
+}
 async function useExample(key) {
   document.querySelectorAll('[data-example]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.example === key)));
+  credit(EXAMPLES[key].credit);
   try { analyze(await EXAMPLES[key].make(), EXAMPLES[key].label.toLowerCase()); } catch (e) { status(e.message, 'bad'); }
 }
 async function useFile(file) {
   if (!file || !file.type.startsWith('image/')) { status('That file is not an image.', 'bad'); return; }
   document.querySelectorAll('[data-example]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  credit(null);
   try { const bmp = await createImageBitmap(file); analyze(bmp, file.name); } catch (e) { status(`Could not open ${file.name}: ${e.message}`, 'bad'); }
 }
 function init() {
-  const ex = $('#sa-examples');
-  for (const [k, v] of Object.entries(EXAMPLES)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.example = k; b.textContent = v.label; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => useExample(k)); ex.append(b); }
+  for (const [k, v] of Object.entries(EXAMPLES)) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.example = k; b.textContent = v.label; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => useExample(k)); $(v.photo ? '#sa-photos' : '#sa-examples').append(b);
+  }
   $('#sa-file').addEventListener('change', e => useFile(e.target.files[0]));
   const drop = $('#sa-drop');
   ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
