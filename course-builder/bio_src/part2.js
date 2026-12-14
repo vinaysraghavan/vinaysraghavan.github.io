@@ -5,6 +5,8 @@
     const argmin = (x, a, b) => { a = Math.max(0, a); b = Math.min(x.length - 1, b); let k = a; for (let i = a; i <= b; i++) if (x[i] < x[k]) k = i; return k; };
     const pct = v => `${round(100 * v, 1)}%`;
     const ms = v => `${Number.isFinite(v) ? Math.round(1000 * v) : '–'} ms`;
+    /* Signed number with a typographic minus, and plain 0 when it rounds to zero (no “−0”). */
+    const sgn = (v, d = 1) => { const a = round(Math.abs(v), d); return +a === 0 ? '0' : `${v < 0 ? '−' : '+'}${a}`; };
     /* Mark each detection as a hit (true) or false alarm, matching greedily to unused true events within tol samples. */
     function matchDet(det, truth, tol) {
       const used = new Uint8Array(truth.length);
@@ -215,7 +217,7 @@
       canvases: [
         { id: 'ov', label: 'Up to 20 aligned single beats (gray) and their ensemble average (orange); solid teal lines: measured P onset, QRS onset and offset, T end; dashed gray: true values', h: 240 },
         { id: 'nz', label: 'Residual noise in the average against the number of beats averaged (dots) and the 1/√N prediction (dashed)', h: 220, half: true },
-        { id: 'qtc', label: 'Rate-corrected QT against heart rate for the simulated heart: true (gray), Bazett (orange), Fridericia (teal); dots: measured at this heart rate', h: 220, half: true },
+        { id: 'qtc', label: 'Rate-corrected QT (QTc, ms) against heart rate (bpm) for the simulated heart: true (gray dashed), Bazett (orange), Fridericia (teal); dots: from the QT measured at this heart rate', h: 220, half: true },
       ],
       draw: (s, cv, T) => {
         const B = beatSim(s.hr, s.noise, seedOf(T)), fs = B.fs, N = Math.min(s.N, B.ep.length), L = B.ep[0].length;
@@ -268,7 +270,7 @@
         T.out.textContent = `Average of ${N} beat${N > 1 ? 's' : ''}: residual noise ${Math.round(resid[N - 1] * 1000)} µV RMS (one beat: ${Math.round(s1 * 1000)} µV; 1/√N predicts ${Math.round(s1 * 1000 / Math.sqrt(N))} µV). ` +
           `PR ${ms(pr)} (true 160 ms), QRS ${ms(qrsD)} (true 90 ms), QT ${ms(qtM)} (true ${ms(qtT)}).${verdict} ` +
           `Mean RR ${ms(rrM)} (${Math.round(60 / rrM)} bpm): QTc Bazett ${ms(bz)}, Fridericia ${ms(fr)}; this simulated heart’s rate-independent QTc is 400 ms` +
-          (s.hr >= 85 ? `, so Bazett over-corrects at this fast rate by ${ms(bz - 0.4)}.` : s.hr <= 55 ? `, so Bazett under-corrects at this slow rate.` : '.');
+          (s.hr >= 85 || s.hr <= 55 ? `. With the true QT, Bazett gives ${ms(qtT / Math.sqrt(rrM))} and Fridericia ${ms(qtT / Math.cbrt(rrM))}: Bazett ${s.hr >= 85 ? 'over-corrects at this fast rate' : 'under-corrects at this slow rate, and Fridericia reads high'}.` : '.');
       },
     };
 
@@ -303,7 +305,7 @@
       ],
       canvases: [
         { id: 'tach', label: 'RR tachogram: each interval against time (dark line; corrected series in orange when correction is on); purple rings: intervals flagged as ectopic', h: 240, half: true },
-        { id: 'pc', label: 'Poincaré plot: each RR interval against the next, with the SD1 (across) and SD2 (along) ellipse; dashed: line of identity', h: 240, half: true },
+        { id: 'pc', label: 'Poincaré plot: each RR interval against the next (dark dots), with the ellipse (orange) whose half-widths are SD1 (across the identity line) and SD2 (along it); gray dashed: line of identity', h: 240, half: true },
       ],
       draw: (s, cv, T) => {
         const P = HRV_SCEN[s.sc], { rr: rr0, kind: kd } = memo(`hrv|${s.sc}|${s.len}|${seedOf(T)}`, () => rrSeries({ ...P, dur: 60 * s.len, seed: seedOf(T) + 11 }));
@@ -345,7 +347,7 @@
         reseed,
       ],
       canvases: [
-        { id: 'rr', label: 'First 60 s of RR intervals at their (uneven) beat times (dots) and the evenly resampled 4 Hz series (line)', h: 230, half: true },
+        { id: 'rr', label: 'First 60 s of RR intervals (ms) at their uneven beat times (orange dots) and the evenly resampled 4 Hz series (teal line; not shown for Lomb–Scargle)', h: 230, half: true },
         { id: 'psd', label: 'Power spectral density of the RR intervals (dark line) with the VLF (gray), LF (orange) and HF (teal) bands shaded; dashed: breathing frequency', h: 230, half: true },
       ],
       draw: (s, cv, T) => {
@@ -374,7 +376,7 @@
           legend: [['VLF', C.muted], ['LF', C.accent], ['HF', C.c2]],
         });
         const pLF = peakFreq(spec, 0.04, 0.15), pHF = peakFreq(spec, 0.15, 0.4), ratio = lf / (hf || 1e-9);
-        const res = s.meth === 'ls' ? `Lomb–Scargle works on the beat times directly; its resolution is about 1/(${s.len * 60} s) = ${round(1 / (s.len * 60), 4)} Hz.` : `Welch segments of ${segL} samples (${segL / 4} s) give a resolution of ${round(4 / segL, 4)} Hz, averaged over ${Math.max(1, Math.floor((yq.length - segL) / (segL / 2)) + 1)} segment(s)${s.len <= 2 ? ': few segments, so the estimate is noisy and the LF band holds only a few bins' : ''}.`;
+        const res = s.meth === 'ls' ? `Lomb–Scargle works on the beat times directly; its resolution is about 1/(${s.len * 60} s) = ${round(1 / (s.len * 60), 4)} Hz.` : `Welch segments of ${segL} samples (${segL / 4} s) give a resolution of ${round(4 / segL, 4)} Hz, averaged over ${(k => `${k} segment${k > 1 ? 's' : ''}`)(Math.max(1, Math.floor((yq.length - segL) / (segL / 2)) + 1))}${s.len <= 2 ? ': few segments, so the estimate is noisy and the LF band holds only a few bins' : ''}.`;
         const inLF = fb < 0.15;
         T.out.textContent = `LF (0.04–0.15 Hz) ${Math.round(lf)} ms², HF (0.15–0.40 Hz) ${Math.round(hf)} ms², LF/HF ${round(ratio, 2)}. Largest peaks: ${round(pLF, 3)} Hz in LF, ${round(pHF, 3)} Hz in HF. The simulated heart has a 0.1 Hz (Mayer-wave) rhythm and respiratory sinus arrhythmia (RSA) at the breathing frequency, ${round(fb, 3)} Hz (${s.br}/min). ` +
           (Math.abs(fb - 0.15) < 0.01 ? 'Breathing right at the 0.15 Hz band edge splits the RSA peak between LF and HF, so LF/HF depends on which bins fall on which side. ' : inLF ? `Breathing below 9/min puts the respiratory sinus arrhythmia, a vagal effect, in the LF band: LF/HF rises although nothing sympathetic changed, which is why LF/HF is a poor index of “sympathovagal balance”. `
@@ -395,7 +397,7 @@
       canvases: [
         { id: 'w', label: 'Pulsatile part of the detected red (orange) and infrared (teal) light, as AC/DC in % (sign flipped so that more blood is up)', h: 200 },
         { id: 'r', label: 'Ratio of ratios R for each beat (teal dots), their median (orange line), and the true R (dashed)', h: 220, half: true },
-        { id: 'cal', label: 'Empirical calibration curve SpO₂ = 110 − 25·R (illustrative): true value (ring) and estimate (dot)', h: 220, half: true },
+        { id: 'cal', label: 'Illustrative calibration line SpO₂ = 110 − 25·R (gray; each real device has its own curve): true SaO₂ at the true R (black ring) and the estimate from the measured R (orange dot)', h: 220, half: true },
       ],
       draw: (s, cv, T) => {
         const fs = 100, dur = 15, seed = seedOf(T);
@@ -439,9 +441,9 @@
         if (s.pi < 0.8) why.push(`at a perfusion index of ${round(s.pi, 1)}% the red pulse is only ${round(Rt * s.pi, 2)}% of its light, so sensor noise inflates the peak-to-trough amplitudes (most for red) and pushes R up`);
         if (s.amb >= 10) why.push('unsubtracted ambient light adds to both DC levels; it lowers the red AC/DC more than the infrared, so R falls and SpO₂ reads high (real oximeters measure with the LEDs off and subtract)');
         T.out.textContent = `R true ${round(Rt, 3)}, measured ${round(Rm, 3)} (median of ${Rs.length} beats, spread ${round(quantile(Rs, 0.25), 2)}–${round(quantile(Rs, 0.75), 2)}). ` +
-          `Estimated SpO₂ ${est > 100 ? '100% (capped; calibration gives ' + round(est, 1) + ')' : round(est, 1) + '%'} vs true ${s.sao2}%: error ${err >= 0 ? '+' : '−'}${round(Math.abs(err), 1)} points. ` +
+          `Estimated SpO₂ ${est > 100 ? '100% (capped; calibration gives ' + round(est, 1) + ')' : round(est, 1) + '%'} vs true ${s.sao2}%: error ${sgn(err)} points. ` +
           (why.length ? why.join('; ').replace(/^./, c => c.toUpperCase()) + '. ' : Math.abs(err) < 1.5 ? 'Good perfusion and a still finger: the ratio of ratios recovers SaO₂ well. ' : '') +
-          'The calibration line is illustrative; real devices use curves fitted to blood-gas data from volunteers.';
+          'The calibration line is illustrative: each manufacturer fits its own curve to arterial blood samples (SaO₂) from volunteers breathing low-oxygen mixtures, so the same R reads differently on different devices.';
       },
     };
 
@@ -484,8 +486,8 @@
       ],
       canvases: [
         { id: 'w', label: 'ECG (gray, top) and finger PPG (teal, bottom) at the start of the test period; orange dots: detected PPG feet; arrows span the pulse arrival time', h: 210 },
-        { id: 'sc', label: 'Pulse arrival time against systolic BP: calibration beats (orange), test beats (teal), and the calibration line fitted to the first 30 s', h: 230, half: true },
-        { id: 'bp', label: 'True systolic BP (gray dashed) and BP estimated from PAT for each beat (dots); shaded: calibration period', h: 230, half: true },
+        { id: 'sc', label: 'Pulse arrival time (ms) against systolic BP (mmHg): calibration beats (orange dots), test beats (teal dots), and the calibration line fitted to the first 30 s (gray dashed)', h: 230, half: true },
+        { id: 'bp', label: 'True systolic BP (gray dashed) and BP estimated from PAT for each beat (teal dots) against time; orange shading: calibration period', h: 230, half: true },
       ],
       draw: (s, cv, T) => {
         const S = patSim(s.bp, s.dpep, s.noise, seedOf(T)), fs = S.fs, n = S.x.length, d = new Float64Array(n);
@@ -529,15 +531,16 @@
         const errs = test.map(b => est(b.pat) - b.bp), bias = mean(errs), sdE = sd(errs);
         const patT = mean(test.map(b => b.pat)), pepT = PAT_PEP + s.dpep / 1000, pttT = mean(test.map(b => b.ptt));
         const byM = Object.fromEntries(['min', 'tan', 'slope'].map(m => [m, mean(test.map(b => footOf(S.xf, d, fs, b.t, m) - b.t))]));
-        const spread = Math.max(...Object.values(byM)) - Math.min(...Object.values(byM)), mName = { min: 'minimum', tan: 'intersecting-tangents', slope: 'maximum-slope' }[s.foot];
+        const mName = { min: 'minimum', tan: 'intersecting-tangents', slope: 'maximum-slope' }[s.foot];
         const sens = slope ? -1000 / slope : NaN;
-        T.out.textContent = `Test period: mean PAT ${ms(patT)} with the ${mName} foot (minimum ${ms(byM.min)}, tangents ${ms(byM.tan)}, maximum slope ${ms(byM.slope)}: in this model the foot definition alone moves PAT by ${ms(spread)}). ` +
-          `True PEP ${ms(pepT)} + transit time ${ms(pttT)}; over a ${PAT_L} m heart-to-finger path the true PWV is ${round(PAT_L / pttT, 1)} m/s. From this PAT, L/(PAT − PEP) = ${round(PAT_L / Math.max(0.02, patT - pepT), 1)} m/s; ignoring PEP, L/PAT = ${round(PAT_L / patT, 1)} m/s. ` +
-          `Calibration slope ${round(sens, 2)} ms per mmHg. Estimated BP in the test period: ${Math.round(mean(test.map(b => est(b.pat))))} vs true ${Math.round(mean(test.map(b => b.bp)))} mmHg (bias ${bias >= 0 ? '+' : '−'}${round(Math.abs(bias), 1)}, SD ${round(sdE, 1)} mmHg). ` +
-          (Math.abs(s.dpep) >= 10 ? `The ${Math.abs(s.dpep)} ms ${s.dpep < 0 ? 'shorter' : 'longer'} PEP shifts every PAT by the same amount, which the calibration reads as a ${s.dpep < 0 ? 'rise' : 'fall'} in BP: PAT includes PEP, which changes with sympathetic drive and contractility, not with BP. `
+        const arr = pepT + pttT;
+        T.out.textContent = `Estimated systolic BP in the test period ${Math.round(mean(test.map(b => est(b.pat))))} vs true ${Math.round(mean(test.map(b => b.bp)))} mmHg (bias ${sgn(bias)}, SD ${round(sdE, 1)} mmHg). ` +
+          (Math.abs(s.dpep) >= 10 ? `The ${Math.abs(s.dpep)} ms ${s.dpep < 0 ? 'shorter' : 'longer'} pre-ejection period (PEP) shifts every PAT by the same amount, which the calibration reads as a ${s.dpep < 0 ? 'rise' : 'fall'} in BP: PAT includes PEP, which changes with sympathetic drive and contractility, not with BP. `
             : s.bp < 105 || s.bp > 135 ? `The test BP lies outside the calibrated range (105–135 mmHg). The PAT–BP relation is curved (arteries stiffen exponentially with pressure), so the straight calibration line ${Math.abs(bias) > 3 ? 'extrapolates poorly' : 'still holds here, but would drift further out'}. `
             : Math.abs(bias) < 3 ? 'With PEP unchanged and BP within the calibrated range, the per-person line tracks BP. ' : `BP is within the calibrated range and PEP is unchanged, yet the estimate is off by ${round(Math.abs(bias), 1)} mmHg: the foot times are too jittery for this calibration. `) +
           (s.foot === 'min' ? 'The minimum lies at the flat end of diastole, so noise and the breathing-related baseline move it from beat to beat; the tangent and maximum-slope feet sit on the steep upstroke and are steadier. ' : '') +
+          `Calibration: PAT shortens by ${round(sens, 2)} ms per mmHg. Mean PAT ${ms(patT)} with the ${mName} foot (minimum ${ms(byM.min)}, tangents ${ms(byM.tan)}, maximum slope ${ms(byM.slope)}), against the model’s true PEP + transit time of ${ms(pepT)} + ${ms(pttT)} = ${ms(arr)}: each foot marks a different point on the upstroke, so absolute PAT and PWV depend on the definition, while calibration absorbs a constant offset. ` +
+          `True PWV over the ${PAT_L} m heart-to-finger path is ${round(PAT_L / pttT, 1)} m/s; ignoring PEP, L/PAT gives ${round(PAT_L / patT, 1)} m/s. ` +
           'The slope and offset depend on each person’s arteries, so cuffless BP needs per-person calibration and periodic recalibration.';
       },
     };
@@ -573,7 +576,7 @@
       controls: [
         { k: 'br', type: 'range', label: 'Breathing rate', min: 6, max: 45, step: 1, v: 15, f: v => `${v} /min` },
         { k: 'hr', type: 'range', label: 'Heart rate', min: 50, max: 100, step: 2, v: 66, f: v => `${v} bpm` },
-        { k: 'irr', type: 'range', label: 'Breathing irregularity (depth and timing)', min: 0, max: 0.3, step: 0.02, v: 0.08 },
+        { k: 'irr', type: 'range', label: 'Breathing irregularity (depth and timing)', min: 0, max: 0.3, step: 0.02, v: 0.08, f: v => `${Math.round(v * 100)}% SD` },
         { k: 'noise', type: 'range', label: 'ECG muscle noise', min: 0, max: 0.5, step: 0.02, v: 0.04, f: v => `${round(v, 2)} mV RMS` },
         { k: 'meth', type: 'select', label: 'Rate from', v: 'spec', opts: [['spec', 'Spectral peak'], ['count', 'Counting breaths']] },
         reseed,
@@ -601,10 +604,10 @@
           series: Object.keys(sp).map(k => { const m = Math.max(...sp[k].p.filter((_, i) => sp[k].f[i] >= 0.1 && sp[k].f[i] <= 0.7)) || 1; const idx = sp[k].f.map((f, i) => i).filter(i => sp[k].f[i] <= 0.75); return { x: idx.map(i => 60 * sp[k].f[i]), y: idx.map(i => sp[k].p[i] / m), color: cols[k], width: 1.4 }; }),
           after: (c, X, Y) => { vline(c, X, Y, trueRate, [0, 1.1], C.ink, [5, 3]); vline(c, X, Y, nyq, [0, 1.1], C.muted, [2, 3]); },
         });
-        const parts = Object.keys(est).map(k => `${names[k]} ${round(est[k], 1)}/min (${est[k] - trueRate >= 0 ? '+' : '−'}${round(Math.abs(est[k] - trueRate), 1)}; r = ${round(corr[k], 2)})`);
+        const parts = Object.keys(est).map(k => `${names[k]} ${round(est[k], 1)}/min (${sgn(est[k] - trueRate)}; r = ${round(corr[k], 2)})`);
         const fast = s.br > nyq, bad = Object.keys(est).filter(k => !(Math.abs(est[k] - trueRate) <= 2));
         T.out.textContent = `True breathing ${round(trueRate, 1)} breaths/min; heart rate ${round(D.hrM, 0)} bpm. Estimated by ${s.meth === 'spec' ? 'spectral peak' : 'counting breaths'} (r: zero-lag correlation with true breathing): ${parts.join(', ')}. ` +
-          (fast ? `Breathing is faster than half the heart rate (${round(nyq, 1)}/min). Each surrogate is sampled once per beat, so breathing aliases toward ${round(D.hrM - s.br, 1)}/min: no method can recover it, however clean the ECG. `
+          (fast ? `Breathing is faster than half the heart rate (${round(nyq, 1)}/min). Each surrogate is sampled once per beat, so breathing aliases toward heart rate − breathing rate ≈ ${round(D.hrM - trueRate, 1)}/min: no method can recover it, however clean the ECG. `
             : bad.length ? `${bad.map(k => names[k]).join(' and ')} missed by more than 2/min: ${s.br > 0.8 * nyq ? 'breathing is close to half the heart rate, so there are barely two beats per breath to sample it' : bad.every(k => corr[k] < 0.5) ? 'its breathing modulation is weak next to noise' : s.irr >= 0.2 ? 'irregular breathing spreads the spectrum, so one peak or a count no longer sums it up' : 'the estimate locked onto noise or a harmonic'}. `
             : 'All three surrogates give the rate within 2/min; combining them (for example, the median) makes the estimate more robust. ') +
           (!fast && corr.rsa < 0.5 ? 'The RR series lags breathing by about half a beat (each interval is dated at its closing beat), so its zero-lag r is low even when its rate is right. ' : '') +
@@ -700,8 +703,8 @@
         const found = pairs.filter(p => p.found), nTrue = S.ev.filter(e => e.A >= s.thr).length;
         const ratio = found.length ? mean(found.map(p => p.est / p.tru)) : NaN;
         const bias = (ratio - 1) * 100;
-        T.out.textContent = `${S.stim.length} stimuli; ${found.length} event-related SCRs found (onset 1–4 s after a stimulus), ${nTrue} truly above ${round(s.thr, 2)} µS. ` +
-          (found.length ? `Their amplitudes average ${round(mean(found.map(p => p.est)), 3)} µS vs true ${round(mean(found.map(p => p.tru)), 3)} µS (${bias >= 0 ? '+' : '−'}${Math.abs(Math.round(bias))}%). ` : 'None were found: raise the SCR size or lower the threshold. ') +
+        T.out.textContent = `${S.stim.length} stimuli; ${found.length} event-related SCRs found (scoring window: onset 1–4 s after a stimulus), ${nTrue} truly above ${round(s.thr, 2)} µS. ` +
+          (found.length ? `Their amplitudes average ${round(mean(found.map(p => p.est)), 3)} µS vs true ${round(mean(found.map(p => p.tru)), 3)} µS (${sgn(bias, 0)}%). ` : 'None were found: raise the SCR size or lower the threshold. ') +
           `Non-specific SCRs counted: ${nsp} (true spontaneous ones above threshold: ${nspTrue}). ` +
           (bias > 15 ? 'Small responses are hard to tell from spontaneous ones and drift: the largest rise in the 1–4 s window is not always the event’s own response, so the average reads high. '
             : s.meth === 'ttp'

@@ -56,16 +56,19 @@ build(DOCS, "bio.html", head, foot, WEEKS,
             'Open data and software from <a href="https://physionet.org/">PhysioNet</a> (A. L. Goldberger et al., 2000, <em>Circulation</em>) for the labs',
             "Selected papers. Week 5: J. Pan &amp; W. J. Tompkins (1985), “A real-time QRS detection algorithm”. "
             "Week 6: Task Force of the European Society of Cardiology and the North American Society of Pacing and Electrophysiology (1996), “Heart rate variability: standards of measurement, physiological interpretation, and clinical use”; F. Shaffer &amp; J. P. Ginsberg (2017), “An overview of heart rate variability metrics and norms”. "
-            "Week 7: J. Allen (2007), “Photoplethysmography and its application in clinical physiological measurement”. "
+            "Week 7: J. Allen (2007), “Photoplethysmography and its application in clinical physiological measurement”; M. W. Sjoding et al. (2020), “Racial bias in pulse oximetry measurement”. "
             "Week 8: M. Benedek &amp; C. Kaernbach (2010), “A continuous measure of phasic electrodermal activity”. "
             "Week 9: C. J. De Luca (1997), “The use of surface electromyography in biomechanics”. "
+            "Week 10: A. M. Norcia et al. (2015), “The steady-state visual evoked potential in vision research: a review”. "
             "Week 11: B. Widrow et al. (1975), “Adaptive noise cancelling: principles and applications”. "
             "Week 12: J. M. Bland &amp; D. G. Altman (1986), “Statistical methods for assessing agreement between two methods of clinical measurement”"],
   project=dict(
     goal="Turn a real biosignal into a trustworthy measurement, and show how trustworthy it is.",
     about="""Students pick a physiological question and a public dataset (or record their own with a consumer device or a phone), write a one-page proposal in week 11,
     use the week 13 classes as supervised work sessions, and present their results in week 14. The report should describe the acquisition and its limits,
-    justify each processing step, compare the result with a reference or ground truth using the right statistics, and say clearly where the method fails.""",
+    justify each processing step, compare the result with a reference or ground truth using the right statistics, and say clearly where the method fails.
+    Consumer devices and course-built pipelines are not medical devices: present results as measurements with known error, not as diagnoses, and record other people
+    only with their informed consent (and your institution’s approval where it is required), keeping the data de-identified.""",
     ideas=["Implement a QRS detector and test it on the MIT-BIH Arrhythmia Database, reporting sensitivity and positive predictive value by noise level and beat type.",
            "Compare heart rate variability from a chest-strap ECG and a wrist PPG during rest, paced breathing, and light exercise, with Bland–Altman analysis.",
            "Estimate breathing rate from the ECG or PPG alone, and validate it against a respiration belt from an open dataset.",
@@ -74,5 +77,5 @@ build(DOCS, "bio.html", head, foot, WEEKS,
     ),
   rubric_rows=[("Question and data", "25%", "The physiological question is clear, and the data, how they were recorded, and their limits are described."),
                ("Methods", "25%", "Each processing step is implemented correctly and justified by the signal’s properties, not by trial and error."),
-               ("Validation", "25%", "Results are compared with a reference or ground truth using appropriate statistics, with uncertainty and failure cases."),
+               ("Validation", "25%", "Results are compared with a reference or ground truth using appropriate statistics, with uncertainty, failure cases, and who the method was and was not tested on."),
                ("Communication", "25%", "Figures make one point each; the talk and report say what the measurement can and cannot tell us about the body.")])

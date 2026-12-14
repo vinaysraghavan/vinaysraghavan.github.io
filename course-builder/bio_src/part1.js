@@ -84,7 +84,7 @@
       eeg: { short: '10–100 µV', name: 'EEG', unit: 'µV', show: 4, band: [0.5, 40], amp: '10–100 µV', ampV: 5e-5, bandTxt: '0.5–40 Hz for most uses (clinical systems record up to 70 Hz or more)',
         src: 'summed postsynaptic currents of millions of aligned cortical pyramidal cells', noise: 'eye blinks and movements, scalp muscle, mains, electrode pops, sweat' },
       ppg: { short: '1–2% of DC', name: 'PPG', unit: '% of DC light', show: 5, band: [0.5, 8], amp: 'pulse 0.5–5% of the steady light level', ampV: null, bandTxt: '0.5–8 Hz (pulse and its harmonics), plus slower breathing and vasomotor waves',
-        src: 'each heartbeat swells the arterioles under the sensor, so more light is absorbed', noise: 'motion, ambient light, poor contact, cold hands (low perfusion)' },
+        src: 'each heartbeat swells the arterioles under the sensor, so more light is absorbed', noise: 'motion, ambient light, poor contact, cold hands (low perfusion), and a weaker pulse signal through darker skin, because melanin absorbs light (most at green wavelengths)' },
       eda: { short: '2–20 µS (+0.05–1)', name: 'Skin conductance', unit: 'µS', show: 40, band: [0.01, 1], amp: 'tonic level 2–20 µS; responses 0.05–1 µS', ampV: null, bandTxt: 'DC–1 Hz (responses rise in 1–3 s and recover over 5–10 s or more)',
         src: 'sweat glands, driven by the sympathetic nervous system, change the conductance of the skin', noise: 'movement and pressure on the electrodes, temperature, electrode drying' },
       resp: { short: '0.5 L', name: 'Breathing', unit: 'L (lung volume change)', show: 30, band: [0.1, 1], amp: 'tidal volume about 0.5 L at rest', ampV: null, bandTxt: '0.1–1 Hz (6–60 breaths/min)',
@@ -120,7 +120,7 @@
         reseed,
       ],
       canvases: [
-        { id: 'time', label: 'A few seconds of the chosen signal, simulated, in its usual physical units', h: 200 },
+        { id: 'time', label: 'A few seconds of the chosen signal, simulated: time (s) across, amplitude in its usual physical units up', h: 200 },
         { id: 'spec', label: 'Welch power spectrum in dB relative to its peak, on a log frequency axis: chosen signal (orange, its typical band shaded) and the comparison signal (teal dashed)', half: true, h: 240 },
         { id: 'bands', label: 'Typical frequency bands of all seven signals on the same log axis, with typical amplitudes: chosen (orange), comparison (teal), others (grey)', half: true, h: 240 },
       ],
@@ -149,16 +149,16 @@
           }),
         });
         const [lo, hi] = minmax(xx, 0), f90 = powerQuantile(sg.spec, 0.9);
-        let txt = `${S.name}: typical amplitude ${S.amp}; band ${S.bandTxt}. Source: ${S.src}. Main noise: ${S.noise}. ` +
-          `This simulated trace spans ${fmtv(hi - lo)} ${S.unit.split(' ')[0]} peak to peak, and 90% of its power (after removing the mean${s.sig === 'acc' ? ', which is gravity' : s.sig === 'eda' ? ', the tonic level' : ''}) lies below ${fmtv(f90)} Hz.`;
+        let txt = `Simulated ${S.name}: ${fmtv(hi - lo)} ${S.unit.split(' ')[0]} peak to peak, and 90% of its power (after removing the mean${s.sig === 'acc' ? ', which is gravity' : s.sig === 'eda' ? ', the tonic level' : ''}) lies below ${fmtv(f90)} Hz.`;
+        const card = ` Typical ${S.name}: amplitude ${S.amp}; band ${S.bandTxt}. Source: ${S.src}. Main noise: ${S.noise}.`;
         if (sc) {
           const f90c = powerQuantile(sc.spec, 0.9), Sc = SRC[cmp];
           txt += ` ${Sc.name}: 90% of power below ${fmtv(f90c)} Hz, ${f90c > f90 ? fmtv(f90c / f90) + '× higher' : fmtv(f90 / f90c) + '× lower'} than ${S.name}.`;
           if (S.ampV && Sc.ampV) { const rat = Math.max(S.ampV, Sc.ampV) / Math.min(S.ampV, Sc.ampV);
-            txt += rat < 3 ? ` Both are about ${fmtAmp(S.ampV * 1e3)} at the skin, so the same amplifier gain suits both; what differs is the band to keep.` : ` Typical voltage: ${S.name} ${fmtAmp(S.ampV * 1e3)} vs ${Sc.name} ${fmtAmp(Sc.ampV * 1e3)}, a ratio of ${fmtv(rat)}: they need very different amplifier gains.`; }
+            txt += rat < 3 ? ` Both are about ${fmtAmp(S.ampV * 1e3)} at the skin, so the same amplifier gain suits both; what differs is the band to keep.` : ` Typical voltage: ${S.name} ${fmtAmp(S.ampV * 1e3)} vs ${Sc.name} ${fmtAmp(Sc.ampV * 1e3)}, a ratio of ${fmtv(rat)} (${fmtv(20 * Math.log10(rat))} dB): they need very different amplifier gains.`; }
           else txt += ` These two are measured in different physical units (${S.unit.split(' ')[0]} vs ${Sc.unit.split(' ')[0]}), so only their bands can be compared directly.`;
         }
-        T.out.textContent = txt;
+        T.out.textContent = txt + card;
       },
     };
 
@@ -227,12 +227,12 @@
         const meas = Math.atan2(aF / (Math.sqrt(3) / 2), aI) * 180 / Math.PI;
         const amp = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF'].map(nm => [nm, Math.abs(Math.cos((s.axis - LEADV[nm]) * Math.PI / 180))]).sort((a, b) => a[1] - b[1]);
         let maxErr = 0; for (const l of Ls) maxErr = Math.max(maxErr, Math.abs(l.II - l.I - l.III));
-        const phase = s.t < 185 ? 'P wave (atrial depolarization)' : s.t < 325 ? 'QRS (ventricular depolarization)' : s.t < 400 ? 'ST segment (little net dipole)' : s.t < 700 ? 'T wave (ventricular repolarization)' : 'after the T wave';
+        const phase = s.t < 185 ? 'P wave (atrial depolarization)' : s.t < 325 ? 'QRS (ventricular depolarization)' : s.t < 400 ? 'ST segment (little net dipole)' : s.t < 700 ? 'T wave (ventricular repolarization)' : 'interval after the T wave';
         const sg = v => (Math.abs(v) < 0.005 ? '0' : (v < 0 ? '−' : '+') + fmtv(Math.abs(v)));
         T.out.textContent = `Mean QRS axis set to ${fm(Math.round(s.axis))}°; measured from the net QRS areas in leads I (${sg(aI / fs * 1000)} mV·ms) and aVF (${sg(aF / fs * 1000)} mV·ms): ${fm(Math.round(meas))}°, a ${axisClass(Math.round(meas))}. ` +
           `The most nearly flat (equiphasic) limb lead is ${amp[0][0]}, perpendicular to the axis; the largest is ${amp[5][0]}. ` +
-          `At ${s.t} ms (${phase}): I = ${sg(ln.I)} mV, III = ${sg(ln.III)} mV, so I + III = ${sg(ln.I + ln.III)} mV = II (${sg(ln.II)} mV). Einthoven’s law II = I + III holds at every instant (largest error over the beat ${maxErr < 1e-9 ? '< 10⁻⁹' : fmtv(maxErr)} mV), because the three leads are the sides of one closed triangle. ` +
-          `(Simplification: a single fixed-location dipole in a uniform body; real torsos are not uniform, and the real heart is not a point.)`;
+          `At ${s.t} ms, in the ${phase}: I = ${sg(ln.I)} mV, III = ${sg(ln.III)} mV, so I + III = ${sg(ln.I + ln.III)} mV = II (${sg(ln.II)} mV). Einthoven’s law holds at every instant (largest error over the beat ${maxErr < 1e-9 ? '< 10⁻⁹' : fmtv(maxErr)} mV), because I = LA − RA and III = LL − LA add up to II = LL − RA. ` +
+          `(Simplifications: one fixed-location dipole in a uniform body; the T loop is set parallel to the QRS axis and the P loop fixed at +55°. In real ECGs the T axis is usually within about 45° of the QRS axis but not equal to it, and a wide QRS–T angle is itself abnormal.)`;
       },
     };
 
@@ -245,11 +245,11 @@
         { k: 'cmrr', type: 'range', label: 'Amplifier CMRR', min: 40, max: 140, step: 10, v: 90, f: v => `${v} dB` },
         { k: 'dz', type: 'range', label: 'Electrode impedance mismatch ΔZ', min: 0, max: 100, step: 5, v: 20, f: v => `${v} kΩ` },
         { k: 'zin', type: 'select', label: 'Amplifier common-mode input impedance', v: 1e7, opts: [[1e7, '10 MΩ'], [1e8, '100 MΩ'], [1e9, '1 GΩ']] },
-        { k: 'rld', type: 'check', label: 'Right-leg drive (−35 dB common mode)', v: false },
+        { k: 'rld', type: 'check', label: 'Right-leg drive (lowers the common mode by 35 dB, an assumed typical value)', v: false },
       ],
       canvases: [
         { id: 'el', label: 'Voltages of the two electrodes relative to amplifier ground (V): both are dominated by the same 60 Hz common-mode voltage (orange solid, teal dashed)', half: true, h: 220 },
-        { id: 'curve', label: 'Residual hum at the output, referred to the input (log scale) vs impedance mismatch: from finite CMRR (purple), from mismatch (teal), total (orange); dashed = 10 µV target; dot = current setting', half: true, h: 220 },
+        { id: 'curve', label: 'Residual hum at the output, referred to the input (log scale) vs impedance mismatch: from finite CMRR (purple), from mismatch (teal), total (orange); grey dashed = 10 µV class working target (about 1% of a 1 mV R wave, not a standard); dot = current setting', half: true, h: 220 },
         { id: 'out', label: 'Amplifier output divided by its gain (mV): ECG with residual 60 Hz hum (orange) and the true ECG (black dashed)', h: 210 },
       ],
       draw: (s, cv, T) => {
@@ -269,11 +269,11 @@
         const r = mulberry32(5), out = Float64Array.from(e.x, (v, i) => v + 1e3 * eT * hum[i] + 0.005 * randn(r));
         strip(cv.out, e.t, out, { ylabel: 'mV (referred to input)', ylim: minmax([...minmax(out, 0.05), ...minmax(e.x, 0.1)], 0), series: [{ x: Array.from(e.t), y: Array.from(e.x), color: C.ink, width: 1, dash: [4, 3] }], legend: [['output ÷ gain', C.accent], ['true ECG', C.ink, [4, 3]]] });
         const uv = v => fmtAmp(v * 1e3), dom = eZ > eC ? 'impedance mismatch' : 'finite CMRR';
-        const verdict = eT * 1e6 <= 10 ? 'Below about 10 µV the hum is invisible next to a 1 mV ECG: a good recording.' : eT * 1e6 <= 100 ? 'The hum is visible: acceptable for heart rate, not for small waves or the ST segment.' : 'The hum is as large as the ECG’s small waves or larger: the recording is unusable without a notch filter.';
-        T.out.textContent = `Common mode on the body: ${fmtAmp(vcm0 * 1e3)}${s.rld ? ` → ${fmtAmp(vcm * 1e3)} with right-leg drive` : ''}. ` +
+        const verdict = eT * 1e6 <= 10 ? 'That meets this class’s 10 µV working target: hardly visible next to a 1 mV ECG.' : eT * 1e6 <= 100 ? 'The hum is visible: harmless for heart rate, but as it nears 100 µV it competes with P waves and ST shifts (50–100 µV).' : 'The hum is as large as the ECG’s small waves or larger: P waves and the ST segment cannot be read without a notch filter.';
+        T.out.textContent = `Residual hum ≈ ${uv(eT)} peak (worst case, terms in phase), ${fmtv(eT * 1e3 / 1.1 * 100)}% of the 1.1 mV R wave, mostly from ${dom}. ${verdict} ` +
+          `Common mode on the body: ${fmtAmp(vcm0 * 1e3)}${s.rld ? ` → ${fmtAmp(vcm * 1e3)} with right-leg drive` : ''}. ` +
           `Finite CMRR: Vcm / 10^(CMRR/20) = ${fmtAmp(vcm * 1e3)} / 10^(${s.cmrr}/20) = ${uv(eC)}. ` +
-          `Impedance mismatch (potential divider): Vcm × ΔZ / Zin = ${fmtAmp(vcm * 1e3)} × ${s.dz} kΩ / ${ZIN[zin]} = ${uv(eZ)}. ` +
-          `Total residual hum ≈ ${uv(eT)} peak (worst case, terms in phase), ${fmtv(eT * 1e3 / 1.1 * 100)}% of the 1.1 mV R wave; mostly from ${dom}. ${verdict}` +
+          `Impedance mismatch (potential divider): Vcm × ΔZ / Zin = ${fmtAmp(vcm * 1e3)} × ${s.dz} kΩ / ${ZIN[zin]} = ${uv(eZ)}.` +
           (eZ > 3 * eC ? ' A better CMRR would not help much here: lower the mismatch (skin preparation, gel), raise the input impedance, or reduce the common mode.' : eC > 3 * eZ ? ' Here the amplifier’s CMRR is the limit.' : '');
       },
     };
@@ -339,9 +339,9 @@
         const xm = mean(xs), sigRms = rms(xs.map(v => v - xm)), qn = q / Math.sqrt(12), snr = 20 * Math.log10(sigRms / qn), clipPct = 100 * nclip / ns;
         const alias = f => { const r = f % fs; return Math.min(r, fs - r); };
         const humAl = [60, 180, 300].filter(f => f > fs / 2).map(f => `${f} → ${fmtv(alias(f))} Hz`);
-        const need = ecgSig ? 'ECG: sample at 250 Hz or more for monitoring and 500 Hz or more for diagnostic ECGs (150 Hz bandwidth), with a step of a few µV or less (1 µV is common).' : 'Surface EMG: sample at 1000 Hz or more (content to about 450 Hz), after an anti-aliasing filter, with a step of a few µV or less.';
+        const need = ecgSig ? 'Common practice for ECG: about 250 Hz for rhythm monitoring, and 500 Hz or more for diagnostic ECGs, whose recommended bandwidth reaches 150 Hz (AHA); a step of a few µV or finer (many modern systems reach 1 µV or less).' : 'Common practice for surface EMG: 1000 Hz or more (content to about 450 Hz), after an anti-aliasing filter, with a step of a few µV or finer.';
         const qv = q * 1000;
-        T.out.textContent = `Quantization step = 5 V / 2^${s.bits} / ${G} = ${qv >= 1 ? fmtv(qv) + ' µV' : round(qv * 1000, 1) + ' nV'} (referred to input); quantization noise ${qn * 1000 >= 0.1 ? fmtv(qn * 1000) + ' µV' : round(qn * 1e6, 1) + ' nV'} RMS, SNR from quantization ≈ ${fmtv(snr)} dB. ` +
+        T.out.textContent = `Quantization step = 5 V / 2^${s.bits} / ${G} = ${qv >= 1 ? fmtv(qv) + ' µV' : round(qv * 1000, 1) + ' nV'} (referred to input); quantization noise ${qn * 1000 >= 0.1 ? fmtv(qn * 1000) + ' µV' : round(qn * 1e6, 1) + ' nV'} RMS, signal-to-quantization-noise ratio 20·log₁₀(signal RMS / noise RMS) ≈ ${fmtv(snr)} dB. ` +
           `Input range ±${fmtAmp(rangeMv)}: ${clipPct > 0 ? `${fmtv(clipPct)}% of samples clip, flattening the ${ecgSig ? 'R peaks' : 'largest spikes'} — lower the gain.` : 'no clipping.'} ` +
           `${fs / 2 < fmax ? `Content above fs/2 = ${fs / 2} Hz carries ${100 * pa / pt < 0.1 ? 'under 0.1' : fmtv(100 * pa / pt)}% of the input power (${fmtv(Math.sqrt(pa) * 1000)} µV RMS) and ${s.aa ? 'what is left ' : ''}folds back into 0–${fs / 2} Hz${humAl.length ? ` (hum ${humAl.join(', ')})` : ''}` : 'Little content lies above fs/2'}${s.aa ? '; the anti-aliasing filter attenuates it before sampling.' : '; with no anti-aliasing filter, nothing stops it.'} ${need}`;
       },
@@ -373,13 +373,13 @@
         { k: 'hp', type: 'select', label: 'High-pass filter (1st order)', v: 'causal', opts: [['off', 'off'], ['causal', 'causal, one pass (real time)'], ['zero', 'zero-phase, forward and backward (offline)']] },
         { k: 'fc', type: 'range', label: 'High-pass cutoff', min: 0.05, max: 2, step: 0.05, v: 0.5, f: v => `${round(v, 2)} Hz` },
         { k: 'q', type: 'range', label: 'Notch Q (0 = no notch)', min: 0, max: 50, step: 5, v: 30, f: (v, st) => (v ? `Q = ${v} (−3 dB width ${round(((st && st.mains) || 60) / v, 1)} Hz)` : 'off') },
-        { k: 'mains', type: 'select', label: 'Mains frequency', v: 60, opts: [[60, '60 Hz (Americas)'], [50, '50 Hz (Europe, Asia, Africa)']] },
+        { k: 'mains', type: 'select', label: 'Mains frequency', v: 60, opts: [[60, '60 Hz (most of the Americas, some of Asia)'], [50, '50 Hz (most of Europe, Asia, Africa, Australia)']] },
         reseed,
       ],
       canvases: [
-        { id: 'raw', label: 'ECG with baseline wander and mains hum (grey) and after the filters (orange)', h: 200 },
+        { id: 'raw', label: 'ECG (mV) over 20 s (time in s): with baseline wander and mains hum (grey) and after the filters (orange)', h: 200 },
         { id: 'beat', label: 'Average beat: true ECG (black dashed) and filtered (orange); dots mark the PR baseline (R − 60 ms) and the ST point (J + 60 ms)', half: true, h: 240 },
-        { id: 'resp', label: 'Gain of the filter chain (dB) on a log frequency axis; shaded = ECG band 0.05–150 Hz; dashed = 0.05 Hz and 0.67 Hz', half: true, h: 240 },
+        { id: 'resp', label: 'Gain of the filter chain (dB) on a log frequency axis; shaded = diagnostic ECG band from 0.05 Hz up to 125 Hz (the Nyquist frequency at this 250 Hz rate; the recommended band reaches 150 Hz); vertical lines = 0.05 Hz and 0.67 Hz', half: true, h: 240 },
       ],
       draw: (s, cv, T) => {
         const seed = T.seed || 1, g = blSig(seed, +s.mains), raw = add(g.x, g.wd, g.hm, g.nz), y = blChain(raw, s);
@@ -403,14 +403,14 @@
         const sl = a => a.slice(3 * BLFS, a.length - BLFS), rw = rms(sl(fw)), rh = rms(sl(highpass(fh, 30, BLFS))), err = me.st - tr.st, rw0 = rms(sl(g.wd)), rh0 = rms(sl(g.hm));
         const rPk = b => b[Math.round(0.3 * BLFS)] - b[Math.round(0.24 * BLFS)];
         const rLoss = s.q > 0 ? 1 - rPk(me.beat) / rPk(stLevel(blChain(g.x, { ...s, q: 0 }), g.r, BLFS).beat) : 0;
-        const stTxt = Math.abs(err) >= 0.1 ? `enough to mimic (or hide) ischemia, which is judged at 0.05–0.1 mV` : Math.abs(err) >= 0.05 ? 'close to the 0.05–0.1 mV that counts as ischemic change: a real risk' : 'small compared with the 0.05–0.1 mV that counts as ischemic change';
-        let txt = `Residual baseline wander ${fmtv(rw * 1000)} µV RMS (from ${fmtv(rw0 * 1000)} µV); residual hum ${fmtv(rh * 1000)} µV RMS (from ${fmtv(rh0 * 1000)} µV${s.q > 0 && rh > 0.02 ? `; most of what is left is the ${3 * s.mains} Hz harmonic, which the notch does not touch` : ''}). ` +
-          `ST level (J + 60 ms re PR): true ${fm(tr.st)} mV, after filtering ${fm(me.st)} mV, an error of ${f3(err)} mV — ${stTxt}. `;
-        if (s.hp === 'causal' && s.fc > 0.05) txt += `A causal ${round(s.fc, 2)} Hz high-pass has nonlinear phase near its cutoff, where the slow ST and T content lies, so it bends the ST segment; that is why the AHA standard for diagnostic ECG is 0.05 Hz for ordinary filters.`;
-        else if (s.hp === 'zero') txt += `Zero-phase filtering adds no phase distortion, so the AHA allows a cutoff up to 0.67 Hz (the lowest heart rate, 40 bpm); here the error ${Math.abs(err) < 0.05 ? 'stays small' : 'is no longer small'}${s.fc > 0.67 ? ', but above 0.67 Hz the filter starts to cut the heart-rate fundamental of slow rhythms and the low-frequency part of the ST–T wave' : ''}. But it needs the whole record, so it cannot run in real time.`;
+        const stTxt = Math.abs(err) >= 0.1 ? 'as large as the 0.1 mV ST elevation that counts in most leads: enough to mimic or hide ischemia' : Math.abs(err) >= 0.045 ? 'about the size of the smallest ST depression that counts as abnormal (0.05 mV): it matters at the decision threshold' : 'small compared with the 0.05 mV of the smallest ST shift that counts as abnormal';
+        let txt = `ST level (J + 60 ms re PR): true ${fm(tr.st)} mV, after filtering ${fm(me.st)} mV, an error of ${f3(err)} mV, ${stTxt}. ` +
+          `Residual wander ${fmtv(rw * 1000)} µV RMS (from ${fmtv(rw0 * 1000)} µV); residual hum ${fmtv(rh * 1000)} µV RMS (from ${fmtv(rh0 * 1000)} µV${s.q > 0 && rh > 0.02 ? `; most of what is left is the ${3 * s.mains} Hz harmonic, which the notch does not touch` : ''}). `;
+        if (s.hp === 'causal' && s.fc > 0.05) txt += `After each QRS, a causal ${round(s.fc, 2)} Hz high-pass relaxes back over about 1/(2π·fc) = ${fmtv(1000 / (TAU * s.fc))} ms, the time scale of the ST segment, so it leaves an undershoot there; that is why the AHA recommends 0.05 Hz for ordinary diagnostic filters.`;
+        else if (s.hp === 'zero') txt += `Zero-phase filtering adds no phase distortion, so the AHA allows a cutoff up to 0.67 Hz (40 bpm, the lowest heart rate it must pass); here the error ${Math.abs(err) < 0.05 ? 'stays small' : 'is no longer small'}${s.fc > 0.67 ? ', though above 0.67 Hz the filter starts to cut the fundamental of slow heart rates and the slow part of the ST–T wave' : ''}. It needs the whole record, so it cannot run in real time.`;
         else if (s.hp === 'off') txt += 'Without a high-pass, the wander stays: the ST segment cannot be read beat by beat.';
         else txt += 'At 0.05 Hz the causal filter barely distorts the ST segment, but it also leaves most of the wander.';
-        if (s.q > 0) txt += ` The notch by itself lowers the R wave by ${Math.abs(100 * rLoss).toFixed(1)}%${rLoss > 0.01 ? ' — a wide (low-Q) notch also removes some QRS content' : ': a narrow notch spares the QRS'}.`;
+        if (s.q > 0) txt += ` The notch by itself changes the R wave by ${Math.abs(100 * rLoss).toFixed(1)}%${rLoss > 0.01 ? ': a wide (low-Q) notch also removes some QRS content' : ', so here it barely touches the QRS'}.`;
         T.out.textContent = txt;
       },
     };
@@ -449,7 +449,7 @@
       return { t: e.t, x, arts, wins };
     });
     const QIDX = {
-      kurt: { name: 'kurtosis (kSQI)', lo: 2, hi: 22, def: 10, fmt: v => fmtv(v), why: 'Kurtosis measures peakedness. A clean ECG is mostly flat baseline with rare sharp QRS spikes, so its kurtosis is high (often above 5); Gaussian-like noise (motion, muscle, a noisy flat line) pulls it toward 3. Isolated big events such as electrode pops can keep it high, and a window that is partly flat (lead-off) makes its remaining beats look even more peaked, so kurtosis rises and the lead-off passes.' },
+      kurt: { name: 'kurtosis (kSQI)', lo: 2, hi: 22, def: 10, fmt: v => fmtv(v), why: 'Kurtosis measures peakedness: a clean ECG (flat baseline, rare sharp QRS spikes) scores high, often above 5, while Gaussian-like noise pulls it toward 3. A partly flat (lead-off) window makes its remaining beats look even more peaked, so kurtosis rises and the lead-off passes.' },
       bsqi: { name: 'beat-detector agreement (bSQI)', lo: 0, hi: 1, def: 0.9, fmt: v => round(v, 2), why: 'Two different QRS detectors are run; bSQI is the share of beats on which they agree (matched / union, within 150 ms). Clean beats are found by both; strong noise fools them in different ways. Both detectors band-limit the signal, so moderate muscle noise fools neither and passes. A flat line gives no beats at all, which counts as 0 here.' },
       psqi: { name: 'QRS power ratio (pSQI, 5–15 / 5–40 Hz)', lo: 0.2, hi: 0.8, def: 0.44, fmt: v => round(v, 2), why: 'Most QRS energy lies in 5–15 Hz. Muscle noise adds power at 15–40 Hz and lowers the ratio; white noise on a flat line gives about 10/35 ≈ 0.29. Motion artifacts add power in 5–15 Hz and raise the ratio, so a “flag if below” rule misses them.' },
       bas: { name: 'baseline power (basSQI, 1 − P(0–1 Hz)/P(0–40 Hz))', lo: 0.2, hi: 1, def: 0.8, fmt: v => round(v, 2), why: 'A clean ECG has little power below 1 Hz, so basSQI is near 1. Motion and electrode pops put large power below 1 Hz and lower it. A flat line or muscle noise has little low-frequency power, so they pass.' },
@@ -463,8 +463,8 @@
       ],
       init: T => { T.lastIdx = 'kurt'; },
       canvases: [
-        { id: 'ecg', label: '160 s of ECG with eight injected artifacts: true artifact spans shaded purple, windows flagged by the quality index shaded orange (top band)', h: 200 },
-        { id: 'idx', label: 'Quality index per 4 s window: truly corrupted windows (purple rings), clean windows (teal dots); dashed line = threshold, flag below it', h: 200 },
+        { id: 'ecg', label: '160 s of simulated ECG (mV against time in s) with eight injected artifacts: true artifact spans shaded purple (full height), windows flagged by the quality index shaded orange (narrow band at the top)', h: 200 },
+        { id: 'idx', label: 'Quality index (y) per 4 s window against time (s): truly corrupted windows (purple rings), clean windows (teal filled dots); dashed line = threshold, flag below it', h: 200 },
       ],
       draw: (s, cv, T) => {
         const Q = QIDX[s.idx];
@@ -490,7 +490,8 @@
         const cleanMed = median(d.wins.filter(w => !w.bad).map(w => w[s.idx]));
         T.out.textContent = `${Q.name}, flag below ${Q.fmt(thr)}: ${tp + fp} of ${d.wins.length} windows flagged. Sensitivity (corrupted windows flagged) ${tp}/${tp + fn} = ${pct(se)}; specificity (clean windows passed) ${tn}/${fp + tn} = ${pct(sp)}. ` +
           `By artifact: ${byType.map(([ty, k, m]) => `${QNAMES[ty]} ${k}/${m}`).join(', ')}${missed.length ? `; this index mostly misses ${missed.length > 1 ? missed.slice(0, -1).join(', ') + ' and ' + missed[missed.length - 1] : missed[0]}` : ''}. Clean windows have a median of ${Q.fmt(cleanMed)}. ${Q.why} No single index catches every artifact, which is why practical systems combine several (Li and Clifford, 2008).` +
-          (s.sev <= 0.5 ? ' At this small artifact size some “corrupted” windows are still readable, so missing them costs little.' : '');
+          (s.sev <= 0.5 ? ' At this small artifact size some “corrupted” windows are still readable, so missing them costs little.' : '') +
+          (fp === 0 ? ' Specificity is 100% partly because the simulated clean windows are nearly identical (steady rhythm, little noise); real clean ECG varies more, so expect false alarms.' : '');
       },
     };
 
@@ -506,9 +507,9 @@
         { k: 'comp', type: 'check', label: 'Shift the FIR output back by its delay', v: false },
       ],
       canvases: [
-        { id: 'beat', label: 'One ECG beat: original (black dashed), causal Butterworth (orange), linear-phase FIR (teal), zero-phase forward–backward Butterworth (purple)', h: 240 },
-        { id: 'gd', label: 'Group delay (ms) vs frequency, log axis: Butterworth (orange), FIR (teal, constant), zero-phase (purple, zero)', half: true, h: 220 },
-        { id: 'mag', label: 'Gain (dB) vs frequency, log axis: Butterworth (orange), FIR (teal), zero-phase (purple, the Butterworth gain squared)', half: true, h: 220 },
+        { id: 'beat', label: 'One ECG beat (mV against time from the R peak in s): original (black dashed), causal Butterworth (orange), linear-phase FIR (teal), zero-phase forward–backward Butterworth (purple)', h: 240 },
+        { id: 'gd', label: 'Group delay (ms) vs frequency (Hz, log axis): Butterworth (orange), FIR (teal, constant), zero-phase (purple dashed, zero); vertical line = cutoff', half: true, h: 220 },
+        { id: 'mag', label: 'Gain (dB) vs frequency (Hz, log axis): Butterworth (orange), FIR (teal), zero-phase (purple dashed, the Butterworth gain squared); vertical line = cutoff', half: true, h: 220 },
       ],
       draw: (s, cv, T) => {
         if (T.show_fc) T.show_fc();
@@ -593,9 +594,9 @@
         reseed,
       ],
       canvases: [
-        { id: 'sig', label: 'PPG at 250 Hz: noisy (grey) and clean (black dashed)', h: 170 },
+        { id: 'sig', label: 'Simulated PPG at 250 Hz (arbitrary units against time in s): noisy (grey) and clean (black dashed)', h: 170 },
         { id: 'der', label: 'Its derivative (pulse “velocity”): true (black dashed), central difference (grey), moving average then difference (teal), Savitzky–Golay (orange)', h: 230 },
-        { id: 'fr', label: 'Gain vs frequency of each differentiator against the ideal 2πf (black dashed); the pulse has little content above about 10 Hz', h: 220 },
+        { id: 'fr', label: 'Gain (per second) vs frequency (Hz) of each differentiator against the ideal 2πf (black dashed): central difference (grey), moving average + difference (teal), Savitzky–Golay (orange); shaded 0–10 Hz holds nearly all the pulse content', h: 220 },
       ],
       draw: (s, cv, T) => {
         const cl = sgClean(), n = cl.x.length, r = mulberry32((T.seed || 1) * 977), xn = Float64Array.from(cl.x, v => v + s.noise / 100 * randn(r));
@@ -627,8 +628,8 @@
         const flatS = 1 - pAt(sg) / tru, flatM = 1 - pAt(mad) / tru;
         T.out.textContent = `RMS error of the derivative (true peak upslope ${fmtv(tru)} a.u./s): central difference ${fmtv(eC)}, moving average + difference ${fmtv(eM)}, Savitzky–Golay ${fmtv(eS)} a.u./s — best here: ${best}. ` +
           `Peak upslope at the true instant, averaged over beats: moving average ${fl(mad)}, Savitzky–Golay ${fl(sg)}. ` +
-          `The central difference has gain 2πf at low frequency but keeps rising to ${SFS} /s at ${Math.round(SFS / 4)} Hz (fs/4), where there is only noise; smoothing first cuts that gain. ` +
-          (flatS > 0.05 || flatM > 0.05 ? `A ${Math.round(L / SFS * 1000)} ms window is not short next to the ~120 ms upstroke, so smoothing flattens the peak: by ${fmtv(100 * flatM)}% with the moving average and ${fmtv(100 * flatS)}% with Savitzky–Golay, whose polynomial bends to follow it. ` : `A ${Math.round(L / SFS * 1000)} ms window is short next to the ~120 ms upstroke, so peaks are kept; a longer window would suppress more noise. `) +
+          `The central difference has gain 2πf at low frequency but keeps rising to ${SFS} per second at ${Math.round(SFS / 4)} Hz (fs/4), where there is only noise; smoothing first cuts that gain. ` +
+          (flatS > 0.05 || flatM > 0.05 ? `A window of ${Math.round(L / SFS * 1000)} ms is not short next to the ~120 ms upstroke, so smoothing flattens the peak: by ${fmtv(100 * flatM)}% with the moving average and ${fmtv(100 * flatS)}% with Savitzky–Golay, whose polynomial bends to follow it. ` : `A window of ${Math.round(L / SFS * 1000)} ms is short next to the ~120 ms upstroke, so peaks are kept; a longer window would suppress more noise. `) +
           (eS > eC ? 'With so few points, this Savitzky–Golay filter is barely smoothing: it amplifies noise even more than the central difference. ' : '') +
           `${p !== s.p ? `(Order capped at ${p}, one less than the window.) ` : ''}${p % 2 === 0 ? `Order ${p} gives the same derivative filter as order ${p - 1}: the even term does not affect the slope at the center.` : `Higher orders follow the peak better but pass more noise.`}`;
       },

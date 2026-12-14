@@ -103,7 +103,7 @@
       <li>J. G. Webster (ed.), <em>Medical Instrumentation: Application and Design</em>, 4th edition (sensors, electrodes, and amplifiers)</li>
       <li>G. D. Clifford, F. Azuaje &amp; P. McSharry (eds.), <em>Advanced Methods and Tools for ECG Data Analysis</em> (for the ECG and HRV weeks)</li>
       <li>Open data and software from <a href="https://physionet.org/">PhysioNet</a> (A. L. Goldberger et al., 2000, <em>Circulation</em>) for the labs</li>
-      <li>Selected papers. Week 5: J. Pan &amp; W. J. Tompkins (1985), “A real-time QRS detection algorithm”. Week 6: Task Force of the European Society of Cardiology and the North American Society of Pacing and Electrophysiology (1996), “Heart rate variability: standards of measurement, physiological interpretation, and clinical use”; F. Shaffer &amp; J. P. Ginsberg (2017), “An overview of heart rate variability metrics and norms”. Week 7: J. Allen (2007), “Photoplethysmography and its application in clinical physiological measurement”. Week 8: M. Benedek &amp; C. Kaernbach (2010), “A continuous measure of phasic electrodermal activity”. Week 9: C. J. De Luca (1997), “The use of surface electromyography in biomechanics”. Week 11: B. Widrow et al. (1975), “Adaptive noise cancelling: principles and applications”. Week 12: J. M. Bland &amp; D. G. Altman (1986), “Statistical methods for assessing agreement between two methods of clinical measurement”</li>
+      <li>Selected papers. Week 5: J. Pan &amp; W. J. Tompkins (1985), “A real-time QRS detection algorithm”. Week 6: Task Force of the European Society of Cardiology and the North American Society of Pacing and Electrophysiology (1996), “Heart rate variability: standards of measurement, physiological interpretation, and clinical use”; F. Shaffer &amp; J. P. Ginsberg (2017), “An overview of heart rate variability metrics and norms”. Week 7: J. Allen (2007), “Photoplethysmography and its application in clinical physiological measurement”; M. W. Sjoding et al. (2020), “Racial bias in pulse oximetry measurement”. Week 8: M. Benedek &amp; C. Kaernbach (2010), “A continuous measure of phasic electrodermal activity”. Week 9: C. J. De Luca (1997), “The use of surface electromyography in biomechanics”. Week 10: A. M. Norcia et al. (2015), “The steady-state visual evoked potential in vision research: a review”. Week 11: B. Widrow et al. (1975), “Adaptive noise cancelling: principles and applications”. Week 12: J. M. Bland &amp; D. G. Altman (1986), “Statistical methods for assessing agreement between two methods of clinical measurement”</li>
     </ul>
 
     <h3>Accessibility</h3>
@@ -150,21 +150,21 @@
         <div class="class-head"><span class="num">Class 1.1</span></div>
         <h3 class="class-title" id="week-1-class-1-title">A tour of biosignals</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can describe where seven common biosignals come from, and state their typical amplitudes, frequency bands, and main sources of noise.</p>
-        <div class="key-idea"><b>Key idea</b><p>Biosignals differ by orders of magnitude. EEG is tens of microvolts, the ECG about a millivolt, and surface EMG up to a few millivolts; skin conductance and breathing change over seconds (below 1 Hz), while EMG spans 20–450 Hz. These numbers decide the whole recording chain: the amplifier gain, the sampling rate, and which filters can separate a signal from its noise.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Biosignals differ by orders of magnitude. EEG is tens of microvolts, the ECG about a millivolt, and surface EMG up to a few millivolts; skin conductance and breathing change over seconds (below 1 Hz), while EMG spans 20–450 Hz. These numbers decide the whole recording chain: the amplifier gain, the sampling rate (by the Nyquist rule, more than twice the highest frequency present), and which filters can separate a signal from its noise.</p></div>
         <div class="tool" data-tool="sources">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Start with the ECG and compare its spectrum with surface EMG. Below what frequency does 90% of each signal’s power lie? Why does a 20 Hz high-pass clean ECG out of an EMG recording from the trunk?</li>
-          <li>Switch to EEG and compare it with the ECG. Both are voltages at the skin: by what factor do their typical amplitudes differ, and what does that mean for the amplifier gain?</li>
-          <li>Choose skin conductance and compare it with breathing. Which is slower? Why do such signals need minutes of recording, not seconds, to estimate their spectra?</li>
+          <li>Start with the ECG and compare its spectrum with surface EMG. Predict first: below what frequency does 90% of each signal’s power lie? Then check the readout. Would a 20 Hz high-pass remove all of the ECG from an EMG recording on the trunk? (How much of the ECG’s power lies above 20 Hz?)</li>
+          <li>Switch to EEG and compare it with the ECG. Predict which is larger and by how much; both are voltages at the skin: by what factor do their typical amplitudes differ, and what does that mean for the amplifier gain?</li>
+          <li>Choose skin conductance and compare it with breathing. Predict which is slower, then check. Why do such signals need minutes of recording, not seconds, to estimate their spectra?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
           <p>Surface EMG has content up to about 450 Hz, and skin conductance up to about 1 Hz. What is the lowest sampling rate for each by the Nyquist rule, and how many times more samples per second does EMG need?</p>
-          <details><summary>Show answer</summary><p>Twice the highest frequency: 2 × 450 = 900 Hz for EMG (1000 Hz or more in practice) and 2 × 1 = 2 Hz for skin conductance (10–32 Hz in practice). EMG needs 900/2 = 450 times as many samples per second.</p></details>
+          <details><summary>Show answer</summary><p>Twice the highest frequency: 2 × 450 = 900 Hz for EMG (1000 Hz or more in practice) and 2 × 1 = 2 Hz for skin conductance (in practice a few to a few tens of hertz). EMG needs 900/2 = 450 times as many samples per second.</p></details>
         </div>
         <div class="class-cols">
           <div>
@@ -179,7 +179,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Which is larger at the skin: the electrical signal of the heart or of the brain? By how much?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Each signal’s physiological source; typical amplitudes (µV EEG, mV ECG and EMG, µS skin conductance); frequency bands from below 0.1 Hz to 450 Hz; the noise each one picks up; the Welch spectrum on log axes.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Each signal’s physiological source; typical amplitudes (µV EEG, mV ECG and EMG, µS skin conductance); frequency bands from below 0.1 Hz to 450 Hz; the noise each one picks up; root-mean-square (RMS) amplitude, the square root of the mean squared value, as the usual measure of a noise’s size; decibels (dB: 10·log₁₀ of a power ratio, 20·log₁₀ of an amplitude ratio, so a 10× larger voltage is +20 dB); signal-to-noise ratio (SNR) in dB; the Nyquist rule (sample faster than twice the highest frequency present); the Welch spectrum on log axes.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs fill a table of amplitude, band, and main noise for all seven signals from the demo, then predict which pairs of signals a single filter could separate.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Surface EMG has content up to about 450 Hz, and skin conductance up to about 1 Hz. What is the lowest sampling rate for each by the Nyquist rule, and how many times more samples per second does EMG need? Collect answers to plan the next warm-up.</span></li>
             </ul>
@@ -191,16 +191,16 @@
         <div class="class-head"><span class="num">Class 1.2</span></div>
         <h3 class="class-title" id="week-1-class-2-title">The ECG as a moving dipole</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can explain each limb lead as the projection of the heart’s dipole on a lead axis, verify Einthoven’s law, and determine the mean QRS axis from leads I and aVF.</p>
-        <div class="key-idea"><b>Key idea</b><p>At each instant, the heart’s electrical activity is well approximated by a single current dipole: a vector that traces loops (P, QRS, T) during each beat. Each limb lead records the projection of that vector on its own axis, so leads I, II, and III are three views of one vector, and II = I + III at every instant (Einthoven’s law). The mean QRS axis is the direction of the average QRS vector.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>At each instant, the heart’s electrical activity is well approximated by a single current dipole (a current source and sink close together, described by one vector): the vector traces loops (P, QRS, T) during each beat. Each limb lead records the projection of that vector on its own axis, so leads I, II, and III are three views of one vector, and II = I + III at every instant (Einthoven’s law). The mean QRS axis is the direction of the average QRS vector; in adults it is normally between −30° and +90°.</p></div>
         <div class="tool" data-tool="dipole">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>At the default axis (+60°), which limb lead is flattest and which is tallest? Tick “Show augmented leads”, then move the axis to 0°. Which lead is flat now?</li>
-          <li>Set the axis to −45°. Is the QRS in lead II mostly positive or negative now, and what does the readout call this axis?</li>
-          <li>Move the time to the T wave (about 550 ms) and check I + III against II. Does Einthoven’s law hold at every instant, or only at the R peak? Why?</li>
+          <li>Tick “Show augmented leads”. At the default axis (+60°), predict which of the six limb leads is flattest and which is tallest, then check. Move the axis to 0°: which lead is flat now, and why is it always the lead perpendicular to the axis?</li>
+          <li>Set the axis to −45°. Predict the sign of the net QRS in leads I, aVF, and II before looking. Lead I positive with aVF negative puts the axis between 0° and −90°; why does lead II decide whether this is left axis deviation? Then try +120°: which signs do I and aVF have now?</li>
+          <li>Move the time to the T wave (about 550 ms) and check I + III against II. Does Einthoven’s law hold at every instant, or only at the R peak? Why? (Hint: write each lead as a difference of two electrode potentials.)</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -230,7 +230,7 @@
       </section>
       <section class="assignment">
         <h3>This week's assignment</h3>
-        <p>Problem set 1: amplitudes and bands of biosignals in decibels, Nyquist rates, and projections of the cardiac vector on the limb leads. Lab: load ECG records from the PhysioNet PTB Diagnostic ECG Database and a surface EMG record from PhysioNet’s Examples of Electromyograms in Python, plot their Welch spectra on log axes, and estimate the mean QRS axis of each ECG from leads I and aVF. As in every problem set, one problem revisits an earlier week.</p>
+        <p>Problem set 1: amplitudes and bands of biosignals in decibels, Nyquist rates, and projections of the cardiac vector on the limb leads. Lab: load ECG records from the PhysioNet PTB Diagnostic ECG Database and an EMG record from PhysioNet’s Examples of Electromyograms (recorded with a needle electrode, so expect more high-frequency content than surface EMG), plot their Welch spectra on log axes, and estimate the mean QRS axis of each ECG from leads I and aVF. Report one sentence per record on whether the axis is normal. As in every problem set, one problem revisits an earlier week.</p>
       </section>
       <nav class="week-nav" aria-label="Week navigation"><span></span><a href="#week-2">Week 2 →</a></nav>
     </article>
@@ -247,15 +247,15 @@
         <div class="class-head"><span class="num">Class 2.1</span></div>
         <h3 class="class-title" id="week-2-class-1-title">Differential amplifiers and common-mode rejection</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can predict the mains hum left by a differential amplifier from its CMRR, its input impedance, and the electrode impedance mismatch, and choose the fix that helps most.</p>
-        <div class="key-idea"><b>Key idea</b><p>A differential amplifier records the difference between two electrodes, so the large mains voltage common to both mostly cancels, but not perfectly. Some leaks through the amplifier’s finite common-mode rejection (Vcm/CMRR), and more is turned into a real difference by unequal electrode impedances, which form potential dividers with the amplifier’s input impedance (Vcm·ΔZ/Zin). Skin preparation, high input impedance, and a right-leg drive attack these terms.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>A differential amplifier records the difference between two electrodes (the differential voltage), so the large mains voltage shared by both (the common-mode voltage, Vcm) mostly cancels, but not perfectly. Some leaks through the amplifier’s finite common-mode rejection ratio (CMRR, differential gain ÷ common-mode gain; 100 dB means 10⁵, so 0.5 V of common mode leaks as 5 µV), and more is turned into a real difference by unequal electrode impedances, which form potential dividers with the amplifier’s input impedance (Vcm·ΔZ/Zin). Skin preparation, high input impedance, and a right-leg drive attack these terms.</p></div>
         <div class="tool" data-tool="cmrr">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>At the defaults (316 mV common mode, CMRR 90 dB, 20 kΩ mismatch, 10 MΩ input impedance), which term dominates the hum? Raise the CMRR to 140 dB: how much does the hum fall?</li>
-          <li>Return the CMRR to 90 dB and set the input impedance to 1 GΩ. Which term dominates now, and is the hum below 10 µV? Then turn on the right-leg drive: how small does the hum become?</li>
+          <li>At the defaults (316 mV common mode, CMRR 90 dB, 20 kΩ mismatch, 10 MΩ input impedance), predict which term dominates the hum. Then raise the CMRR to 140 dB: will a 50 dB better amplifier cut the hum 300-fold? How much does it actually fall, and why?</li>
+          <li>Return the CMRR to 90 dB and set the input impedance to 1 GΩ. Which term dominates now, and is the hum below 10 µV? Then turn on the right-leg drive: how small does the hum become, and why does lowering the common mode shrink both terms at once?</li>
           <li>Set the mismatch to 0 kΩ and the CMRR to 60 dB. How large is the hum? Why is 60 dB of rejection not enough for an ECG?</li>
         </ol>
         <div class="check">
@@ -276,8 +276,8 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> You touch an oscilloscope probe and see a large 60 Hz wave. Where does it come from?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Capacitive coupling of the body to the mains; the instrumentation amplifier; residual hum Vcm/CMRR from the amplifier and Vcm·ΔZ/Zin from the potential divider; why a better amplifier cannot fix poor electrodes; the right-leg drive as negative feedback on the body’s potential.</span></li>
-            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs are given a hum budget of 10 µV and find two different sets of settings that meet it, then explain which settings matter most.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Capacitive coupling of the body to the mains; common-mode voltage (shared by both electrodes) versus differential voltage (their difference); CMRR = differential gain / common-mode gain, in dB as 20·log₁₀ of that ratio; the instrumentation amplifier; residual hum Vcm/CMRR from the amplifier and Vcm·ΔZ/Zin from the potential divider; why a better amplifier cannot fix poor electrodes; the right-leg drive as negative feedback on the body’s potential.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs are given a hum budget of 10 µV (a class working target, about 1% of a 1 mV R wave, not a published standard) and find two different sets of settings that meet it, then explain which settings matter most.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> The body sits at 0.5 V of 60 Hz relative to amplifier ground. The amplifier has a CMRR of 100 dB and a common-mode input impedance of 100 MΩ, and the electrode impedances differ by 50 kΩ. How large is each hum term, and which dominates? Collect answers to plan the next warm-up.</span></li>
             </ul>
           </div>
@@ -288,16 +288,16 @@
         <div class="class-head"><span class="num">Class 2.2</span></div>
         <h3 class="class-title" id="week-2-class-2-title">Sampling and quantizing biosignals</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can choose the sampling rate, ADC resolution, gain, and anti-aliasing filter for an ECG or EMG, and predict aliasing, clipping, and quantization noise.</p>
-        <div class="key-idea"><b>Key idea</b><p>Choosing acquisition settings is a budget. The sampling rate must exceed twice the highest frequency that reaches the converter, so an anti-aliasing filter must come first; otherwise hum harmonics and muscle noise fold into the band. The gain should make the signal use most of the ADC range without clipping, and the quantization step referred to the input is the ADC span divided by 2^bits and by the gain.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Choosing acquisition settings is a budget. The analog-to-digital converter (ADC) can only represent frequencies below half the sampling rate (the Nyquist frequency, fs/2); anything above folds back as a false lower frequency (an alias, at |f − k·fs|), so an anti-aliasing low-pass filter must come before it. The gain should make the signal use most of the ADC range without clipping; the quantization step referred to the input is the ADC span divided by 2^bits and by the gain. Each extra bit improves the signal-to-noise ratio (SNR, 20·log₁₀ of signal RMS ÷ noise RMS) by about 6 dB.</p></div>
         <div class="tool" data-tool="adc">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>At the defaults (ECG, 250 Hz, no anti-aliasing filter), where do the 180 Hz and 300 Hz hum harmonics appear in the digitized spectrum? Turn on the anti-aliasing filter: what happens to them?</li>
-          <li>Raise the gain to 2000, then 5000. What fraction of samples clip, and which part of the ECG is lost? Is the finer quantization step worth it?</li>
-          <li>Switch to surface EMG at 250 Hz. What share of its power lies above fs/2? Try 500 Hz and 1000 Hz: which is the lowest rate that keeps nearly all of it?</li>
+          <li>At the defaults (ECG, 250 Hz, no anti-aliasing filter), predict where the 180 Hz and 300 Hz hum harmonics appear in the digitized spectrum (use |f − k·fs|), then check. Turn on the anti-aliasing filter: what happens to them?</li>
+          <li>Raise the gain to 2000, then 5000. A higher gain gives a finer step; predict whether that helps. What fraction of samples clip, and which part of the ECG is lost? Is the finer quantization step worth it?</li>
+          <li>Switch to surface EMG at 250 Hz. Predict, then read: what share of its power lies above fs/2? Try 500 Hz and 1000 Hz: which is the lowest rate that keeps nearly all of it?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -317,7 +317,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> An ECG is sampled at 100 Hz. Will you see the QRS complex? Will you see the mains hum?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The Nyquist rule applied to real signals with hum harmonics and muscle noise; where aliases land (|f − k·fs|); the step 2·range/2^B divided by the gain; quantization noise q/√12; standards: at least 500 Hz for diagnostic ECG, at least 1000 Hz for surface EMG.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The Nyquist rule applied to real signals with hum harmonics and muscle noise; where aliases land (|f − k·fs|); the step 2·range/2^B divided by the gain; quantization noise q/√12 and the SNR in dB it allows; common practice: 500 Hz or more for diagnostic ECG (to keep a 150 Hz bandwidth), about 250 Hz for rhythm monitoring, 1000 Hz or more for surface EMG.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs pick settings for an ECG patch and an EMG sleeve under a limit on bits and samples per second, and defend their choices with the demo’s numbers.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> An ADC spans ±2.5 V with 16 bits, after an amplifier gain of 500. What is the quantization step referred to the input, and what is the largest signal it can record without clipping? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-1-class-1">class 1.1</a> (A tour of biosignals).</span></li>
@@ -345,16 +345,16 @@
         <div class="class-head"><span class="num">Class 3.1</span></div>
         <h3 class="class-title" id="week-3-class-1-title">Baseline wander and mains hum</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can remove baseline wander and mains hum from an ECG, and measure how the choice of high-pass filter changes the ST segment.</p>
-        <div class="key-idea"><b>Key idea</b><p>Baseline wander from breathing and movement lies below about 1 Hz, and mains hum at 50 or 60 Hz plus harmonics. A high-pass filter removes wander, but the ST segment and T wave also contain low frequencies: a causal filter with a cutoff above 0.05 Hz shifts them and can fake or hide ischemia. Zero-phase filtering allows cutoffs up to 0.67 Hz, but only offline. A notch removes one hum frequency; each harmonic needs its own.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Baseline wander from breathing and movement lies below about 1 Hz, and mains hum at 50 or 60 Hz plus harmonics. A high-pass filter removes wander, but the ST segment and T wave also contain low frequencies: a causal filter (one that uses only past samples, as a monitor must) with a cutoff above 0.05 Hz shifts them; in the demo a 0.5 Hz cutoff moves the ST level by about 0.05 mV, the size of the smallest ST depression that counts as abnormal. A zero-phase filter (run forward, then backward over the stored record, so the phase shifts cancel) allows cutoffs up to 0.67 Hz, but only offline. A notch removes one hum frequency; each harmonic needs its own.</p></div>
         <div class="tool" data-tool="baseline">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>With the causal high-pass at 0.5 Hz (the default), how large is the ST error? Raise the cutoff to 1 Hz. Does the ST level move toward or away from values that look ischemic?</li>
-          <li>Now switch to the zero-phase filter at 1 Hz. How large is the ST error, and how much wander is left compared with the causal filter at 0.5 Hz?</li>
-          <li>Set the notch Q to 0 (off), then back to 30. How much hum does the notch remove? What is left, and why does a single notch not remove it?</li>
+          <li>With the causal high-pass at 0.5 Hz (the default), how large is the ST error compared with the 0.05 mV that counts as ST depression? Predict what doubling the cutoff to 1 Hz does, then try it: does the ST level move toward or away from values that look ischemic?</li>
+          <li>Now switch to the zero-phase filter at 1 Hz. Predict whether it removes more or less wander than the causal filter at 0.5 Hz, and whether the ST error grows. Why can a bedside monitor still not use it?</li>
+          <li>Set the notch Q to 0 (off), then back to 30, then 5. How much hum does the notch remove? What is left, and why does a single notch not remove it? What does a wide notch (Q = 5) cost?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -374,7 +374,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> A high-pass filter at 1 Hz removes the wander beautifully. What could be wrong with it?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Frequency content of wander, ST segment, and T wave; how a causal high-pass leaves an undershoot after each QRS; the AHA recommendations (0.05 Hz for ordinary filters, 0.67 Hz for zero-phase ones); notch width f₀/Q; why harmonics need their own notches.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Frequency content of wander, ST segment, and T wave; how a causal high-pass leaves an undershoot after each QRS; causal filters (use only past samples, so they run in real time) versus zero-phase filters (run forward then backward over a stored record, so phase shifts cancel); the AHA recommendations for diagnostic ECG (Kligfield et al., 2007: 0.05 Hz for ordinary filters, up to 0.67 Hz for zero-phase ones); ST criteria (0.05 mV depression, 0.1 mV elevation in most leads); notch width f₀/Q; why harmonics need their own notches.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs find the highest high-pass cutoff that keeps the ST error under 0.05 mV, first causal, then zero-phase, and report the wander left in each case.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A single-pole causal high-pass has a cutoff of 0.5 Hz. What is its time constant, and why does it distort an ST segment that follows the QRS by about 0.1 s? How does this change at 0.05 Hz? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-1-class-2">class 1.2</a> (The ECG as a moving dipole).</span></li>
@@ -387,16 +387,17 @@
         <div class="class-head"><span class="num">Class 3.2</span></div>
         <h3 class="class-title" id="week-3-class-2-title">Artifacts and signal quality</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can compute signal-quality indices on short windows of ECG, flag corrupted windows with a threshold, and measure the flag’s sensitivity and specificity against known artifacts.</p>
-        <div class="key-idea"><b>Key idea</b><p>Real recordings contain stretches no algorithm should trust: motion artifacts, electrode pops, lead-off, and muscle noise. A signal-quality index scores each short window, and windows below a threshold are flagged and skipped. Each index responds to some artifacts and is blind to others, so the threshold trades sensitivity against specificity, and practical systems combine several indices.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Real recordings contain stretches no algorithm should trust: motion artifacts, electrode pops, lead-off, and muscle noise. A signal-quality index (SQI) scores each short window, and windows below a threshold are flagged and skipped. Each index responds to some artifacts and is blind to others, so the threshold trades sensitivity (the share of corrupted windows flagged) against specificity (the share of clean windows passed), and practical systems combine several indices.</p></div>
         <div class="tool" data-tool="sqi">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>With kurtosis and its default threshold (10), which artifact types are caught and which are missed? Find the lead-off windows in the lower plot: why is their kurtosis so high?</li>
+          <li>With kurtosis and its default threshold (10), predict which artifact types are caught and which are missed, then check. Find the lead-off windows in the lower plot: why is their kurtosis so high?</li>
           <li>Switch to the QRS power ratio (pSQI). Which artifact type does it catch best, and which does it miss entirely? Where do the motion windows sit compared with the clean ones?</li>
           <li>Choose beat-detector agreement (bSQI). At artifact size 0.25×, which artifacts still fool the detectors? At 2×?</li>
+          <li>Back on kurtosis at size 1×, raise the threshold step by step toward 18. Predict how specificity changes. Why does it stay at 100% and then collapse within one step? Would real clean ECG, which varies more from window to window than this simulation, behave the same way?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -416,7 +417,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> A wearable reports a heart rate of 190 bpm while its wearer is asleep. What might have happened?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> What each artifact looks like in time and frequency; kurtosis (kSQI), agreement of two QRS detectors (bSQI), QRS-band power ratio (pSQI), and baseline power (basSQI) after Li and Clifford (2008); scoring a flag against labeled windows.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> What each artifact looks like in time and frequency; kurtosis (kSQI), agreement of two QRS detectors (bSQI), QRS-band power ratio (pSQI), and baseline power (basSQI) after Li and Clifford (2008); scoring a flag against labeled windows: sensitivity (share of corrupted windows flagged) and specificity (share of clean windows passed).</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs find which index catches each artifact type, then propose a rule that combines two indices and test it in the demo.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Of 40 windows, 12 are truly corrupted. A quality flag marks 10 windows, 9 of which are corrupted. What are its sensitivity and specificity? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-2-class-1">class 2.1</a> (Differential amplifiers and common-mode rejection).</span></li>
@@ -444,16 +445,16 @@
         <div class="class-head"><span class="num">Class 4.1</span></div>
         <h3 class="class-title" id="week-4-class-1-title">Phase, delay, and waveform distortion</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can explain how a filter’s phase response changes a waveform’s shape, and choose among causal, linear-phase, and zero-phase filters for a measurement.</p>
-        <div class="key-idea"><b>Key idea</b><p>A filter’s phase response decides whether it keeps a waveform’s shape. A causal IIR filter such as a Butterworth delays different frequencies by different amounts, so waves are smeared and ring. A symmetric (linear-phase) FIR filter delays every frequency by the same (N − 1)/2 samples, so the shape is kept but arrives late. Filtering forward and then backward (zero-phase) cancels the delay, but needs the future, so it works only on stored data.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>A filter’s phase response decides whether it keeps a waveform’s shape; its group delay is how long each frequency component is delayed. A causal recursive (IIR) filter such as a Butterworth delays different frequencies by different amounts, so waves are smeared and ring. A symmetric (linear-phase) FIR filter, a weighted sum of N input samples, delays every frequency by the same (N − 1)/2 samples (101 taps at 250 Hz: 200 ms), so the shape is kept but arrives late. Filtering forward and then backward (zero-phase) cancels the delay, but needs the future, so it works only on stored data.</p></div>
         <div class="tool" data-tool="morph">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>Low-pass at 20 Hz, order 4 (the defaults): read the R-peak delay of each filter. Tick “Shift the FIR output back by its delay”: how closely does the FIR beat now match the zero-phase one?</li>
-          <li>Raise the Butterworth order to 8. What happens to its delay and to the dip after the R wave? Look at the group-delay plot near 20 Hz.</li>
-          <li>Switch to high-pass with the cutoff at 0.5 Hz and order 8. How much does the causal filter shift the ST level, compared with the FIR and zero-phase filters? Why is the FIR impractical here?</li>
+          <li>Low-pass at 20 Hz, order 4 (the defaults): predict which filter delays the R peak most, then read the R-peak delay of each filter. Tick “Shift the FIR output back by its delay”: how closely does the FIR beat now match the zero-phase one?</li>
+          <li>Raise the Butterworth order to 8. A steeper filter sounds better; predict what happens to its delay and to the dip after the R wave. Look at the group-delay plot near 20 Hz.</li>
+          <li>Switch to high-pass with the cutoff at 0.5 Hz and order 8. How much does the causal filter shift the ST level, compared with the FIR and zero-phase filters? Why is the FIR impractical here, and why can the zero-phase filter not run on a bedside monitor?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -473,7 +474,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Two filters have the same gain at every frequency. Can they still give differently shaped outputs?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Group delay −dφ/dω and what it does to a pulse; why symmetric FIR filters have delay (N − 1)/2; Butterworth phase near the cutoff and ringing; filtfilt squares the gain and needs the whole record; real-time versus offline analysis.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Phase response φ(ω); group delay −dφ/dω, the delay each frequency component suffers, and what it does to a pulse; FIR (a weighted sum of N input samples, its ‘taps’) versus IIR (recursive) filters; why symmetric FIR filters have delay (N − 1)/2; Butterworth phase near the cutoff and ringing; filtfilt squares the gain and needs the whole record; real-time versus offline analysis.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs measure delay, R amplitude, and ST shift for each filter at two cutoffs, then choose a filter for a bedside monitor and for an offline ST study.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A linear-phase FIR low-pass filter has 101 taps and runs at fs = 250 Hz. What is its delay? If it feeds a real-time QRS detector, how late is every detection? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-2-class-2">class 2.2</a> (Sampling and quantizing biosignals).</span></li>
@@ -486,15 +487,15 @@
         <div class="class-head"><span class="num">Class 4.2</span></div>
         <h3 class="class-title" id="week-4-class-2-title">Smoothing and differentiating noisy signals</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can differentiate a noisy biosignal with a central difference, a smoothed difference, and a Savitzky–Golay filter, and choose a window length that trades noise against peak flattening.</p>
-        <div class="key-idea"><b>Key idea</b><p>Differentiation multiplies each frequency by 2πf, so it amplifies high-frequency noise most, where the signal has least. Smoothing before (or while) differentiating cuts that gain. A Savitzky–Golay filter fits a polynomial to each window by least squares and takes its slope: it suppresses noise like a moving average but follows peaks much better. The window length trades noise against flattening of the fastest features.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Differentiation multiplies the amplitude of each frequency component by 2πf (about 6 per second at 1 Hz, 314 per second at 50 Hz), so it amplifies high-frequency noise most, where the signal has least. Smoothing before (or while) differentiating cuts that gain. A Savitzky–Golay filter fits a polynomial to each window by least squares and takes its slope: it suppresses noise like a moving average but follows peaks much better. The window length trades noise against flattening of the fastest features.</p></div>
         <div class="tool" data-tool="savgol">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>At the defaults (2% noise, 21-sample window, order 3), compare the RMS errors. Why is the central difference the worst, even though it is the ‘exact’ formula?</li>
-          <li>Lengthen the window to 51 samples. How much does the moving average flatten the peak upslope, and how much does Savitzky–Golay? Use the gain plot to explain why.</li>
+          <li>At the defaults (2% noise, 21-sample window, order 3), predict which derivative is most accurate, then compare the RMS errors. Why is the central difference the worst, even though it is the ‘exact’ formula?</li>
+          <li>Lengthen the window to 51 samples. Predict whether more smoothing always lowers the error. How much does the moving average flatten the peak upslope, and how much does Savitzky–Golay? Use the gain plot to explain why.</li>
           <li>Set the window to 5 samples. Which method is best now, and why does Savitzky–Golay amplify the noise even more than the central difference?</li>
         </ol>
         <div class="check">
@@ -572,7 +573,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Heart rate is just counting R peaks. Why not take every sample above 0.6 mV?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The four Pan–Tompkins stages and what each one removes or emphasizes; the signal and noise peak estimates and the threshold a quarter of the way between them; the 200 ms refractory period, search-back, and T-wave check (Pan & Tompkins 1985). Scoring against annotations: true positives within a tolerance window, sensitivity = TP/(TP + FN), positive predictive value = TP/(TP + FP).</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> The four Pan–Tompkins stages and what each one removes or emphasizes; the signal and noise peak estimates and the threshold a quarter of the way between them; the 200 ms refractory period, search-back, and T-wave check (Pan & Tompkins 1985). Scoring against annotations: true positives within a tolerance window, sensitivity = TP/(TP + FN), positive predictive value = TP/(TP + FP). The AAMI EC57 standard counts a detection within 150 ms of a reference beat as a match; the demo uses a stricter ±50 ms.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs step through the stages, then push the noise, wander, and window until the detector fails, and write down which error type each change causes.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A 30-minute record has 2,100 true beats. A detector reports 2,080 beats, of which 2,060 match a true beat. What are its sensitivity and positive predictive value? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-3-class-2">class 3.2</a> (Artifacts and signal quality).</span></li>
@@ -585,16 +586,16 @@
         <div class="class-head"><span class="num">Class 5.2</span></div>
         <h3 class="class-title" id="week-5-class-2-title">Averaging beats and measuring intervals</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can average aligned beats to reduce noise, measure PR, QRS, and QT on the average, and correct QT for heart rate with Bazett’s and Fridericia’s formulas.</p>
-        <div class="key-idea"><b>Key idea</b><p>Lining up many beats on their R peaks and averaging keeps the repeating waveform and cancels noise that is independent from beat to beat: its RMS falls as 1/√N. Intervals are then measured on the clean average with onset and offset rules; the tangent method ends the T wave where its steepest down-slope meets the baseline, which is robust but reads QT a little short. QT shortens as heart rate rises. The simulated heart follows the Framingham relation QT = 400 ms − 154 ms × (1 − RR), so its true rate-corrected QT is 400 ms at every rate; Bazett’s QT/√RR over-corrects at fast rates, and Fridericia’s QT/∛RR does better.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Lining up many beats on their R peaks and averaging keeps the repeating waveform and cancels noise that is independent from beat to beat: its RMS falls as 1/√N. Intervals are then measured on the clean average with onset and offset rules; the tangent method ends the T wave where its steepest down-slope meets the baseline, which is robust but reads QT a little short. QT shortens as heart rate rises. The simulated heart follows the Framingham relation QT = 400 ms − 154 ms × (1 − RR), so its true rate-corrected QT (QTc) is 400 ms at every rate. Bazett’s QT/√RR over-corrects at fast rates (437 ms at 100 bpm) and under-corrects at slow ones (389 ms at 40 bpm); Fridericia’s QT/∛RR is close at 100 bpm (401 ms) but reads high at 40 bpm (417 ms), so no single formula is right at every rate.</p></div>
         <div class="tool" data-tool="beats">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>With noise at 40 µV, set beats averaged N to 1, 4, 16, and 64. Does the residual noise follow 1/√N? From which N do PR and QRS settle within about 10 ms of the truth?</li>
+          <li>Set noise to 100 µV. Predict how many beats you need to bring the residual noise to about 20 µV. Then set beats averaged N to 1, 4, 16, and 32. Does the residual noise follow 1/√N? From which N are PR and QRS within about 10 ms of the truth?</li>
           <li>At N = 64, switch the T-wave end between tangent and threshold. Which gives the shorter QT, and which is closer to the truth? Now set N = 1. Which method does noise hurt more?</li>
-          <li>Choose the threshold method and N = 64. Set heart rate to 100 bpm, then 40 bpm. Compare Bazett’s and Fridericia’s QTc with the true 400 ms. Which formula over-corrects at fast rates?</li>
+          <li>Choose the threshold method and N = 64. Predict which formula is closer to the true QTc of 400 ms at 100 bpm and at 40 bpm. Then check both rates. Is either formula right at every heart rate?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -614,7 +615,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> A single beat is noisy. If you average 100 beats, how much quieter is the average?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Aligning on R peaks; why noise falls as 1/√N and what jitter in alignment does to the QRS; measuring onsets and offsets with amplitude and slope thresholds; the tangent method for T end. QT shortens as heart rate rises; Bazett’s QTc = QT/√RR and Fridericia’s QTc = QT/∛RR, with RR in seconds; Bazett over-corrects at fast rates.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Aligning on R peaks; why noise falls as 1/√N and what jitter in alignment does to the QRS; measuring onsets and offsets with amplitude and slope thresholds; the tangent method for T end. QT shortens as heart rate rises; Bazett’s QTc = QT/√RR and Fridericia’s QTc = QT/∛RR, with RR in seconds; Bazett over-corrects at fast rates (QTc too long) and under-corrects at slow rates (QTc too short); linear corrections such as Framingham’s (Sagie et al. 1992) fit population data better.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs find how many beats they need for stable intervals, compare the two T-end methods, and plot QTc against heart rate for both formulas.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Noise is 60 µV RMS in one beat. How many beats must you average to bring it below 10 µV? A QT of 320 ms is measured at 100 bpm: what are Bazett’s and Fridericia’s QTc? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-4-class-1">class 4.1</a> (Phase, delay, and waveform distortion).</span></li>
@@ -642,7 +643,7 @@
         <div class="class-head"><span class="num">Class 6.1</span></div>
         <h3 class="class-title" id="week-6-class-1-title">Heart rate variability in time</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can compute mean heart rate, SDNN, RMSSD, and pNN50 from RR intervals, read a Poincaré plot, and correct ectopic beats before interpreting the numbers.</p>
-        <div class="key-idea"><b>Key idea</b><p>Heart rate variability describes how RR intervals change from beat to beat. SDNN, the standard deviation of normal-to-normal intervals, captures all variation in the recording; RMSSD and pNN50 look at successive differences, so they reflect fast, mostly vagal (respiratory) changes. A few ectopic beats create huge successive differences, so they must be removed or interpolated first. SDNN grows with recording length and all measures fall with age, so compare like with like.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Heart rate variability (HRV) describes how RR intervals between normal sinus beats (normal-to-normal or NN intervals) change from beat to beat. SDNN, the standard deviation of NN intervals, captures all variation in the recording; RMSSD (root mean square of successive differences) and pNN50 (percentage of successive differences above 50 ms) reflect fast, mostly vagal (respiratory) changes, as does SD1, the width of the Poincaré cloud across the identity line (SD2 is its length along it). A few ectopic beats create huge successive differences: in the demo, six of them triple RMSSD from about 40 to 126 ms, so they must be removed or interpolated first. SDNN grows with recording length and all measures fall with age, so compare like with like.</p></div>
         <div class="tool" data-tool="hrv">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -671,7 +672,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Is a perfectly regular heartbeat a sign of good health?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Normal-to-normal intervals; SDNN as overall variability, RMSSD and pNN50 as beat-to-beat (mostly vagal) variability; the Poincaré plot, where SD1 ≈ RMSSD/√2. Why ectopic beats must be removed or interpolated; why SDNN depends on recording length; norms that fall with age (Task Force 1996; Shaffer & Ginsberg 2017).</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Normal-to-normal (NN) intervals; SDNN (standard deviation of NN intervals) as overall variability; RMSSD (root mean square of successive differences) and pNN50 (percentage of successive differences above 50 ms) as beat-to-beat (mostly vagal) variability; the Poincaré plot, where SD1 (spread across the identity line) ≈ RMSSD/√2 and SD2 (spread along it) reflects slower swings. Why ectopic beats must be removed or interpolated; why SDNN depends on recording length; norms that fall with age (Task Force 1996; Shaffer & Ginsberg 2017).</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs compare the four scenarios, predict each measure before looking, and measure how much a few ectopic beats inflate RMSSD.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Four RR intervals are 800, 820, 790, and 810 ms. What are RMSSD and pNN50? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-4-class-2">class 4.2</a> (Smoothing and differentiating noisy signals).</span></li>
@@ -684,7 +685,7 @@
         <div class="class-head"><span class="num">Class 6.2</span></div>
         <h3 class="class-title" id="week-6-class-2-title">HRV in frequency: LF, HF, and breathing</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can estimate the power spectrum of unevenly sampled RR intervals, measure LF and HF power, and explain why slow breathing makes the LF/HF ratio misleading.</p>
-        <div class="key-idea"><b>Key idea</b><p>RR intervals arrive once per beat, at uneven times, so you either interpolate them onto a regular 4 Hz grid before Welch’s method, or use the Lomb–Scargle periodogram, which works on uneven samples directly. Power is summed in bands: LF (0.04–0.15 Hz) and HF (0.15–0.40 Hz). Respiratory sinus arrhythmia sits at the breathing frequency, so HF reflects vagal activity only when breathing is between 9 and 24 per minute; slower breathing moves that vagal power into LF, which is one reason the LF/HF ratio is a poor index of “sympathovagal balance”. The frequency resolution is about 1 divided by the segment length.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>RR intervals arrive once per beat, at uneven times, so you either interpolate them onto a regular 4 Hz grid before Welch’s method, or use the Lomb–Scargle periodogram, which works on uneven samples directly. Power is summed in bands: VLF (below 0.04 Hz), LF (0.04–0.15 Hz), and HF (0.15–0.40 Hz). Respiratory sinus arrhythmia sits at the breathing frequency, so HF reflects vagal activity only when breathing is between 9 and 24 per minute; slower breathing moves that vagal power into LF, which is one reason the LF/HF ratio is a poor index of “sympathovagal balance” (Billman 2013). The frequency resolution is about 1 divided by the segment length.</p></div>
         <div class="tool" data-tool="hrvpsd">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -698,14 +699,14 @@
         <div class="check">
           <h4>Check your understanding</h4>
           <p>Someone breathes at 7 breaths per minute. In which band does the respiratory peak fall, and what happens to LF/HF? What frequency resolution does a 64 s Welch segment give?</p>
-          <details><summary>Show answer</summary><p>7/60 = 0.117 Hz, inside LF (0.04–0.15 Hz). LF power and LF/HF rise sharply, though the change is vagal (RSA), not sympathetic. A 64 s segment resolves about 1/64 = 0.016 Hz, enough to separate a 0.10 Hz peak from a 0.12 Hz one only barely.</p></details>
+          <details><summary>Show answer</summary><p>7/60 = 0.117 Hz, inside LF (0.04–0.15 Hz). LF power and LF/HF rise sharply, though the change is vagal (RSA), not sympathetic. A 64 s segment gives bins 1/64 = 0.016 Hz apart; a Hann window smears each peak over a few bins, so a 0.117 Hz breathing peak and a 0.10 Hz Mayer-wave peak merge into one LF hump.</p></details>
         </div>
         <div class="class-cols">
           <div>
             <h4>Topics</h4>
             <ul>
               <li>Uneven sampling: resample at 4 Hz, or use the Lomb–Scargle periodogram</li>
-              <li>The VLF, LF (0.04–0.15 Hz), and HF (0.15–0.40 Hz) bands</li>
+              <li>The VLF (below 0.04 Hz), LF (0.04–0.15 Hz), and HF (0.15–0.40 Hz) bands (Task Force 1996)</li>
               <li>Breathing, RSA, and the trouble with LF/HF</li>
             </ul>
           </div>
@@ -713,7 +714,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> RR intervals arrive once per beat, not at a fixed rate. Can you take their FFT directly?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Interpolating RR intervals (linear or cubic spline) and resampling at 4 Hz before Welch’s method; the Lomb–Scargle periodogram for uneven samples; frequency resolution ≈ 1/(segment length). Respiratory sinus arrhythmia appears at the breathing frequency, which lies in HF only when breathing is 9–24 per minute; LF mixes sympathetic and vagal effects, so LF/HF is not a clean “sympathovagal balance” (Billman 2013).</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Interpolating RR intervals (linear or cubic spline) and resampling at 4 Hz before Welch’s method; the Lomb–Scargle periodogram for uneven samples; frequency resolution ≈ 1/(segment length). Respiratory sinus arrhythmia appears at the breathing frequency, which lies in HF only when breathing is 9–24 per minute; LF mixes sympathetic, vagal, and baroreflex effects, so LF/HF is not a clean “sympathovagal balance” (Billman 2013).</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs move the breathing rate across the LF–HF boundary and record LF/HF, then shorten the recording and compare the two spectral methods.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Someone breathes at 7 breaths per minute. In which band does the respiratory peak fall, and what happens to LF/HF? What frequency resolution does a 64 s Welch segment give? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-5-class-1">class 5.1</a> (Detecting heartbeats: the Pan–Tompkins algorithm).</span></li>
@@ -731,7 +732,7 @@
     <article class="week" id="week-7" aria-labelledby="week-7-title">
       <div class="week-head"><span class="num">Week 7</span><span class="outcomes">Course outcomes <a href="#outcome-1">1</a>, <a href="#outcome-4">4</a></span></div>
       <h2 class="week-title" id="week-7-title">The pulse: PPG and blood oxygen</h2>
-      <p class="week-goal">Explain how a pulse oximeter turns red and infrared light into SpO₂, and measure pulse arrival time and its limits as a blood-pressure surrogate.</p>
+      <p class="week-goal">Explain how a pulse oximeter turns red and infrared light into SpO₂ (its estimate of arterial oxygen saturation, SaO₂), and measure pulse arrival time and its limits as a blood-pressure surrogate.</p>
       <ol class="week-toc">
         <li><a href="#week-7-class-1">Class 7.1: Photoplethysmography and pulse oximetry</a></li>
         <li><a href="#week-7-class-2">Class 7.2: Pulse arrival time</a></li>
@@ -741,7 +742,7 @@
         <div class="class-head"><span class="num">Class 7.1</span></div>
         <h3 class="class-title" id="week-7-class-1-title">Photoplethysmography and pulse oximetry</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can estimate SpO₂ from red and infrared PPG with the ratio of ratios, and explain how low perfusion, motion, and calibration limit its accuracy.</p>
-        <div class="key-idea"><b>Key idea</b><p>A pulse oximeter shines red (about 660 nm) and infrared (about 940 nm) light through the finger. Each heartbeat adds arterial blood, so the detected light has a small pulsatile part (AC) on a large steady part (DC). Deoxygenated hemoglobin absorbs more red light than oxygenated hemoglobin, so the ratio of ratios R = (AC/DC)red ÷ (AC/DC)infrared rises as saturation falls, and an empirical, device-specific calibration curve turns R into SpO₂ (the line used here, 110 − 25·R, is illustrative). Motion, low perfusion, and ambient light corrupt R, and calibration on mostly light-skinned volunteers matters: Sjoding et al. (2020, NEJM) found hidden low oxygen, missed by the oximeter, about three times as often in Black as in White patients.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>A pulse oximeter shines red (about 660 nm) and infrared (about 940 nm) light through the finger. Each heartbeat adds arterial blood, so the detected light has a small pulsatile part (AC) on a large steady part (DC). Deoxygenated hemoglobin absorbs more red light than oxygenated hemoglobin, so the ratio of ratios R = (AC/DC)red ÷ (AC/DC)infrared rises as arterial saturation (SaO₂) falls. Each manufacturer fits its own empirical calibration curve from R to SpO₂, the oximeter’s estimate of SaO₂, using blood samples from volunteers; the line used here, 110 − 25·R, is illustrative only. Motion, low perfusion, and ambient light corrupt R, and skin tone matters: Sjoding et al. (2020, NEJM) found occult hypoxemia (SaO₂ below 88% while SpO₂ read 92–96%) about three times as often in Black as in White patients (11.7% vs 3.6% of paired readings); calibration studies with few darkly pigmented volunteers are one suspected cause.</p></div>
         <div class="tool" data-tool="ppg">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -750,7 +751,7 @@
         <ol class="try">
           <li>Lower true SaO₂ from 97% to 80%. How does the red pulse change relative to the infrared, and what happens to R?</li>
           <li>With SaO₂ at 97%, add motion of 1% of the light. Predict whether the reading goes up or down. Then set SaO₂ to 80% and repeat. Where does motion push the reading in both cases?</li>
-          <li>Set perfusion index to 0.5% and motion to 0.5%. How large is the error now, compared with the same motion at a perfusion index of 2%?</li>
+          <li>Set perfusion index to 0.5% and motion to 0.5%. Predict whether the error will be larger or smaller than with the same motion at a perfusion index of 2%, then compare both. Why does a cold finger make motion worse?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -770,7 +771,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> A clip on your finger reports 97% oxygen without drawing blood. What could it be measuring?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Light absorption by tissue and blood; AC/DC normalization removes LED brightness and skin thickness; R = (AC/DC)red ÷ (AC/DC)infrared rises as saturation falls; device-specific empirical calibration from volunteers breathing low-oxygen mixtures. Error sources: low perfusion, motion (which drives R toward 1, about 85%), ambient light; occult hypoxemia missed more often in Black patients (Sjoding et al. 2020).</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Light absorption by tissue and blood; AC/DC normalization removes LED brightness and skin thickness; R = (AC/DC)red ÷ (AC/DC)infrared rises as saturation falls; device-specific empirical calibration from volunteers breathing low-oxygen mixtures. SaO₂ (arterial saturation from a blood sample) against SpO₂ (the oximeter’s estimate). Error sources: low perfusion, motion (which drives R toward 1, about 85% on a typical curve), ambient light. Skin tone: in paired measurements, Sjoding et al. (2020, NEJM) found occult hypoxemia (SaO₂ below 88% while SpO₂ read 92–96%) in 11.7% of readings from Black patients against 3.6% from White patients, about three times as often.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs vary saturation, perfusion, and motion, record the estimated SpO₂ error, and find the combinations where the reading cannot be trusted.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> In one beat, red AC/DC is 1.2% and infrared AC/DC is 2.0%. What is R, and what SpO₂ does the illustrative calibration SpO₂ = 110 − 25·R give? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-5-class-2">class 5.2</a> (Averaging beats and measuring intervals).</span></li>
@@ -782,8 +783,8 @@
       <section class="class" id="week-7-class-2" aria-labelledby="week-7-class-2-title">
         <div class="class-head"><span class="num">Class 7.2</span></div>
         <h3 class="class-title" id="week-7-class-2-title">Pulse arrival time</h3>
-        <p class="goal"><b>Goal</b>By the end of this class, you can measure pulse arrival time from the ECG and a finger PPG, convert it to pulse wave velocity, and explain why blood pressure from PAT needs per-person calibration.</p>
-        <div class="key-idea"><b>Key idea</b><p>Pulse arrival time runs from the ECG R peak to the foot of the pulse at the finger. It is the pre-ejection period (the heart building pressure before the aortic valve opens) plus the pulse transit time along the arteries. Arteries stiffen as pressure rises, so the pulse wave travels faster and PAT shortens: a few milliseconds per 1 mmHg here, where pulse wave velocity is modeled as 4.5 m/s × e^(0.01 × (BP − 120 mmHg)). The slope and offset differ between people and change with age, posture, and drugs, and the pre-ejection period changes on its own, so PAT-based blood pressure needs per-person calibration and drifts between calibrations.</p></div>
+        <p class="goal"><b>Goal</b>By the end of this class, you can measure pulse arrival time (PAT) from the ECG and a finger PPG, convert it to pulse wave velocity, and explain why blood pressure from PAT needs per-person calibration.</p>
+        <div class="key-idea"><b>Key idea</b><p>Pulse arrival time (PAT) runs from the ECG R peak to the foot of the pulse at the finger. It is the pre-ejection period (PEP: the heart building pressure before the aortic valve opens) plus the pulse transit time along the arteries. Arteries stiffen as pressure rises, so the pulse wave travels faster and PAT shortens: about 2 ms per mmHg here, where pulse wave velocity (PWV) is modeled as 4.5 m/s × e^(0.01 × (BP − 120 mmHg)). The slope and offset differ between people and change with age, posture, and drugs, and the pre-ejection period changes on its own, so PAT-based blood pressure needs per-person calibration against a cuff and drifts between calibrations.</p></div>
         <div class="tool" data-tool="pat">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -791,7 +792,7 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Switch PPG foot between minimum, intersecting tangents, and maximum slope. How much does mean PAT change? Which foot gives the steadiest BP estimate, and why does a constant offset not matter after calibration?</li>
-          <li>Set the change in pre-ejection period to −30 ms, as can happen under mental stress, with BP unchanged. Predict the error in the BP estimate, then check.</li>
+          <li>Set the change in pre-ejection period to −30 ms, as can happen with exercise or strong mental stress, with blood pressure (BP) unchanged. Predict the error in the BP estimate, then check.</li>
           <li>Set the test-period BP to 170 mmHg. Why does the estimate fall short? Then return it to 130 mmHg, raise PPG noise to 10%, and compare the minimum foot with intersecting tangents.</li>
         </ol>
         <div class="check">
@@ -803,8 +804,8 @@
           <div>
             <h4>Topics</h4>
             <ul>
-              <li>Pulse arrival time = pre-ejection period + pulse transit time</li>
-              <li>Arterial stiffness, pulse wave velocity, and blood pressure</li>
+              <li>Pulse arrival time (PAT) = pre-ejection period (PEP) + pulse transit time (PTT)</li>
+              <li>Arterial stiffness, pulse wave velocity (PWV), and blood pressure</li>
               <li>Foot detection, calibration, and drift</li>
             </ul>
           </div>
@@ -869,7 +870,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Your ECG patch has no breathing sensor, yet the app reports your breathing rate. How?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Chest movement changes the heart’s electrical axis and the electrode contact (amplitude and baseline); RSA changes RR intervals; each surrogate is sampled once per beat, interpolated, band-passed to 0.1–0.7 Hz, and its rate found by a spectral peak or by counting breaths (Charlton et al. 2018). Beat sampling has a Nyquist limit of half the heart rate.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Chest movement changes the heart’s electrical axis and the electrode contact (amplitude and baseline); RSA changes RR intervals; each surrogate is sampled once per beat, interpolated, band-passed to 0.1–0.7 Hz, and its rate found by a spectral peak or by counting breaths (Charlton et al. 2018). Beat sampling has a Nyquist limit of half the heart rate, and in practice a surrogate needs well over two beats per breath.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs find where each surrogate fails as breathing speeds up, noise rises, and breathing turns irregular.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Heart rate is 60 bpm and a patient breathes at 40 breaths per minute. What rate will a beat-sampled surrogate suggest? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-6-class-2">class 6.2</a> (HRV in frequency: LF, HF, and breathing).</span></li>
@@ -882,7 +883,7 @@
         <div class="class-head"><span class="num">Class 8.2</span></div>
         <h3 class="class-title" id="week-8-class-2-title">Skin conductance: tonic level and phasic responses</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can separate skin conductance into a tonic level and phasic responses, detect event-related responses, and explain why overlapping responses bias trough-to-peak amplitudes.</p>
-        <div class="key-idea"><b>Key idea</b><p>Skin conductance, in microsiemens (µS), has a slowly drifting tonic level (SCL) and phasic skin conductance responses (SCRs) that start 1–3 s after a stimulus, rise in about 1–2 s, and recover over several seconds; some responses come without any stimulus. When responses overlap, the next one starts on the falling tail of the last, so scoring from trough to peak underestimates its amplitude. Deconvolution, as in continuous decomposition analysis (Benedek & Kaernbach 2010), treats the signal as a driver convolved with a bi-exponential response and separates overlapping SCRs; here the response shape is known, while real analyses must fit it.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Skin conductance, in microsiemens (µS), has a slowly drifting tonic level (SCL) and phasic skin conductance responses (SCRs) that start 1–3 s after a stimulus, rise in about 1–2 s, and recover over several seconds; some responses come without any stimulus (non-specific SCRs). Responses smaller than a minimum amplitude, commonly 0.01–0.05 µS, are not counted. When responses overlap, the next one starts on the falling tail of the last, so scoring from trough to peak underestimates its amplitude. Deconvolution, as in continuous decomposition analysis (CDA; Benedek & Kaernbach 2010), treats the signal as a driver convolved with a bi-exponential response and separates overlapping SCRs; here the response shape is known, while real analyses must fit it.</p></div>
         <div class="tool" data-tool="eda">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -911,7 +912,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Skin conductance rises a few seconds after a loud noise. Why the delay, and why does it fall so slowly?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Sympathetic activation of eccrine sweat glands; conductance in µS; an SCR begins 1–3 s after a stimulus, rises in 1–2 s, and recovers over several seconds; tonic level and drift; detection thresholds of 0.01–0.05 µS (Boucsein 2012). Trough-to-peak scoring, why overlapping responses make it underestimate, and deconvolution with a bi-exponential (Bateman) response (Benedek & Kaernbach 2010).</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Sympathetic activation of eccrine sweat glands; conductance in µS; an SCR begins 1–3 s after a stimulus (many labs score onsets in a 1–3 s or 1–4 s window), rises in 1–3 s, and recovers over several seconds; non-specific SCRs come without a stimulus; tonic level and drift; minimum-amplitude thresholds of 0.01–0.05 µS (Boucsein 2012). Trough-to-peak scoring, why overlapping responses make it underestimate, and deconvolution with a bi-exponential (Bateman) response (Benedek & Kaernbach 2010).</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs vary the recovery time and threshold, compare the two methods against the simulated truth, and decide which to report.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> An SCR of true amplitude 0.40 µS begins while the previous response is still falling at about 0.03 µS per second. It takes 2 s to peak. Roughly what amplitude does trough-to-peak report? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-7-class-1">class 7.1</a> (Photoplethysmography and pulse oximetry).</span></li>
@@ -922,7 +923,7 @@
       </section>
       <section class="assignment">
         <h3>This week's assignment</h3>
-        <p>Problem set 8: breathing surrogates and beat sampling, aliasing, the shape of a skin conductance response, overlap, and detection thresholds. Lab: estimate breathing rate from the ECG and PPG of the CapnoBase respiratory-rate benchmark (or the BIDMC PPG and Respiration Dataset) and compare with the reference with a Bland–Altman plot. Then use the WESAD dataset (chest and wrist sensors during baseline, stress, and amusement) to count skin conductance responses per minute in each condition with two methods. As in every problem set, one problem revisits an earlier week.</p>
+        <p>Problem set 8: breathing surrogates and beat sampling, aliasing, the shape of a skin conductance response, overlap, and detection thresholds. Lab: estimate breathing rate from the ECG and PPG of the CapnoBase respiratory-rate benchmark (or the BIDMC PPG and Respiration Dataset) and compare with the reference: report the mean difference and the range that holds 95% of the differences (week 12 turns this into a Bland–Altman analysis). Then use the WESAD dataset (chest and wrist sensors during baseline, stress, and amusement) to count skin conductance responses per minute in each condition with two methods. As in every problem set, one problem revisits an earlier week.</p>
       </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-7">← Week 7</a><a href="#week-9">Week 9 →</a></nav>
     </article>
@@ -939,7 +940,7 @@
         <div class="class-head"><span class="num">Class 9.1</span></div>
         <h3 class="class-title" id="week-9-class-1-title">EMG envelopes and onset detection</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can extract the envelope of a surface EMG by rectifying and smoothing it, and detect muscle onsets with a baseline threshold, trading delay against false alarms.</p>
-        <div class="key-idea"><b>Key idea</b><p>Surface EMG is the sum of many motor-unit action potentials, so it looks like noise whose size follows the muscle’s activation: the information is in its envelope. Rectifying and low-pass filtering (or a moving RMS) recovers the envelope; more smoothing gives a cleaner envelope, but a causal filter also makes it later. Onset detection compares the envelope with the resting baseline (mean + k·SD, held for a minimum time). The simulated EMG here is band-limited noise shaped by a known activation.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Surface EMG is the sum of many motor-unit action potentials, so it looks like noise whose size follows the muscle’s activation: the information is in its envelope. Rectifying and low-pass filtering (or a moving root-mean-square, RMS) recovers the envelope; more smoothing gives a cleaner envelope, but a causal filter also makes it later: a second-order 6 Hz low-pass delays it by about 40 ms. Onset detection compares the envelope with the resting baseline (mean + k·SD, held for a minimum time). The simulated EMG here is band-limited noise shaped by a known activation.</p></div>
         <div class="tool" data-tool="emg">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -961,7 +962,7 @@
             <ul>
               <li>The surface EMG: an interference pattern of motor-unit action potentials</li>
               <li>Envelopes: rectify and low-pass, moving RMS, and the Teager–Kaiser operator</li>
-              <li>Onset detection: baseline mean + k·SD held for a minimum time</li>
+              <li>Onset detection: baseline mean + k standard deviations (SD), held for a minimum time</li>
             </ul>
           </div>
           <div>
@@ -981,14 +982,14 @@
         <div class="class-head"><span class="num">Class 9.2</span></div>
         <h3 class="class-title" id="week-9-class-2-title">Muscle fatigue in the EMG spectrum</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can compute the mean and median frequency of the EMG in sliding windows, and measure their decline during a sustained contraction.</p>
-        <div class="key-idea"><b>Key idea</b><p>As a muscle fatigues, action potentials travel more slowly along its fibers, so each motor-unit potential lasts longer and the whole EMG spectrum shifts to lower frequencies. The median frequency (which splits the power in half) and the mean frequency track this shift, and their slope during a sustained contraction is a standard fatigue index. In this simulation the spectrum is compressed in exact proportion to conduction velocity; in real muscle, changes in recruitment and synchronization also shape it.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>As a muscle fatigues, action potentials travel more slowly along its fibers, so each motor-unit potential lasts longer and the whole EMG spectrum shifts to lower frequencies. The median frequency (MDF, which splits the power in half) and the mean frequency (MNF) track this shift (in the demo, from about 86 Hz downward), and their slope during a sustained contraction is a standard fatigue index. In this simulation the spectrum is compressed in exact proportion to conduction velocity; in real muscle, changes in recruitment and synchronization also shape it, and the index is reliable mainly for sustained isometric contractions.</p></div>
         <div class="tool" data-tool="fatigue">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
         <h4>Explore: predict first, then try</h4>
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
-          <li>At the defaults, compare the initial MDF and the slope with the truth. Set fatigue to 0%/min: is the measured slope exactly zero? Why not?</li>
+          <li>At the defaults, compare the initial MDF and the slope with the truth. Set fatigue to 0%/min: is the measured slope exactly zero? Compare it with the slope’s standard error in the readout: is it a real trend?</li>
           <li>Change the analysis window from 1.02 s to 0.26 s, then to 4.1 s. What happens to the scatter of the MDF estimates and to the slope?</li>
           <li>Add 0.4 mV of 60 Hz interference. Which way does the initial MDF move, and what happens to the slope? What would you do before tracking fatigue?</li>
         </ol>
@@ -1002,15 +1003,15 @@
             <h4>Topics</h4>
             <ul>
               <li>Conduction velocity and the compression of the EMG spectrum</li>
-              <li>Mean and median frequency of a power spectrum</li>
+              <li>Mean frequency (MNF) and median frequency (MDF) of a power spectrum</li>
               <li>Window length, regression slopes, and the bias from interference</li>
             </ul>
           </div>
           <div>
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
-            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Hold a heavy bag at arm’s length for a minute. What changes in your muscle, and what might change in its electrical signal?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Why fatigue slows conduction along muscle fibers (metabolites, falling pH) and stretches each motor-unit potential; spectral scaling; mean frequency (MNF) and median frequency (MDF); the variance of short-window estimates; the MDF slope in %/min as a fatigue index; how mains interference and noise bias it (De Luca 1997).</span></li>
+            <li><span class="mins">10 min</span><span><b>Warm-up:</b> Hold a heavy bag at arm’s length for a minute (a sustained isometric contraction: force held, joint not moving). What changes in your muscle, and what might change in its electrical signal?</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Why fatigue slows conduction along muscle fibers (metabolites, falling pH) and stretches each motor-unit potential; spectral scaling; mean frequency (MNF) and median frequency (MDF); the variance of short-window estimates; the MDF slope in %/min as a fatigue index; why it is cleanest in constant-force isometric contractions (in dynamic movement, force, joint angle, and electrode shift also move the spectrum); how mains interference and noise bias it (De Luca 1997).</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs measure the MDF slope for several fatigue rates and window lengths, then add 60 Hz interference and noise and explain each bias.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> During a 60 s contraction, the median frequency falls from 90 Hz to 72 Hz. What is the slope in %/min? If the spectrum simply scales with conduction velocity, by how much did conduction velocity fall? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-8-class-1">class 8.1</a> (Breathing from the heartbeat).</span></li>
@@ -1038,7 +1039,7 @@
         <div class="class-head"><span class="num">Class 10.1</span></div>
         <h3 class="class-title" id="week-10-class-1-title">EEG rhythms and band power</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can estimate the EEG power spectrum with Welch’s method, compute absolute and relative band powers, and measure how alpha changes when the eyes close.</p>
-        <div class="key-idea"><b>Key idea</b><p>The scalp EEG is the summed postsynaptic current of millions of aligned cortical neurons, weakened by the skull to tens of microvolts. Its spectrum is a falling 1/f background with rhythmic peaks; band power integrates the spectrum over a band, and relative power divides it by the total. The alpha rhythm over the back of the head grows when the eyes close and is blocked when they open (the Berger effect).</p></div>
+        <div class="key-idea"><b>Key idea</b><p>The scalp EEG is the summed postsynaptic current of millions of aligned cortical neurons, weakened by the skull to tens of microvolts. Its spectrum is a falling 1/f background with rhythmic peaks; band power integrates the spectrum over a band, and relative power divides it by the total. The alpha rhythm (8–13 Hz) over the back of the head grows when the eyes close and is blocked when they open (the Berger effect): alpha power often rises several-fold, about 10 dB in this demo.</p></div>
         <div class="tool" data-tool="bands">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -1067,7 +1068,7 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Close your eyes. In 1929 Hans Berger saw the EEG over the back of the head change when people did this. What would you expect to see?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Synchronized postsynaptic currents in cortex and their attenuation by skull and scalp; the bands delta 1–4, theta 4–8, alpha 8–13, and beta 13–30 Hz; Welch’s method and its frequency resolution; absolute versus relative band power; the aperiodic 1/f background; peak alpha frequency.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Synchronized postsynaptic currents in cortex and their attenuation by skull and scalp; the bands delta 1–4, theta 4–8, alpha 8–13, and beta 13–30 Hz (edges differ by about 1 Hz between labs); Welch’s method and its frequency resolution; absolute versus relative band power; the aperiodic background, falling roughly as 1/f<sup>χ</sup> with χ often between 1 and 2; peak alpha frequency.</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs measure band powers with the eyes open and closed, vary the alpha frequency and the other rhythms, and decide which measures are robust.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> With the eyes closed, alpha power is 240 µV² and total 1–30 Hz power is 340 µV². With the eyes open, alpha falls to 24 µV² and nothing else changes. What is the relative alpha power in each case, and the closed/open ratio in dB? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-8-class-2">class 8.2</a> (Skin conductance: tonic level and phasic responses).</span></li>
@@ -1080,7 +1081,7 @@
         <div class="class-head"><span class="num">Class 10.2</span></div>
         <h3 class="class-title" id="week-10-class-2-title">Steady-state responses and spectral SNR</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can detect a steady-state visual response by its spectral signal-to-noise ratio, and explain how trial length and averaging make a brain–computer interface more accurate but slower.</p>
-        <div class="key-idea"><b>Key idea</b><p>A light flickering at a fixed rate drives a small brain response at exactly that frequency and its harmonics. In a T-second recording, the DFT puts the whole response into one bin of width 1/T, while the background EEG spreads its power over all bins, so the response stands out more as T grows; averaging phase-locked trials helps in the same way. The spectral SNR compares the target bin with its neighbors, and a brain–computer interface picks the flicker the user is looking at by the largest SNR.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>A light flickering at a fixed rate drives a small brain response at exactly that frequency and its harmonics. In a T-second recording, the DFT puts the whole response into one bin of width 1/T, while the background EEG spreads its power over all bins, so the response stands out more as T grows; averaging phase-locked trials helps in the same way. The spectral signal-to-noise ratio (SNR) compares the target bin with its neighbors (a 2 µV response inside 20 µV of EEG can stand out in a few seconds), and a brain–computer interface picks the flicker the user is looking at by the largest SNR.</p></div>
         <div class="tool" data-tool="ssvep">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -1137,7 +1138,7 @@
         <div class="class-head"><span class="num">Class 11.1</span></div>
         <h3 class="class-title" id="week-11-class-1-title">Movement from accelerometers</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can separate gravity from body acceleration, compute ENMO and minutes of activity by intensity, count steps by peak picking, and explain how sensor placement changes each.</p>
-        <div class="key-idea"><b>Key idea</b><p>An accelerometer measures gravity plus the body’s own acceleration, in units of g. The vector magnitude minus 1 g, with negative values set to zero (ENMO), ignores orientation and estimates movement intensity, which published thresholds turn into minutes of moderate or vigorous activity; steps appear as peaks in the band-passed magnitude. The same movement looks different at the hip and the wrist, so thresholds and detectors hold only for the placement they were built for. To analyze your own recordings, try the <a href="movement.html">movement analysis tool</a>.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>An accelerometer measures gravity plus the body’s own acceleration, in units of g. The vector magnitude minus 1 g, with negative values set to zero (ENMO, in mg = 0.001 g), ignores orientation and estimates movement intensity; published thresholds (for adults wearing an ActiGraph: about 69 mg at the hip and 101 mg at the non-dominant wrist for moderate activity) turn it into minutes of moderate or vigorous activity; steps appear as peaks in the band-passed magnitude. The same movement looks different at the hip and the wrist, so thresholds and detectors hold only for the placement they were built for. To analyze your own recordings, try the <a href="movement.html">movement analysis tool</a>.</p></div>
         <div class="tool" data-tool="accel">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -1157,8 +1158,8 @@
           <div>
             <h4>Topics</h4>
             <ul>
-              <li>What an accelerometer measures: gravity plus body acceleration, in g</li>
-              <li>ENMO, epochs, and published intensity thresholds</li>
+              <li>What an accelerometer measures: gravity plus body acceleration, in g (1 mg = 0.001 g)</li>
+              <li>ENMO (Euclidean norm minus one), epochs, and published intensity thresholds</li>
               <li>Step detection by peak picking, and where it fails</li>
             </ul>
           </div>
@@ -1166,8 +1167,8 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> A phone lies still on a table. What does its accelerometer read, and why is it not zero?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> MEMS accelerometers and specific force; orientation from gravity; separating gravity with a low-pass filter; vector magnitude, ENMO, and epoch summaries (and the older activity counts); intensity thresholds (Hildebrand et al. 2014); step counting by band-pass filtering and peak picking; hip versus wrist.</span></li>
-            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs tune the step threshold at the hip and the wrist, and compare the minutes of moderate and vigorous activity between placements.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> MEMS accelerometers and specific force; orientation from gravity; separating gravity with a low-pass filter; vector magnitude, ENMO, and epoch summaries (and the older activity counts); intensity thresholds (Hildebrand et al. 2014, calibrated in adults on one device, so they shift with age group, device, and placement); step counting by band-pass filtering and peak picking; hip versus wrist.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs tune the step threshold at the hip and the wrist, and compare the ENMO of walking and running, and the minutes of moderate and vigorous activity, between placements.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> A hip sensor reads (0.10, −0.05, 1.18) g at one sample and (0.02, 0.01, 0.93) g at the next. What is ENMO at each sample, in mg? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-9-class-2">class 9.2</a> (Muscle fatigue in the EMG spectrum).</span></li>
             </ul>
@@ -1179,7 +1180,7 @@
         <div class="class-head"><span class="num">Class 11.2</span></div>
         <h3 class="class-title" id="week-11-class-2-title">Adaptive noise cancellation</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can cancel motion artifacts in a wearable PPG with an LMS adaptive filter driven by an accelerometer, and choose its step size and order for speed, accuracy, and stability.</p>
-        <div class="key-idea"><b>Key idea</b><p>When a motion artifact overlaps the pulse in frequency, no fixed filter can remove it, but a second sensor that sees only the motion can. An adaptive filter learns, sample by sample, how the accelerometer signal turns into the artifact, and subtracts its prediction; LMS nudges the weights by µ·e·x. Small µ learns slowly but precisely, large µ adapts fast but jitters, and beyond roughly 2/(M·Pr) the filter diverges; normalized LMS avoids this by dividing µ by the reference power.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>When a motion artifact overlaps the pulse in frequency, no fixed filter can remove it, but a second sensor that sees only the motion can. An adaptive filter learns, sample by sample, how the accelerometer signal turns into the artifact, and subtracts its prediction; the least-mean-squares (LMS) rule nudges each weight by µ·e·x, the step size times the output error times the reference sample. Small µ learns slowly but precisely, large µ adapts fast but jitters, and as µ approaches 2/(M·Pr) (M taps, reference power Pr) the filter can diverge, here already at about half that bound; normalized LMS avoids this by dividing µ by the reference power.</p></div>
         <div class="tool" data-tool="lms">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -1187,13 +1188,13 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>With LMS, set µ to 0.005, then 0.02, then 0.2. How do the time to cut the artifact by 10 dB, the final residual, and the overall improvement change? Which µ is best, and why is it in the middle?</li>
-          <li>Set µ to 1, just below the bound 2/(M·Pr) shown in the readout. Does LMS stay stable? Switch to normalized LMS at the same µ: is it stable, and is it accurate?</li>
-          <li>With LMS and µ = 0.02, set the order to 1 tap, then 10, then 32. Which does best? Why does a longer filter not always help?</li>
+          <li>Predict: is any µ below the bound 2/(M·Pr) shown in the readout safe? Set µ to 0.5, then 1 (just below the bound). Does LMS stay stable? Switch to normalized LMS at µ = 1: is it stable, and is it accurate?</li>
+          <li>With LMS and µ = 0.02, set the order to 1 tap, then 10, then 32. Which does best? Why does a longer filter not always help, when the true path is 10 taps long?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
           <p>An LMS canceller has 10 taps and a reference with power 0.2 g². What is the bound 2/(M·Pr) on µ? If the reference becomes 4 times more powerful during vigorous movement, what happens to the bound, and how does normalized LMS cope?</p>
-          <details><summary>Show answer</summary><p>2/(10 × 0.2) = 1. With 4 times the power the bound falls to 0.25, so a µ of 0.5 that was safe before now diverges. Normalized LMS divides the step by the tap power ‖x‖², which also grows 4 times, so the effective step stays the same.</p></details>
+          <details><summary>Show answer</summary><p>2/(10 × 0.2) = 1. With 4 times the power the bound falls to 2/(10 × 0.8) = 0.25, so µ = 0.2, comfortably small before, is now close to the edge, and µ = 0.5 is twice the new bound and diverges. Normalized LMS divides the step by the tap power ‖x‖², which also grows 4 times, so the effective step stays the same.</p></details>
         </div>
         <div class="class-cols">
           <div>
@@ -1201,14 +1202,14 @@
             <ul>
               <li>Why fixed filters fail when the artifact and the signal share a band</li>
               <li>The adaptive noise canceller and the LMS update w ← w + µ·e·x</li>
-              <li>Step size: convergence, misadjustment, the stability bound, and normalized LMS</li>
+              <li>Step size: convergence, misadjustment (extra error from weights that keep jittering), stability, and normalized LMS</li>
             </ul>
           </div>
           <div>
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Your arm swings 1.5 times a second while your heart beats 1.2 times a second. Can a band-pass filter keep the pulse and remove the swing?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Widrow’s adaptive noise canceller: a primary input (signal + artifact) and a reference correlated only with the artifact; minimizing the output power; LMS as stochastic gradient descent; its time constant of about 1/(2µλ) samples; misadjustment; the bound µ < 2/λmax ≤ 2/(M·Pr); normalized LMS; motion cancellation in wrist heart-rate monitors (Widrow et al. 1975).</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Widrow’s adaptive noise canceller: a primary input (signal + artifact) and a reference correlated only with the artifact; minimizing the output power; least mean squares (LMS) as stochastic gradient descent; its time constant of about 1/(2µλ) samples for an eigenvalue λ of the reference correlation matrix; misadjustment; stability: the mean weights converge for µ < 2/λmax, and since λmax ≤ M·Pr (M taps, reference power Pr), µ < 2/(M·Pr) is a safe version of that rule, while bounded error power needs a smaller µ (a common sufficient condition is µ < 2/(3·M·Pr)); normalized LMS; motion cancellation in wrist heart-rate monitors (Widrow et al. 1975).</span></li>
             <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs map the SNR improvement against step size and order, find where LMS diverges, and test normalized LMS at the same settings.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> An LMS canceller has 10 taps and a reference with power 0.2 g². What is the bound 2/(M·Pr) on µ? If the reference becomes 4 times more powerful during vigorous movement, what happens to the bound, and how does normalized LMS cope? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-10-class-1">class 10.1</a> (EEG rhythms and band power).</span></li>
@@ -1219,7 +1220,7 @@
       </section>
       <section class="assignment">
         <h3>This week's assignment</h3>
-        <p>Problem set 11: gravity and body acceleration, ENMO and epoch summaries, peak-picking step counters, and the LMS algorithm, its time constant, and its stability bound. Lab: record walking with your phone in a pocket and on your wrist, and compare step counts and cadence with the movement analysis tool; then cancel motion artifacts in wrist PPG from the IEEE Signal Processing Cup 2015 or PPG-DaLiA datasets, using the accelerometer as the reference, and score heart rate against the ECG. As in every problem set, one problem revisits an earlier week.</p>
+        <p>Problem set 11: gravity and body acceleration, ENMO and epoch summaries, peak-picking step counters, and the LMS algorithm, its time constant, and its stability bound. Lab: record walking with your phone in a pocket and on your wrist, and compare step counts and cadence with the movement analysis tool; then cancel motion artifacts in wrist PPG from the IEEE Signal Processing Cup 2015 or PPG-DaLiA datasets, using the accelerometer as the reference, and score heart rate against the ECG. Project proposal due: one page with the question, data, methods, and how you will validate the result. As in every problem set, one problem revisits an earlier week.</p>
       </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-10">← Week 10</a><a href="#week-12">Week 12 →</a></nav>
     </article>
@@ -1236,7 +1237,7 @@
         <div class="class-head"><span class="num">Class 12.1</span></div>
         <h3 class="class-title" id="week-12-class-1-title">Detecting atrial fibrillation</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can compute irregularity features of RR intervals, set a threshold that detects atrial fibrillation, and evaluate it with sensitivity, specificity, and the ROC curve.</p>
-        <div class="key-idea"><b>Key idea</b><p>In atrial fibrillation the ventricles are driven by chaotic atrial activity, so RR intervals become irregularly irregular. A detector computes an irregularity feature over a window of beats and calls AF above a threshold; moving the threshold trades sensitivity against specificity, and the ROC curve shows every trade-off at once (the AUC summarizes it). Short windows and ectopic beats cause most false alarms. The AF here is simulated as random RR intervals, a simplification of real AF.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>In atrial fibrillation the ventricles are driven by chaotic atrial activity, so RR intervals become irregularly irregular. A detector computes an irregularity feature over a window of beats (such as RMSSD, the root mean square of successive RR differences, divided by the mean RR) and calls AF above a threshold; moving the threshold trades sensitivity against specificity, and the ROC curve shows every trade-off at once (the AUC summarizes it). Short windows and ectopic beats cause most false alarms. The AF here is simulated as random RR intervals, a simplification of real AF.</p></div>
         <div class="tool" data-tool="afib">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -1244,20 +1245,20 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>Set ectopic beats to 0%. How well does RMSSD / mean RR separate the classes with 32-beat windows? Now set ectopic beats to 10%.</li>
-          <li>Keep 10% ectopic beats and switch to COSEn. What happens to the AUC? Why might an entropy measure be less fooled by an isolated early beat than a measure of spread?</li>
+          <li>Keep 10% ectopic beats and switch to COSEn. What happens to the AUC? Why might an entropy measure be less fooled by an isolated early beat than a measure of spread? This is a result of this simulation: would you trust it for frequent ectopy, such as every other beat (bigeminy)?</li>
           <li>With RMSSD / mean RR and 2% ectopic beats, compare windows of 8 and 128 beats. How do the histograms and the AUC change? What does a long window cost?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
           <p>Of 200 AF windows, 190 exceed the threshold; of 800 sinus-rhythm windows, 40 exceed it. What are the sensitivity, the specificity, and the positive predictive value?</p>
-          <details><summary>Show answer</summary><p>Sensitivity = 190/200 = 95%. Specificity = (800 − 40)/800 = 95%. Positive predictive value = 190/(190 + 40) = 83%: about one alarm in six is false, and with rarer AF that share would grow.</p></details>
+          <details><summary>Show answer</summary><p>Sensitivity = 190/200 = 95%. Specificity = (800 − 40)/800 = 95%. Positive predictive value = 190/(190 + 40) = 83%: about one alarm in six is false. That is at 20% prevalence (200 of 1000 windows). At 2% prevalence, per 1000 windows 20 × 0.95 = 19 true alarms and 980 × 0.05 = 49 false ones, so the positive predictive value falls to 19/68 = 28%.</p></details>
         </div>
         <div class="class-cols">
           <div>
             <h4>Topics</h4>
             <ul>
               <li>Atrial fibrillation: an irregularly irregular rhythm</li>
-              <li>Irregularity features: CV, normalized RMSSD, and COSEn</li>
+              <li>Irregularity features: coefficient of variation (CV), normalized RMSSD, and the coefficient of sample entropy (COSEn)</li>
               <li>Thresholds, sensitivity and specificity, the ROC curve and AUC</li>
             </ul>
           </div>
@@ -1265,8 +1266,8 @@
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> A watch says your heart rhythm is irregular. What could cause that besides atrial fibrillation?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Atrial fibrillation and why screening for it matters (stroke risk); features of RR irregularity; sample entropy and COSEn (Lake & Moorman 2011); the confusion matrix; sensitivity, specificity, and positive predictive value at low prevalence; ROC curves and AUC; the effect of window length and ectopic beats.</span></li>
-            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs compare the three features across window lengths and ectopic rates, and choose an operating point for screening.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Atrial fibrillation and why screening for it matters (stroke risk); features of RR irregularity; sample entropy and COSEn (Lake & Moorman 2011; its published thresholds hold only for the same window length, tolerance rule, and units); the confusion matrix; sensitivity, specificity, and positive predictive value at low prevalence; ROC curves and AUC; the effect of window length and ectopic beats.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs compare the three features across window lengths and ectopic rates, choose an operating point for screening, and compute the positive predictive value it would have at 2% prevalence.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Of 200 AF windows, 190 exceed the threshold; of 800 sinus-rhythm windows, 40 exceed it. What are the sensitivity, the specificity, and the positive predictive value? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-10-class-2">class 10.2</a> (Steady-state responses and spectral SNR).</span></li>
             </ul>
@@ -1278,7 +1279,7 @@
         <div class="class-head"><span class="num">Class 12.2</span></div>
         <h3 class="class-title" id="week-12-class-2-title">Agreement: validating a wearable against a reference</h3>
         <p class="goal"><b>Goal</b>By the end of this class, you can compare a wearable heart-rate monitor with an ECG reference using the Bland–Altman bias and limits of agreement, and explain why correlation is the wrong measure of agreement.</p>
-        <div class="key-idea"><b>Key idea</b><p>Two methods can correlate almost perfectly and still disagree, because correlation only asks whether they rise and fall together. Bland–Altman analysis plots the difference between the methods against their mean: the mean difference is the bias, and bias ± 1.96 SD of the differences gives the 95% limits of agreement, the range that holds most individual differences. Whether those limits are acceptable is a judgment made before the study; consumer heart-rate monitors are often judged by ANSI/CTA-2065, which asks for a mean absolute percentage error of at most 10%.</p></div>
+        <div class="key-idea"><b>Key idea</b><p>Two methods can correlate almost perfectly and still disagree, because correlation only asks whether they rise and fall together. Bland–Altman analysis plots the difference between the methods against their mean: the mean difference is the bias, and bias ± 1.96 SD of the differences gives the 95% limits of agreement, the range that holds most individual differences. Whether those limits are acceptable is a judgment made before the study; validation studies of consumer heart-rate monitors commonly cite a mean absolute percentage error (MAPE) below 10%, from the ANSI/CTA-2065 standard.</p></div>
         <div class="tool" data-tool="bland">
           <p class="nojs">This interactive demo needs JavaScript.</p>
         </div>
@@ -1286,8 +1287,8 @@
         <p class="try-note">Before each step, write down what you expect. Then test it in the demo, and explain any surprise.</p>
         <ol class="try">
           <li>At the defaults, compare r with the limits of agreement. Set the random error SD to 15 bpm: how much does r fall, and how much do the limits widen?</li>
-          <li>Set outliers to 0% and the proportional error to 10%. What happens to the points on the Bland–Altman plot? Does the device still meet the MAPE criterion in every activity?</li>
-          <li>Set the bias to 8 bpm, the random error to 1 bpm, and outliers to 0%. r is almost 1. Does the wearable agree with the ECG? Which activity fails the MAPE criterion, and why that one?</li>
+          <li>Set outliers to 0% and the proportional error to 10%. What happens to the points on the Bland–Altman plot? Does the device still have a MAPE below 10% in every activity?</li>
+          <li>Set the bias to 8 bpm, the random error to 1 bpm, and outliers to 0%. r is almost 1. Does the wearable agree with the ECG? Which activity has a MAPE above 10%, and why that one?</li>
         </ol>
         <div class="check">
           <h4>Check your understanding</h4>
@@ -1300,15 +1301,15 @@
             <ul>
               <li>Correlation measures association, not agreement</li>
               <li>Bland–Altman plots: bias, 95% limits of agreement, and their confidence intervals</li>
-              <li>Proportional error, outliers, and acceptance criteria such as ANSI/CTA-2065</li>
+              <li>Proportional error, outliers, and acceptance criteria such as a mean absolute percentage error (MAPE) below 10%</li>
             </ul>
           </div>
           <div>
             <h4>Lesson plan (75 minutes)</h4>
             <ul class="plan">
             <li><span class="mins">10 min</span><span><b>Warm-up:</b> Two thermometers correlate with r = 0.99, but one always reads 2 °C high. Do they agree?</span></li>
-            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Paired measurements; why r depends on the range of values; the Bland–Altman plot (Bland & Altman 1986); limits of agreement and their confidence intervals; proportional error and log transforms; repeated readings from one person; mean absolute percentage error and the ANSI/CTA-2065 criterion for consumer heart-rate monitors; choosing acceptable limits before the study.</span></li>
-            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs build a device with high correlation but unacceptable agreement, and another that passes overall but fails in one activity.</span></li>
+            <li><span class="mins">25 min</span><span><b>Mini-lecture:</b> Paired measurements; why r depends on the range of values; the Bland–Altman plot (Bland & Altman 1986); limits of agreement and their confidence intervals; proportional error and log transforms; repeated readings from one person; mean absolute percentage error (MAPE) and the below-10% level that validation studies of consumer heart-rate monitors commonly cite from ANSI/CTA-2065; who is in the validation sample (activities, ages, skin tones), since a device can work for some groups and not others; choosing acceptable limits before the study; how every method in this course, from envelopes and step counts to AF detectors, needs this kind of validation in the final project.</span></li>
+            <li><span class="mins">30 min</span><span><b>Demo lab:</b> Pairs build a device with high correlation but unacceptable agreement, and another that passes overall but fails in one activity, then write the two-sentence result they would report for each, and the acceptance criterion and reference method they will use in their final project.</span></li>
             <li><span class="mins">10 min</span><span><b>Exit ticket:</b> Over 100 pairs, the differences (wearable − ECG) have mean +2 bpm and SD 5 bpm. What are the 95% limits of agreement, and roughly how precise is each limit? Collect answers to plan the next warm-up.</span></li>
             <li class="review"><span class="mins">↺</span><span><b>Spaced review:</b> open the warm-up with the check question from <a href="#week-11-class-1">class 11.1</a> (Movement from accelerometers).</span></li>
             </ul>
@@ -1318,7 +1319,7 @@
       </section>
       <section class="assignment">
         <h3>This week's assignment</h3>
-        <p>Problem set 12: sensitivity, specificity, positive predictive value and prevalence, ROC curves and AUC, sample entropy, and Bland–Altman limits of agreement with their confidence intervals. Lab: detect atrial fibrillation from RR intervals in the PhysioNet/Computing in Cardiology Challenge 2017 data (or the MIT-BIH Atrial Fibrillation Database), then compare wrist-PPG heart rate with the ECG in PPG-DaLiA using Bland–Altman analysis. Final project proposals are due this week; the next two weeks are for the project. As in every problem set, one problem revisits an earlier week.</p>
+        <p>Problem set 12: sensitivity, specificity, positive predictive value and prevalence, ROC curves and AUC, sample entropy, and Bland–Altman limits of agreement with their confidence intervals. Lab: detect atrial fibrillation from RR intervals in the PhysioNet/Computing in Cardiology Challenge 2017 data (or the MIT-BIH Atrial Fibrillation Database), then compare wrist-PPG heart rate with the ECG in PPG-DaLiA using Bland–Altman analysis. In both labs, state before you look at the results what accuracy or agreement would count as good enough, and report the numbers with their uncertainty and the conditions where the method fails. Use the feedback on your proposal to start the project, and write its validation plan in the same way: reference method, acceptance criteria chosen in advance, and how you will report failures; weeks 13–14 are for the project. As in every problem set, one problem revisits an earlier week.</p>
       </section>
       <nav class="week-nav" aria-label="Week navigation"><a href="#week-11">← Week 11</a><a href="#project">Final project →</a></nav>
     </article>
@@ -1329,7 +1330,9 @@
     <p class="goal"><b>Goal</b>Turn a real biosignal into a trustworthy measurement, and show how trustworthy it is.</p>
     <p>Students pick a physiological question and a public dataset (or record their own with a consumer device or a phone), write a one-page proposal in week 11,
     use the week 13 classes as supervised work sessions, and present their results in week 14. The report should describe the acquisition and its limits,
-    justify each processing step, compare the result with a reference or ground truth using the right statistics, and say clearly where the method fails.</p>
+    justify each processing step, compare the result with a reference or ground truth using the right statistics, and say clearly where the method fails.
+    Consumer devices and course-built pipelines are not medical devices: present results as measurements with known error, not as diagnoses, and record other people
+    only with their informed consent (and your institution’s approval where it is required), keeping the data de-identified.</p>
     <h3>Project ideas</h3>
     <ul>
       <li>Implement a QRS detector and test it on the MIT-BIH Arrhythmia Database, reporting sensitivity and positive predictive value by noise level and beat type.</li>
@@ -1345,7 +1348,7 @@
       <tbody>
         <tr><th scope="row">Question and data</th><td>25%</td><td>The physiological question is clear, and the data, how they were recorded, and their limits are described.</td></tr>
         <tr><th scope="row">Methods</th><td>25%</td><td>Each processing step is implemented correctly and justified by the signal’s properties, not by trial and error.</td></tr>
-        <tr><th scope="row">Validation</th><td>25%</td><td>Results are compared with a reference or ground truth using appropriate statistics, with uncertainty and failure cases.</td></tr>
+        <tr><th scope="row">Validation</th><td>25%</td><td>Results are compared with a reference or ground truth using appropriate statistics, with uncertainty, failure cases, and who the method was and was not tested on.</td></tr>
         <tr><th scope="row">Communication</th><td>25%</td><td>Figures make one point each; the talk and report say what the measurement can and cannot tell us about the body.</td></tr>
       </tbody>
     </table>

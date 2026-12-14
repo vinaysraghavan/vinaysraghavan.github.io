@@ -95,7 +95,7 @@
         const fp = falseOn ? `${falseOn} false onset${falseOn > 1 ? 's' : ''} or split burst${falseOn > 1 ? 's' : ''}: ${!s.hp ? 'the movement artifacts pass the threshold; turn on the 20 Hz high-pass' : 'baseline noise crosses the threshold; raise k (a heavily smoothed envelope has few independent values in a 0.65 s baseline, so its SD is underestimated)'}.`
           : 'No false onsets.';
         T.out.textContent = `Threshold = baseline mean + ${s.kk}·SD (baseline 0.3–0.95 s), on for ≥ ${EMG3.minOn} ms, off for ≥ ${EMG3.minOff} ms. ${rows.join(' · ')}. ` +
-          `${onErr.length ? `Mean onset error ${signed(mean(onErr))} ms. ` : ''}${fp} ${lag} The weak 20% burst crosses the threshold later on its ramp.`;
+          `${onErr.length ? `Mean onset error ${signed(mean(onErr))} ms. ` : ''}${fp} ${lag}${onErr.length === 3 ? ' The weak 20% burst reaches the threshold later on its ramp.' : ''}`;
       },
     };
 
@@ -122,7 +122,8 @@
       const t = [], md = [], mn = [];
       for (let s0 = 0; s0 + L <= x.length; s0 += L) { const w = welch(x.subarray ? x.subarray(s0, s0 + L) : x.slice(s0, s0 + L), FAT.fs, L), m = mdfMnf(w.f, w.p); t.push((s0 + L / 2) / FAT.fs); md.push(m.mdf); mn.push(m.mnf); }
       const fit = linfit(t, md);
-      return { t, md, mn, fit, slope: 100 * fit.b * 60 / fit.a, scatter: sd(md.map((v, i) => v - fit.a - fit.b * t[i])) };
+      const res = md.map((v, i) => v - fit.a - fit.b * t[i]), mt = mean(t), stt = t.reduce((a, v) => a + (v - mt) ** 2, 0), seB = Math.sqrt(res.reduce((a, v) => a + v * v, 0) / Math.max(1, t.length - 2) / (stt || 1));
+      return { t, md, mn, fit, slope: 100 * fit.b * 60 / fit.a, slopeSE: 100 * seB * 60 / fit.a, scatter: sd(res) };
     }
     TOOLS.fatigue = {
       controls: [
@@ -161,7 +162,7 @@
           legend: [['MDF', C.accent], ['MNF', C.c3], ['true MDF', C.ink, [5, 4]]],
         });
         const L = s.L / FAT.fs;
-        let msg = `Initial MDF (regression at t = 0) = ${round(tr.fit.a, 1)} Hz (true ${round(mdf0, 1)} Hz) · slope = ${signed(tr.slope, 1)}%/min (true ${signed(-s.rate, 0)}%/min) · MNF starts at ${round(linfit(tr.t, tr.mn).a, 1)} Hz · scatter of MDF about the line ±${round(tr.scatter, 1)} Hz with ${tr.t.length} windows of ${round(L, 2)} s. `;
+        let msg = `Initial MDF (regression at t = 0) = ${round(tr.fit.a, 1)} Hz (true ${round(mdf0, 1)} Hz) · slope = ${signed(tr.slope, 1)} ± ${round(tr.slopeSE, 1)}%/min (± 1 standard error; true ${signed(-s.rate, 0)}%/min) · MNF starts at ${round(linfit(tr.t, tr.mn).a, 1)} Hz · scatter of MDF about the line ±${round(tr.scatter, 1)} Hz with ${tr.t.length} windows of ${round(L, 2)} s. `;
         msg += L < 0.5 ? 'Short windows give a noisy estimate in each window (few independent frequency bins); the regression over many windows still finds the slope. '
           : L > 2 ? 'Long windows give smooth estimates but few points, and assume the spectrum is constant within each window. ' : '';
         if (s.hum || s.wn) {
@@ -169,7 +170,7 @@
           msg += `Compared with the clean recording, ${s.hum ? `60 Hz interference ${s.wn ? 'and noise ' : ''}` : 'broadband noise '}shifted the initial MDF by ${signed(dA, 1)} Hz and the slope by ${signed(dS, 1)}%/min. ` +
             (s.hum && dA < 0 ? 'Power at 60 Hz pulls the median toward 60 Hz' + (dS > 2 ? ', and less so as fatigue lowers the MDF toward it, which hides part of the decline' : '') + ': notch the mains (or remove it adaptively) before tracking fatigue.'
               : 'Flat noise up to 450 Hz pulls the median upward' + (Math.abs(dS) > 2 ? ', and changes the apparent slope' : '') + '.');
-        } else msg += s.rate ? 'MDF falls in proportion to conduction velocity in this model, as in a sustained isometric contraction.' : 'With no fatigue the slope should be near zero.';
+        } else msg += s.rate ? 'MDF falls in proportion to conduction velocity in this model, as in a sustained isometric contraction; in dynamic movement, changes in force and joint angle also move the spectrum.' : `With no fatigue the true slope is zero; the measured slope is ${Math.abs(tr.slope) < 2 * tr.slopeSE ? 'within two standard errors of zero, so it is estimation noise, not a trend' : 'more than two standard errors from zero: the windows are not independent samples of one fixed spectrum, so even a standard error can be too optimistic'}.`;
         T.out.textContent = msg;
       },
     };
@@ -238,11 +239,12 @@
         const edge = ec.f[kp] < 7.3 || ec.f[kp] > 13.7;
         const [a0, a1, a2] = [ec.p[kp - 1], ec.p[kp], ec.p[kp + 1]].map(db10), dd = a0 - 2 * a1 + a2, paf = ec.f[kp] + (dd < 0 ? 0.5 * (a0 - a2) / dd : 0) * (ec.f[1] - ec.f[0]);
         const ratio = bandPower(ec, 8, 13) / bandPower(eo, 8, 13);
-        T.out.textContent = `Eyes closed: ${bp(ec)}. Eyes open: ${bp(eo)}. (Relative power is the share of 1–30 Hz.) ` +
-          `Alpha power closed/open = ${round(ratio, 1)}× (the Berger effect; the alpha rhythm itself was set to drop to ${pct(open)} of its amplitude, ${pct(open * open)} of its power, with the eyes open). ` +
+        const eoAbs = EEGB.bands.map(([nm, a, b]) => [nm, bandPower(eo, a, b)]).sort((p, q) => q[1] - p[1])[0][0];
+        T.out.textContent = `Alpha power closed/open = ${round(ratio, 1)}× (${num(db10(ratio), 1)} dB)${ratio > 2 ? ': the Berger effect' : ': almost no Berger effect, because the alpha rhythm is weak'} (the simulated rhythm drops to ${pct(open)} of its amplitude, ${pct(open * open)} of its power, with the eyes open). ` +
+          `Band power, absolute and as a share of 1–30 Hz: eyes closed ${bp(ec)}; eyes open ${bp(eo)}. ` +
           (edge || s.alpha < 3 ? 'No clear alpha peak: the spectrum just falls with frequency, so a “peak alpha frequency” would only find the edge of the search range. '
             : `Peak alpha frequency = ${round(paf, 1)} Hz (set ${s.af} Hz; bins are fₛ/512 = ${round(fs / 512, 2)} Hz apart). `) +
-          'The background falls roughly as 1/f, so with the eyes open delta holds the most absolute power although there is no delta rhythm in this model: compare relative power, and look at spectra on a log scale.';
+          (eoAbs === 'δ' ? 'The background falls roughly as 1/f, so with the eyes open delta holds the most absolute power although there is no delta rhythm in this model: a band’s power is not evidence of a rhythm unless the spectrum shows a peak above the background.' : `With the eyes open ${eoAbs} holds the most absolute power; the background falls roughly as 1/f, so a band’s power is not evidence of a rhythm unless the spectrum shows a peak above the background.`);
       },
     };
 
@@ -317,8 +319,8 @@
         T.out.textContent = `SNR at ${round(f0, 2)} Hz = ${num(snrs[s.tg], 1)} dB (power ${fmtv(10 ** (snrs[s.tg] / 10))}× the mean of ${2 * SSV.nb} neighboring bins): ` +
           `${snrs[s.tg] > thrDb ? 'clears' : 'does not clear'} the ${round(thrDb, 1)} dB threshold (the ratio follows an F(2, 20) distribution if there is no response). ` +
           `This recording ${pick === s.tg ? 'is classified correctly' : `is misread as ${round(SSV.cands[pick], 2)} Hz`}. ` +
-          `Bins are 1/T = ${round(df, 2)} Hz apart, with ${s.T * s.N} s of data in all. Doubling T or N halves the background power in each bin (it spreads over more bins, or averages away) while the phase-locked response keeps its power, so the response-to-background ratio doubles (+3 dB). ` +
-          `Over repeated selections: accuracy ${pct(P)} (chance 25%; by target ${SSV.cands.map((f, i) => `${round(f, 2)} Hz ${pct(AC[ti].per[i])}`).join(', ')}), about ${round(bits, 2)} bits per selection, ${round(rate, 1)} bits/min (Wolpaw’s information transfer rate, ignoring pauses).`;
+          `Bins are 1/T = ${round(df, 2)} Hz apart, with ${s.T * s.N} s of data in all; doubling T or N halves the background in each bin, so the response-to-background ratio doubles (+3 dB). ` +
+          `Over repeated selections: accuracy ${pct(P)} (chance 25%; by target ${SSV.cands.map((f, i) => `${round(f, 2)} Hz ${pct(AC[ti].per[i])}`).join(', ')}), about ${round(bits, 2)} bits per selection, ${round(rate, 1)} bits/min (Wolpaw’s information transfer rate, which assumes equally likely targets and errors spread evenly, and ignores pauses between selections).`;
       },
     };
 
@@ -375,7 +377,7 @@
       ],
       canvases: [
         { id: 'raw', label: 'Three-axis acceleration (g): 1 min at rest, 1 min walking, 1 min running. Solid: raw axes (orange, teal, purple); black dashed: gravity estimated by the low-pass filter', h: 210 },
-        { id: 'enmo', label: 'ENMO (vector magnitude − 1 g, negatives set to 0) averaged over 5 s epochs (mg), with the moderate and vigorous thresholds of Hildebrand et al. (2014), ActiGraph adult values for this placement (dashed)', h: 200 },
+        { id: 'enmo', label: 'ENMO (vector magnitude − 1 g, negatives set to 0) averaged over 5 s epochs (mg), with the moderate (teal dashed) and vigorous (purple dashed) thresholds of Hildebrand et al. (2014): ActiGraph values for adults, hip or non-dominant wrist to match the placement', h: 200 },
         { id: 'w', label: 'Band-passed (0.6–4 Hz) vector magnitude (mg), 10 s of walking: detected steps (orange dots), true steps (gray ticks), and threshold (dashed)', h: 200, half: true },
         { id: 'r', label: 'The same for 10 s of running', h: 200, half: true },
       ],
@@ -417,7 +419,7 @@
         let gerr = 0, cnt = 0; for (let i = 2 * fs; i < n - 2 * fs; i++) { gerr += Math.hypot(gE[0][i] - sim.G[0][i], gE[1][i] - sim.G[1][i], gE[2][i] - sim.G[2][i]); cnt++; }
         const restFP = inSeg(pk, 0, 60);
         T.out.textContent = `Steps: ${pk.length} detected, ${sim.steps.length} true (${sc.tp} matched within 0.15 s, ${sc.fp} false, ${sc.fn} missed; ${restFP} false detection${restFP === 1 ? "" : "s"} at rest). Cadence: ${cad.join(', ')}. ` +
-          `Time by ENMO intensity (5 s epochs): ${mins.join('; ')}. ` +
+          `Mean ENMO: ${ACC.segs.map(([nm, a, b]) => `${nm} ${Math.round(mean(enmo.slice(a / epoch, b / epoch)))} mg`).join(', ')}; time by intensity (5 s epochs, ${s.place === 'hip' ? 'hip' : 'non-dominant wrist'} thresholds for adults): ${mins.join('; ')}. ` +
           `Gravity estimate error with a ${round(s.fc, 1)} Hz low-pass: ${Math.round(1000 * gerr / cnt)} mg on average${s.fc >= 1.5 ? ' (the cutoff is near the step frequency, so body acceleration leaks into the gravity estimate)' : s.fc < 0.2 ? ' (too slow to follow posture changes and arm swing)' : ''}. ` +
           (s.place === 'hip' ? 'At the hip, the vertical bounce of each step dominates the magnitude, so steps are clear.'
             : 'At the wrist, gestures at rest look like steps, the arm swings once per stride so alternate steps look different, and the swing turns the sensor about once a second, too fast for any low-pass to separate gravity cleanly (that needs a gyroscope); ENMO thresholds for the wrist are higher than for the hip because the arm adds its own acceleration. ENMO ignores orientation: rotating the wrist changes the axes, not the magnitude.');
@@ -495,7 +497,7 @@
         const fin = db10(mean(Array.from(res.slice((dur - 5) * fs, n - fs / 2))) / pP);
         let conv = -1; for (let i = (t0 + 1) * fs; i < n; i++) if (resDb[i] <= artDb[i] - 10) { conv = i / fs - t0; break; }
         let msg = `Over 10–30 s: SNR ${num(snrIn, 1)} dB before, ${num(snrOut, 1)} dB after (improvement ${signed(snrOut - snrIn, 1)} dB). `;
-        if (R.div >= 0) msg += `The filter diverged at ${round(R.div / fs, 1)} s (weights shown reset to 0). The mean weights converge only if µ < 2/λmax, and since the largest eigenvalue λmax of the input correlation matrix is at most M·Pr (Pr = reference power), the usual rule is µ < 2/(M·Pr) = 2/(${s.M} × ${round(sim.Pr, 2)}) = ${round(bound, 2)}; for the error power to stay bounded µ must be smaller still, roughly a third of that. ` +
+        if (R.div >= 0) msg += `The filter diverged at ${round(R.div / fs, 1)} s (weights shown reset to 0). The mean weights converge only if µ < 2/λmax, and since the largest eigenvalue λmax of the input correlation matrix is at most M·Pr (Pr = reference power), the safe version of that rule is µ < 2/(M·Pr) = 2/(${s.M} × ${round(sim.Pr, 2)}) = ${round(bound, 2)}. That bound is for the mean weights only; for the error power to stay bounded µ must be smaller, and a common sufficient condition is µ < 2/(3·M·Pr) = ${round(bound / 3, 2)}. ` +
           (s.alg === 'lms' ? 'Normalized LMS divides µ by the current tap power, so 0 < µ < 2 is stable whatever the reference power. ' : 'Even normalized LMS fails at µ = 2, the edge of its stable range. ');
         else {
           msg += conv >= 0 ? `The artifact was first cut by 10 dB ${round(conv, 1)} s after the motion began; residual over the last 5 s ${num(fin, 1)} dB re PPG power. ` : `The artifact is never cut by 10 dB (residual over the last 5 s ${num(fin, 1)} dB re PPG power). `;
@@ -505,13 +507,14 @@
           else if (conv < 0 || conv > 4) msg += 'Small steps give a quiet steady state but converge slowly and lag behind the slowly changing motion path. ';
         }
         if (s.M < 10) msg += `With ${s.M} tap${s.M > 1 ? 's' : ''} the filter is shorter than the true path (10 taps), so part of the artifact cannot be modeled. `;
-        T.out.textContent = msg + 'Cancellation works because the accelerometer sees the motion but not the pulse; a fixed band-pass filter could not separate a 1.5 Hz arm swing from a 1.2 Hz heartbeat.';
+        else if (s.M > 10) msg += `The true path is only 10 taps long, so the extra ${s.M - 10} weights model nothing but add jitter (misadjustment grows with µ·M·Pr) and lower the stability bound. `;
+        T.out.textContent = msg + 'Cancellation works because the accelerometer sees the motion but not the pulse; a fixed band-pass filter could not separate a 1.5 Hz arm swing from a 1.2 Hz heartbeat. Here the artifact is a linear filter of the acceleration; real wrist artifacts are only partly so, and cancel less well.';
       },
     };
 
     /* ——— Week 12.1: Detecting atrial fibrillation ——— */
     const AF = { n: 200, feats: { cv: ['CV of RR', 0, 0.3], nrmssd: ['RMSSD / mean RR', 0, 0.5], cosen: ['COSEn', -3, 1] } };
-    /* Coefficient of sample entropy (Lake & Moorman 2011): SampEn with m = 1 and tolerance r (grown from 30 ms until there are 5 matches), plus ln(2r) − ln(mean RR). */
+    /* Coefficient of sample entropy, after Lake & Moorman 2011: SampEn with m = 1 and tolerance r (grown from 30 ms until there are 5 matches), plus ln(2r) − ln(mean RR), with r and RR both in ms. Values depend on these choices and the window length, so published thresholds do not carry over. */
     function cosen(rr) {
       const x = rr.map(v => v * 1000), N = x.length, mu = mean(x);
       let r = 30, A = 0, B = 0;
@@ -542,7 +545,7 @@
     const afFeats = (W, ect, f, seed) => memo(`p3aff|${W}|${ect}|${f}|${seed}`, () => { const S = afSim(W, ect, seed); return { s: S.sin.map(o => afFeature(o.rr, f)), a: S.af.map(o => afFeature(o.rr, f)) }; });
     TOOLS.afib = {
       controls: [
-        { k: 'f', type: 'select', label: 'Irregularity feature', v: 'nrmssd', opts: [['cv', 'Coefficient of variation of RR'], ['nrmssd', 'RMSSD / mean RR'], ['cosen', 'COSEn (sample entropy, Lake & Moorman 2011)']] },
+        { k: 'f', type: 'select', label: 'Irregularity feature', v: 'nrmssd', opts: [['cv', 'Coefficient of variation of RR'], ['nrmssd', 'RMSSD / mean RR'], ['cosen', 'COSEn (coefficient of sample entropy, after Lake & Moorman 2011)']] },
         { k: 'W', type: 'select', label: 'Window length', v: 32, opts: [8, 16, 32, 64, 128].map(v => [v, `${v} beats`]) },
         { k: 'thr', type: 'range', label: 'Threshold', min: 0, max: 100, step: 1, v: 40, f: (v, s) => { const [, lo, hi] = AF.feats[s.f]; return num(lo + (hi - lo) * v / 100, 3); } },
         { k: 'ect', type: 'range', label: 'Ectopic beats in sinus rhythm', min: 0, max: 20, step: 1, v: 2, f: v => `${v}%` },
@@ -583,7 +586,8 @@
         });
         const ectWin = S.sin.map((o, i) => o.ect && F.s[i] > thr).filter(Boolean).length, fpN = F.s.filter(v => v > thr).length, nEct = S.sin.filter(o => o.ect).length;
         T.out.textContent = `Calling AF when ${name} > ${num(thr, 3)}: sensitivity ${pct(se, 1)} (${Math.round(se * AF.n)}/${AF.n} AF windows), specificity ${pct(sp, 1)} (${fpN} false alarms of ${AF.n} sinus windows) · AUC = ${round(auc, 3)}. ` +
-          `${nEct} sinus windows contain an ectopic beat${fpN ? `; ${ectWin} of the ${fpN} false alarms are among them` : ''}: a premature beat and its compensatory pause look like a burst of irregularity. ` +
+          (nEct ? `${nEct} sinus windows contain an ectopic beat${fpN ? `; ${ectWin} of the ${fpN} false alarms are among them` : ''}: a premature beat and its compensatory pause look like a burst of irregularity. ` : 'No sinus window contains an ectopic beat. ') +
+          (s.f === 'cosen' ? 'COSEn is computed here with r and RR in ms and this demo’s window lengths, so its threshold is this simulation’s, not Lake & Moorman’s; any robustness to ectopic beats seen here is a result of this simulation, not a guarantee for real recordings. ' : '') +
           (s.W <= 16 ? `With only ${s.W} beats the feature is a noisy estimate, so the classes overlap more. ` : s.W >= 64 ? `${s.W}-beat windows average out noise, but a longer window means a slower alarm and misses short AF episodes. ` : '') +
           'The AUC summarizes all thresholds; the operating point you choose sets the balance between missed AF and false alarms. The AF model here is simply random RR intervals, which real AF resembles but not exactly.';
       },
@@ -632,9 +636,9 @@
         });
         const ape = df.map((v, i) => Math.abs(v) / ref[i]), mape = mean(ape), mc = [0, 1, 2].map(c => mean(ape.filter((_, i) => cond[i] === c))), worst = Math.max(...mc), far = Math.max(Math.abs(lo), Math.abs(hi));
         T.out.textContent = `Pearson r = ${round(rr_, 3)}: the readings rise and fall together, mostly because heart rate spans 50–180 bpm across activities. ` +
-          `Agreement is a different question: bias ${signed(bias, 1)} bpm (95% CI ±${round(tq * seB, 1)}), 95% limits of agreement ${num(lo, 1)} to ${num(hi, 1)} bpm (each ±${round(tq * seL, 1)}), so in 95% of cases a single wearable reading is within about ${round(far, 0)} bpm of the ECG, and one in twenty is further off. ` +
-          `MAPE = ${round(100 * mape, 1)}% overall (rest ${round(100 * mc[0], 1)}%, walking ${round(100 * mc[1], 1)}%, running ${round(100 * mc[2], 1)}%): ${worst <= 0.1 ? 'every condition meets' : 'not every condition meets'} the ANSI/CTA-2065 criterion for consumer heart-rate monitors (MAPE ≤ 10% in each condition). ` +
-          `${lo >= -5 && hi <= 5 ? 'The limits also fall within ±5 bpm, a stricter requirement typical of clinical use.' : 'A stricter requirement typical of clinical use, limits within ±5 bpm, is not met.'} ` +
+          `Agreement is a different question: bias ${signed(bias, 1)} bpm (95% CI ±${round(tq * seB, 1)}), 95% limits of agreement ${num(lo, 1)} to ${num(hi, 1)} bpm (95% CI of each limit ±${round(tq * seL, 1)} bpm), so about 95% of single wearable readings are within ${round(far, 0)} bpm of the ECG, and about one in twenty is further off. ` +
+          `MAPE = ${round(100 * mape, 1)}% overall (rest ${round(100 * mc[0], 1)}%, walking ${round(100 * mc[1], 1)}%, running ${round(100 * mc[2], 1)}%): ${worst <= 0.1 ? 'every activity is' : 'not every activity is'} below 10%, the level validation studies of consumer heart-rate monitors commonly cite from ANSI/CTA-2065 (applied here to each activity separately). ` +
+          `${lo >= -5 && hi <= 5 ? 'The limits also fall within ±5 bpm, a stricter target.' : 'A stricter target, limits within ±5 bpm, is not met.'} ` +
           (Math.abs(tr.b) > 0.05 ? `The differences trend by ${signed(tr.b, 2)} bpm per bpm of heart rate: if the error grows with heart rate, one bias and constant limits misdescribe it (use a log transform or regression-based limits). Large random error alone also tilts this line a little, because the mean contains the error. ` : '') +
           (s.out ? 'Outliers from cadence lock (the PPG reports the step rate instead of the pulse) widen the limits and lower r. ' : '') + 'Readings come in threes from each person; a strict analysis would account for that (Bland & Altman 2007).';
       },
