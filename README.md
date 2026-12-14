@@ -9,8 +9,8 @@ Personal academic website of Vinay Raghavan, served by GitHub Pages from the `do
 | --- | --- |
 | `docs/index.html`, `research.html`, `publications.html`, `talks.html`, `teaching.html`, `tools.html`, `cv.html`, `404.html` | Main pages, edited by hand |
 | `docs/style.css` | Shared styles (palette, nav, footer, typography, research tiles, tool cards) |
-| `docs/dsp.html`, `docs/rsn.html`, `docs/ml.html`, `docs/neuro.html`, `docs/ling.html` | Interactive course syllabi, **generated** by `course-builder/` (don't edit by hand) |
-| `docs/course.js`, `docs/dsp.js`, `docs/rsn.js`, `docs/ml.js`, `docs/neuro.js`, `docs/ling.js`, `docs/dsp.css` | Demos and styles for the course pages |
+| `docs/dsp.html`, `docs/rsn.html`, `docs/ml.html`, `docs/neuro.html`, `docs/ling.html`, `docs/bio.html` | Interactive course syllabi, **generated** by `course-builder/` (don't edit by hand) |
+| `docs/course.js`, `docs/dsp.js`, `docs/rsn.js`, `docs/ml.js`, `docs/neuro.js`, `docs/ling.js`, `docs/bio.js`, `docs/dsp.css` | Demos and styles for the course pages |
 | `docs/eyetracking.html`, `docs/eyetracker.js`, `docs/gaze-analyzer.js`, `docs/eyetracker.css` | In-browser webcam eye tracker, with a gaze data analyzer (step 5) that also reads files from other trackers |
 | `docs/speech.html`, `docs/speech.js`, `docs/speech-core.js`, `docs/speech.css` | In-browser speech analyzer |
 | `docs/frp.html`, `docs/frp.js`, `docs/frp-core.js`, `docs/frp.css` | Fixation-related potential (FRP) estimator: regression/TRF deconvolution of EEG around saccades, fixations, blinks and stimulus onsets in a bundled real recording (uses `playground-dsp.js` for filters) |
@@ -72,12 +72,21 @@ python3 course-builder/build_site.py
 
 ## Rebuilding the course pages
 
-The course pages (`dsp.html`, `rsn.html`, `ml.html`, `neuro.html`, `ling.html`) are generated entirely from `course-builder/`, so don't edit
+The course pages (`dsp.html`, `rsn.html`, `ml.html`, `neuro.html`, `ling.html`, `bio.html`) are generated entirely from `course-builder/`, so don't edit
 them by hand. After changing course content (`course-builder/*_weeks.py`), rebuild them all with
 `build_site.py` (above), or one at a time:
 
 ```bash
 python3 course-builder/build_dsp.py
+```
+
+The biosignal course keeps its content and demos in `course-builder/bio_src/`: `weeks1.py`–`weeks3.py` hold weeks 1–4, 5–8 and 9–12,
+and `core.js` (shared helpers and simulated signals) plus `part1.js`–`part3.js` are joined into `docs/bio.js` by `build_bio.py`,
+so edit those rather than `docs/bio.js`. To stress-test its demos without a browser (every control value plus random combinations),
+run from the repository root:
+
+```bash
+/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc course-builder/bio_src/headless.js
 ```
 
 ## Share images

@@ -121,6 +121,13 @@
     <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M16 90 H36"/><path d="M50 90 H74"/><path d="M90 90 H110"/><path d="M124 90 H144"/></g></svg>
 </template>
 
+<template id="bio">
+  <svg viewBox="0 0 160 100"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+    <path class="acc" d="M6 34 H26 L29 31 L32 34 H38 L40 37 L43 8 L46 42 L49 34 H60 C64 34 66 26 72 26 C78 26 80 34 84 34 H96 L99 31 L102 34 H108 L110 37 L113 8 L116 42 L119 34 H130 C134 34 136 26 142 26 C148 26 150 34 154 34"/>
+    <path stroke="currentColor" d="M6 70 C18 70 20 54 30 54 C38 54 40 66 46 66 C52 66 54 62 60 70 H76 C88 70 90 54 100 54 C108 54 110 66 116 66 C122 66 124 62 130 70 H154" opacity="0.75"/>
+    <path stroke="currentColor" d="M6 90 H154" opacity="0.35"/></g></svg>
+</template>
+
 <template id="movement">
   <svg viewBox="0 0 160 100"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
     <rect x="12" y="20" width="28" height="50" rx="6" stroke="currentColor"/>
@@ -153,6 +160,7 @@
     rsn: ["Interactive course · 24 demos", "Random signals and noise", "From Bayes’ rule through power spectra to matched, Wiener, and Kalman filters.", "rsn"],
     ml: ["Interactive course · 24 demos", "Machine learning for signals and data", "From least squares to neural networks that learn filters, and the mistakes that inflate results.", "ml"],
     neuro: ["Interactive course · 24 demos", "Computational neuroscience", "How neurons fire, how spikes carry information, and how we read it from recordings.", "neuro"],
+    bio: ["Interactive course · 24 demos", "Biosignal processing", "From the heart’s electrical wave and the pulse to muscles, skin, and brain rhythms.", "bio"],
     ling: ["Interactive course · 24 demos", "Computational linguistics", "From word counts and n-grams through parsing and word vectors to how the brain predicts words.", "ling"],
   };
   const c = CARDS[location.hash.slice(1)];

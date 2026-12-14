@@ -1,7 +1,7 @@
 {
  "index.html": {
-  "sha": "d1b366e38b6cb3ae",
-  "date": "2026-12-11"
+  "sha": "b99d62d7d9512c49",
+  "date": "2026-12-14"
  },
  "research.html": {
   "sha": "72a670a5fdf1e25b",
@@ -16,8 +16,8 @@
   "date": "2026-12-10"
  },
  "teaching.html": {
-  "sha": "bdb40059d61b7591",
-  "date": "2026-12-11"
+  "sha": "9cb6e2826ef709e5",
+  "date": "2026-12-14"
  },
  "cv.html": {
   "sha": "f261411493333bc6",
@@ -42,6 +42,10 @@
  "ling.html": {
   "sha": "1d615738b04745be",
   "date": "2026-12-11"
+ },
+ "bio.html": {
+  "sha": "76ae6730251c40d8",
+  "date": "2026-12-14"
  },
  "tools.html": {
   "sha": "f1879c1f22a4d5be",
